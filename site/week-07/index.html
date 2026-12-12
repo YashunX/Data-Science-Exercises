@@ -1,0 +1,339 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>守備位置を加えた重回帰 | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>守備位置を加えた重回帰</h1><div>基礎演習S　第7回週次課題レポート</div><div class="meta">2024-05-30　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s3">週次課題の要点</a><a href="#s5">導入</a><a href="#s36">タスク1</a><a href="#s121">タスク2</a><a href="#s241">タスク3</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-07">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p><b>1. </b>線形重回帰モデルと重回帰分析を、R言語を使いながらデータを使って実践してみて、その結果を比較して解釈できるようにする。</p>
+<p><b>2. </b>今後、様々な「複数の説明変数と、非説明変数との関係のモデル化」を学習するための基礎を修得する。</p>
+<h2 id="s3">週次課題の要点</h2>
+<p>今回の課題で重要なことは、重回帰分析を行い、複数の説明変数が被説明変数にどのような影響を与えるのか明確にし、単回帰分析の結果とどのような違いがあるかを考察する点である。</p>
+<h2 id="s5">導入</h2>
+<h3 id="s6">第6回タスク4-1</h3>
+<p>ここでは、プロ野球データに「誕生年列」を追加する。</p>
+<p>誕生年列を追加するために二つの方法(テキストにあるものとないもの)を試す。</p>
+<p>具体的には、先頭4文字を抽出する方法とDate型を用いた方法である。</p>
+<p>先頭4文字を抽出する方法</p>
+<p>生年月日から先頭4文字を抽出するには、stringrパッケージのstr_sub()関数を用いて抽出する。</p>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 9 行</small></summary><pre tabindex="0"><code>library(stringr)
+cl &lt;- read_csv(&quot;~/KisoenshuS/CL.csv&quot;)#read_csvでtibble型データフレームに
+cl
+class(cl$誕生年)
+year &lt;- str_sub(cl$生年月日, start = 1, end = 4) 
+year#抽出した先頭4文字
+year &lt;- as.integer(year)
+cl$誕生年 &lt;- year
+cl</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p>抽出した先頭4文字のベクトル</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第7回 図1" width="1470" height="1110" loading="lazy" src="/figures/8750fe6819f7e151.webp"></button></p>
+<p>誕生年列</p>
+<p><button class="zoom" aria-label="図2を拡大"><img alt="第7回 図2" width="1214" height="556" loading="lazy" src="/figures/d2c35a8bd24ffba9.webp"></button></p>
+<p>Date型を用いた方法</p>
+<p>生年月日から誕生年だけを抽出するには、Date型を用いる。Date型を用いることで日付データの形式が標準化され、日付を用いたデータ処理が容易になるため、誕生年だけを抽出することができる。</p>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 8 行</small></summary><pre tabindex="0"><code>library(dplyr)
+library(readr)
+cl &lt;- read_csv(&quot;~/KisoenshuS/CL.csv&quot;)#read_csvでtibble型データフレームに
+cl$生年月日 &lt;- cl$生年月日  %&gt;%  as.Date(format = &quot;%Y.%m.%d&quot;)#日付データをDate型に変換
+cl
+year &lt;- format(cl$生年月日, &quot;%Y&quot;)
+cl$誕生年 &lt;- year
+cl</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p>日付データをDate型に変換</p>
+<p><button class="zoom" aria-label="図3を拡大"><img alt="第7回 図3" width="1110" height="522" loading="lazy" src="/figures/9896ea862c983286.webp"></button></p>
+<p>誕生年を抽出し、誕生年列をつくる</p>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第7回 図4" width="1166" height="562" loading="lazy" src="/figures/dce76eb4e37dda18.webp"></button></p>
+<p>Date型に変換することで、format()関数の引数にすることができ、%Yとすることで誕生年だけ抽出することができる。</p>
+<h3 id="s29">第6回タスク4-2</h3>
+<p>ここでは、質的変数（ポジション）を重回帰分析で扱うために、ダミー変数の列を作る。</p>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 9 行</small></summary><pre tabindex="0"><code>dummy_cl &lt;- cl %&gt;%
+  mutate(
+    投手 = ifelse(ポジション == &quot;投手&quot;, 1, 0),
+    捕手 = ifelse(ポジション == &quot;捕手&quot;, 1, 0),
+    内野手 = ifelse(ポジション == &quot;内野手&quot;, 1, 0),
+    外野手 = ifelse(ポジション == &quot;外野手&quot;, 1, 0)
+  )
+dummy_cl
+print(dummy_cl,n=388)</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図5を拡大"><img alt="第7回 図5" width="1550" height="556" loading="lazy" src="/figures/9241ffdf5baa4730.webp"></button></p>
+<p>ダミー変数を使用することによって数値ではないデータを数値化し、重回帰分析で、数値データとして用いることができる。</p>
+<h2 id="s36">タスク1</h2>
+<h3 id="s37">概要</h3>
+<p>セリーグ全球団の「４つのポジション全て」の支配下選手に対して、重回帰分析を行う。単回帰モデルと比べてモデルが改善されたのかどうかについて考察する。</p>
+<h3 id="s39">タスク1-1</h3>
+<h4 id="s40">アプローチ</h4>
+<p>1.誕生年列を数値型に変換する。</p>
+<p>2.cor()関数を用いて相関係数を行う。</p>
+<h4 id="s43">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>cl
+cl$誕生年 &lt;- as.numeric(cl$誕生年)# 誕生年列を数値型に変換
+cor(cl$身長, cl$誕生年)</code></pre>
+<h4 id="s46">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図6を拡大"><img alt="第7回 図6" width="412" height="72" loading="lazy" src="/figures/9a5099cb98d21bbc.webp"></button></p>
+<h4 id="s49">解釈</h4>
+<p>・相関係数をcor()関数を用いて求めるが、その際に引数の誕生年が文字列型であるため、数値型に変換して、相関係数を求める。</p>
+<h4 id="s51">確認</h4>
+<p>相関係数は-0.008572337となった。値は非常に小さいため、身長と誕生年の間には、ほとんど相関がないことがわかる。そのため、身長と誕生年は独立した変数として扱うことができ、体重を被説明変数、身長を説明変数とする単回帰モデル」と「体重を被説明変数、身長と誕生年を説明変数とする重回帰モデル」を比較する際に多重共線性の問題はあまりないことがいえる。</p>
+<h3 id="s53">タスク1-2</h3>
+<h4 id="s54">アプローチ</h4>
+<p>1.単回帰分析と重回帰分析を行い、それぞれの分析結果に対してsummary関数を用いて要約統計量を求める。</p>
+<p>2.決定係数、自由度調整済み決定係数、F検定のp値について考察する。</p>
+<p>3.切片、偏回帰係数の値と(t検定の）p値について考察する。</p>
+<p>4.plot関数を使って、which=1で表示されるグラフを使った残差の傾向について考察する。</p>
+<h4 id="s59">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<p>#単回帰分析</p>
+<pre tabindex="0"><code>result1 &lt;- lm(cl$体重 ~ cl$身長)</code></pre>
+<p>result1</p>
+<p>summary(result1)</p>
+<p>par(family = &quot;HiraKakuProN-W3&quot;)</p>
+<p>plot(result1, which = 1)</p>
+<p># 重回帰分析</p>
+<pre tabindex="0"><code>result2 &lt;- lm(cl$体重 ~ cl$身長 + cl$誕生年)</code></pre>
+<p>result2</p>
+<p>summary(result2)</p>
+<p>par(family = &quot;HiraKakuProN-W3&quot;)</p>
+<p>plot(result2, which = 1)</p>
+<h4 id="s73">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>単回帰分析</p>
+<p>lm関数の結果</p>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第7回 図7" width="478" height="232" loading="lazy" src="/figures/108dafe199d2dd33.webp"></button></p>
+<p>summary関数の結果</p>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第7回 図8" width="1456" height="666" loading="lazy" src="/figures/9c7faf7c0650de3a.webp"></button></p>
+<p>残差プロット</p>
+<p><button class="zoom" aria-label="図9を拡大"><img alt="第7回 図9" width="1300" height="942" loading="lazy" src="/figures/5cbba55873912aac.webp"></button></p>
+<p>重回帰分析</p>
+<p>lm関数の結果</p>
+<p><button class="zoom" aria-label="図10を拡大"><img alt="第7回 図10" width="616" height="212" loading="lazy" src="/figures/1144f6acf37c5b17.webp"></button></p>
+<p>summary関数の結果</p>
+<p><button class="zoom" aria-label="図11を拡大"><img alt="第7回 図11" width="1318" height="714" loading="lazy" src="/figures/c6b657892dd22490.webp"></button></p>
+<p>残差プロット</p>
+<p><button class="zoom" aria-label="図12を拡大"><img alt="第7回 図12" width="1286" height="946" loading="lazy" src="/figures/a5ad6c1c380ba80d.webp"></button></p>
+<h4 id="s89">確認</h4>
+<h5 id="s90">a</h5>
+<p>決定係数、自由度調整済み決定係数、F検定のp値について比較すると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td>単回帰分析</td><td>重回帰分析</td></tr><tr><td><button class="zoom" aria-label="図13を拡大"><img alt="第7回 図13" width="918" height="600" loading="lazy" src="/figures/ed636cd6b7d8260c.webp"></button></td><td><button class="zoom" aria-label="図14を拡大"><img alt="第7回 図14" width="914" height="646" loading="lazy" src="/figures/a8992534168ce6a1.webp"></button></td></tr></table></div>
+<p>要約すると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>単回帰分析</td><td>重回帰分析</td></tr><tr><td>決定係数</td><td>0.4265</td><td>0.4417</td></tr><tr><td>自由度調整済み決定係数</td><td>0.425</td><td>0.4389</td></tr><tr><td>F検定のp値</td><td>2.2e-16</td><td>2.2e-16</td></tr></table></div>
+<p>決定係数を比較すると重回帰モデルの決定係数の方がわずかに高くなっているため、全体の変動をより多く説明できることがわかる。これにより、重回帰モデルで追加された変数が説明力に有意に働いたといえる。</p>
+<p>自由度調整済み決定係数とは、決定係数は説明変数の数が増えるほど大きくなってしまうため、説明変数の数を考慮した決定係数のことである。</p>
+<p>自由度調整済み決定係数を比較すると決定係数と同様に、重回帰モデルの決定係数の方がわずかに高くなっているため、たまたま重回帰モデルで追加された変数が説明力に有意に働いたといえないことが確認できる。</p>
+<p>F検定のp値はどちらも2.2e-16(0.00000000000000022)と非常に小さいため、有意水準で統計的に有意であることを示している。</p>
+<p>総じて、重回帰分析では、追加された変数がモデルの説明力を高めるので重回帰モデルは、単回帰モデルと比べて良いモデルとなっていることが考えられる。</p>
+<h5 id="s100">b</h5>
+<p>切片、偏回帰係数の値と(t検定の）p値は以下の通りである。</p>
+<p>単回帰分析</p>
+<div class="scroll" tabindex="0"><table><tr><td>切片</td><td>-97.90185</td></tr><tr><td>偏回帰係数の値</td><td>1.02080</td></tr><tr><td>T検定のp値</td><td>どちらも2.2e-16</td></tr></table></div>
+<p>重回帰分析</p>
+<p>切片：376.06198</p>
+<p>p値：0.00983</p>
+<p>偏回帰係数の値(身長):1.01915</p>
+<p>p値:2e-16</p>
+<p>偏回帰係数の値(誕生年):-0.23721</p>
+<p>p値:0.00114</p>
+<p>切片は単回帰分析では-97.90185であり、p値は2.2e-16と非常に有意である。重回帰分析では切片が376.06198と正の大きな値に変わり、p値も0.00983と有意である。これは、説明変数が追加されたことで予測値が大きく変化したことを示している。</p>
+<p>単回帰分析では、身長の偏回帰係数は1.02080で、これは身長が1単位増加するごとに目的変数が1.02080単位増加することを示している。</p>
+<p>重回帰分析では、身長の偏回帰係数が1.01915となっており、これはほぼ同様に身長が1単位増加するごとに体重が1.01915単位増加することを示しています。ただし、誕生年の偏回帰係数は-0.23721で、誕生年が1単位増加すると体重が0.23721単位減少することを示している。</p>
+<p>身長の係数はほぼ変わらないため、身長の影響は単回帰分析と重回帰分析で安定していて、身長が体重に対して一貫した影響を持っていることがわかる。</p>
+<p>年齢が増えるにつれて体重が減少する傾向にあり、これは、年齢の増加が代謝の低下や身体活動の減少に繋がることが考えられる。</p>
+<p>総じて、重回帰分析は、単回帰分析と比べて複雑であるため、洗礼されていて、データに基づく洞察が豊富であり、より良いモデルであることが確認できる。</p>
+<h5 id="s117">c</h5>
+<p>plot関数を使って、which=1で表示されるグラフを使った残差の傾向を比較する。</p>
+<div class="scroll" tabindex="0"><table><tr><td>単回帰分析</td><td>重回帰分析</td></tr><tr><td><button class="zoom" aria-label="図15を拡大"><img alt="第7回 図15" width="1300" height="942" loading="lazy" src="/figures/5cbba55873912aac.webp"></button></td><td><button class="zoom" aria-label="図16を拡大"><img alt="第7回 図16" width="1286" height="946" loading="lazy" src="/figures/a5ad6c1c380ba80d.webp"></button></td></tr></table></div>
+<p>残差の傾向を比較して、単回帰分析は残差の範囲が広く、重解析分布は残差の範囲が狭く、分散が小さいことがわかる。このことから重回帰分析の方が単回帰分析に比べて、データの説明と予測において優れていることが確認できる。追加の説明変数がモデルの予測能力を高め、データの変動をより正確に捉えているためであると考えられる。</p>
+<h2 id="s121">タスク2</h2>
+<h3 id="s122">概要</h3>
+<p>４つのポジションを質的変数として加えた重回帰モデルに対して分析を行う。</p>
+<h3 id="s124">タスク2-1</h3>
+<h4 id="s125">アプローチ</h4>
+<p>1.体重を被説明変数、身長と誕生年と４つのポジションを説明変数としてlm関数を実行する。</p>
+<h4 id="s127">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>result3 &lt;- lm(dummy_cl$体重 ~ (dummy_cl$身長 + dummy_cl$誕生年 + 
+                               dummy_cl$投手 + dummy_cl$捕手 + 
+                               dummy_cl$内野手 + dummy_cl$外野手))
+summary(result3)</code></pre>
+<h4 id="s130">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図17を拡大"><img alt="第7回 図17" width="930" height="850" loading="lazy" src="/figures/5dd7fc216b33ee6d.webp"></button></p>
+<h4 id="s133">解釈</h4>
+<p>・ここでは、４つのポジションを質的変数として加えた重回帰モデルに対して分析を行うので、前回のタスク4-2で作成したダミー変数の列を作ったプロ野球データを使用する。</p>
+<p>・ダミー変数を使用することによって数値ではないデータを数値化し、重回帰分析で、数値データとして用いることができる。</p>
+<h4 id="s136">確認</h4>
+<p>実行結果から、Coefficientsの最後の行がNAとなっていることが確認できる。これは、ポジションが４つの内どれかのため、その列が残りの３つの列から値を計算できてしまうためである。これは、ダミー変数トラップといわれる。</p>
+<h3 id="s138">タスク2-2　タスク2-3</h3>
+<h4 id="s139">アプローチ</h4>
+<p>1.体重を被説明変数、身長と誕生年と４つのポジションを説明変数としてlm関数を実行し、summary関数のけっかがNAとなっているか確認する。</p>
+<p>2.ダミー変数トラップを回避するために、それぞれのポジションを外して、重回帰分析を行う。</p>
+<p>3.タスク１で確認した２つのモデルと比べて良いモデルになっているかどうか、外したポジションによって何が変わっているのかを確認し、考察する。</p>
+<h4 id="s143">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 27 行</small></summary><pre tabindex="0"><code>#投手を外す
+result3 &lt;- lm(dummy_cl$体重 ~ (dummy_cl$身長 + dummy_cl$誕生年 + 
+                               dummy_cl$捕手 + dummy_cl$内野手 + 
+                               dummy_cl$外野手))
+summary(result3)
+plot(result3, which = 1,main=&quot;NE23-1144A&quot;)
+
+#捕手を外す
+result3 &lt;- lm(dummy_cl$体重 ~ (dummy_cl$身長 + dummy_cl$誕生年 + 
+                               dummy_cl$投手 + dummy_cl$内野手 + 
+                               dummy_cl$外野手))
+summary(result3)
+plot(result3, which = 1,main=&quot;NE23-1144A&quot;)
+
+#内野手を外す
+result3 &lt;- lm(dummy_cl$体重 ~ (dummy_cl$身長 + dummy_cl$誕生年 + 
+                               dummy_cl$投手 + dummy_cl$捕手 + 
+                               dummy_cl$外野手))
+summary(result3)
+plot(result3, which = 1,main=&quot;NE23-1144A&quot;)
+
+#外野手を外す
+result3 &lt;- lm(dummy_cl$体重 ~ (dummy_cl$身長 + dummy_cl$誕生年 + 
+                               dummy_cl$投手 + dummy_cl$捕手 + 
+                               dummy_cl$内野手))
+summary(result3)
+plot(result3, which = 1,main=&quot;NE23-1144A&quot;)</code></pre></details>
+<h4 id="s146">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>summary関数の結果</p>
+<div class="scroll" tabindex="0"><table><tr><td>投手を外す</td><td>捕手を外す</td></tr><tr><td><button class="zoom" aria-label="図18を拡大"><img alt="第7回 図18" width="914" height="774" loading="lazy" src="/figures/871f15c5ebb2d73a.webp"></button></td><td><button class="zoom" aria-label="図19を拡大"><img alt="第7回 図19" width="984" height="776" loading="lazy" src="/figures/716d240fb86810e8.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>内野手を外す</td><td>外野手を外す</td></tr><tr><td><button class="zoom" aria-label="図20を拡大"><img alt="第7回 図20" width="910" height="776" loading="lazy" src="/figures/02568ca69877658a.webp"></button></td><td><button class="zoom" aria-label="図21を拡大"><img alt="第7回 図21" width="912" height="774" loading="lazy" src="/figures/7734b7d512af79cb.webp"></button></td></tr></table></div>
+<p>残差プロット</p>
+<div class="scroll" tabindex="0"><table><tr><td>投手を外す</td><td>捕手を外す</td></tr><tr><td><button class="zoom" aria-label="図22を拡大"><img alt="第7回 図22" width="1032" height="750" loading="lazy" src="/figures/f619482968a955af.webp"></button></td><td><button class="zoom" aria-label="図23を拡大"><img alt="第7回 図23" width="1024" height="752" loading="lazy" src="/figures/b65effcc2258fe6f.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>内野手を外す</td><td>外野手を外す</td></tr><tr><td><button class="zoom" aria-label="図24を拡大"><img alt="第7回 図24" width="1042" height="750" loading="lazy" src="/figures/44fdba86a717071a.webp"></button></td><td><button class="zoom" aria-label="図25を拡大"><img alt="第7回 図25" width="1036" height="758" loading="lazy" src="/figures/07fbccf0fb1d7870.webp"></button></td></tr></table></div>
+<h4 id="s154">確認　考察</h4>
+<p>タスク1の分析結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>単回帰分析</td><td>重回帰分析</td></tr><tr><td><button class="zoom" aria-label="図26を拡大"><img alt="第7回 図26" width="918" height="600" loading="lazy" src="/figures/ed636cd6b7d8260c.webp"></button></td><td><button class="zoom" aria-label="図27を拡大"><img alt="第7回 図27" width="914" height="646" loading="lazy" src="/figures/a8992534168ce6a1.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図28を拡大"><img alt="第7回 図28" width="1300" height="942" loading="lazy" src="/figures/5cbba55873912aac.webp"></button></td><td><button class="zoom" aria-label="図29を拡大"><img alt="第7回 図29" width="1286" height="946" loading="lazy" src="/figures/a5ad6c1c380ba80d.webp"></button></td></tr></table></div>
+<h5 id="s157">a</h5>
+<p>決定係数、自由度調整済み決定係数、F検定のp値について</p>
+<p>４つの分析結果において決定係数は0.4524、自由度調整済み決定係数は0.4454、F検定のp値は2.2e-16と、全て同じ結果となった。ポジションを外しても決定係数、自由度調整済み決定係数、F検定のp値については何も変動しないことがわかる。</p>
+<p>４つのポジションを質的変数として加えた重回帰モデルに対しての分析結果は、タスク1の分析結果と比べて、決定係数を比較すると、４つのポジションを質的変数として加えた重回帰モデルに対しての分析結果の決定係数の方が高くなっているため、全体の変動をより多く説明できることがわかる。これにより、４つのポジションを質的変数として加えた重回帰モデルに対しての分析で追加された質的変数が説明力に有意に働いたといえる。</p>
+<p>自由度調整済み決定係数を比較すると決定係数と同様に、４つのポジションを質的変数として加えた重回帰モデルの決定係数の方がわずかに高くなっているため、たまたま４つのポジションを質的変数として加えた重回帰モデルで追加された質的変数が説明力に有意に働いたといえないことが確認できる。</p>
+<p>以上のことから２つのモデルと比べて良いモデルになっていることが確認できる。</p>
+<h5 id="s163">b</h5>
+<p>切片、偏回帰係数の値と(t検定の）p値について</p>
+<p>タスク１の単回帰分析の切片は-97.90185、重回帰分析の切片は376.06198である。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>投手を外す</td><td>捕手を外す</td><td>内野手を外す</td><td>外野手を外す</td></tr><tr><td>切片</td><td>360.02845</td><td>363.00072</td><td>359.84085</td><td>360.99510</td></tr></table></div>
+<p>切片は、どれもタスク１の重回帰分析の切片よりもわずかに小さくなった。タスク１の重回帰分析に近い切片であるため、追加された質的変数が、モデルの切片への影響が少ないことが考えられる。</p>
+<p>偏回帰係数の値は、他の説明変数が一定の場合に、その説明変数が一単位変化したときに被説明変数がどの程度変化するかを示している。偏回帰分析は、それぞれのポジションを外したものを比較して、身長と誕生年の列の偏回帰係数は、1.04571と-0.23179でそれぞれの分析で等しくなった。変化が見られるのは、ポジションを質的変数とした列の偏回帰係数であった。これは、特定のポジションが体重に対して顕著な影響を与えていることが考えられる。</p>
+<p>t検定のp値は、偏回帰係数と同様にそれぞれのポジションを外したものを比較して、大きな変化が見られるものは少ないが、相対的に変化が大きいのは、切片のt検定のp値ポジションを質的変数とした列のt検定のp値であった。これは、特定のポジションがモデルにおいて統計的に重要な役割を果たしていると考えられる。ポジションを質的変数として含む列のt検定のp値が相対的に大きな変化を示すことは、そのポジションが体重に対してそれぞれ独自の影響を持っていることが考えられる。</p>
+<p>タスク１から単回帰分析よりも重回帰分析の方が良いモデルであることがわかった。</p>
+<p>以上を踏まえて単回帰分析と重回帰分析よりも４つのポジションを質的変数として加えた重回帰モデルに対しての分析の方が、全体としての平均的な影響だけでなく、個々のポジションが体重にどのように影響を与えているかを理解できるためより良いモデルであると考えられる。</p>
+<p>各ポジションが体重に与える影響は以下が考えられる。</p>
+<p>投手を外したデータ</p>
+<p>捕手: 偏回帰係数 =2.97227, p値 = 0.01240(有意)</p>
+<p>内野手: 偏回帰係数 =-0.18760, p値 = 0.82858(非有意)</p>
+<p>外野手: 偏回帰係数 =0.96665, p値 = 0.30337(非有意)</p>
+<p>捕手を外したデータ</p>
+<p>投手: 偏回帰係数 =-2.97227, p値 =0.01240 (有意)</p>
+<p>内野手: 偏回帰係数 =-3.15987, p値 = 0.01333 (有意)</p>
+<p>外野手: 偏回帰係数 =-2.00562, p値 = 0.13320 (非有意)</p>
+<p>内野手を外したデータ</p>
+<p>投手: 偏回帰係数 =0.18760, p値 =0.82858(非有意)</p>
+<p>捕手: 偏回帰係数 =3.15987, p値 =0.01333(有意)</p>
+<p>外野手: 偏回帰係数 =1.15425, p値 =0.28126(非有意)</p>
+<p>外野手を外したデータ</p>
+<p>投手: 偏回帰係数 =-0.96665, p値 =0.30337(非有意)</p>
+<p>捕手: 偏回帰係数 =2.00562, p値 =0.13320(非有意)</p>
+<p>内野手: 偏回帰係数 =-1.15425, p値 =0.28126(非有意)</p>
+<p>捕手のp値がどれも相対的に少なく、一貫して体重に与える影響が強く、体重が重い傾向があることがわかる。</p>
+<p>投手の影響は、捕手を除外した場合でのみ有意であり、それ以外では、影響が少ないことが分かる。</p>
+<p>内野手と外野手の影響は有意ではないので、相対的に体重が軽い考えられる。</p>
+<h5 id="s192">c</h5>
+<p>plot関数を使って、which=1で表示されるグラフを使った残差の傾向</p>
+<p>４つのポジションを質的変数として加えた重回帰モデルの残差プロットは以下のようになった。</p>
+<div class="scroll" tabindex="0"><table><tr><td>投手を外す</td><td>捕手を外す</td></tr><tr><td><button class="zoom" aria-label="図30を拡大"><img alt="第7回 図30" width="1038" height="752" loading="lazy" src="/figures/afb3dbcea87fa536.webp"></button></td><td><button class="zoom" aria-label="図31を拡大"><img alt="第7回 図31" width="1054" height="756" loading="lazy" src="/figures/d49b41a338d3f74d.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>内野手を外す</td><td>外野手を外す</td></tr><tr><td><button class="zoom" aria-label="図32を拡大"><img alt="第7回 図32" width="1034" height="760" loading="lazy" src="/figures/8ad37846eb8e8262.webp"></button></td><td><button class="zoom" aria-label="図33を拡大"><img alt="第7回 図33" width="1044" height="758" loading="lazy" src="/figures/74c63d3c9b3b86d2.webp"></button></td></tr></table></div>
+<p>４つのポジションを質的変数として加えた重回帰モデルの残差プロットはどれも同じプロットであることが確認できる。これは、質的変数がモデルの残差にほとんど影響を及ぼさないためであると考えられる。</p>
+<h3 id="s198">週次課題において追加で確認・考察する内容</h3>
+<p><b>1. </b>「身長」、「体重」、「誕生年」に対して、データの標準化【テキスト2-10-2】を行い、標準化したデータに対して、同じように重回帰分析を行いなさい。標準化をした結果、何らかの変化があったのか確認しなさい。</p>
+<p><b>2. </b>前回のタスク４では、質的変数からダミー変数を作成する前処理を行った。実は、そのようなことをしなくても質的変数の列名をそのまま、lm関数の説明変数として指定すると自動的に対応してくれる。そのようにしてみて、ダミー変数を自分で作成するときと比べて、どのように結果が変わったか確認しなさい。</p>
+<p><b>3. </b>前回は、ポジション別に単回帰分析を行った。今回のすべてのポジションを一緒のデータにして、質的変数を使って１つの重回帰式のモデルした結果と、前回の結果とを比較して、プロ野球データの体重を説明する方法としては、どちらが妥当であると考えるか、lm関数の結果を示しながら考察しなさい。</p>
+<h4 id="s202">2-adds-1</h4>
+<p>標準化を行うコードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 12 行</small></summary><pre tabindex="0"><code>#標準化する
+cl_standard_height &lt;- scale(cl$身長)
+cl_standard_weight &lt;- scale(cl$体重)
+cl_standard_birthyear &lt;- scale(cl$誕生年)
+result4 &lt;- lm(cl_standard_weight ~ cl_standard_height + cl_standard_birthyear)
+summary(result4)
+plot(result4, which = 1,main=&quot;NE23-1144A標準化した&quot;)
+
+#標準化しない
+result5 &lt;- lm(cl$体重 ~ cl$身長 + cl$誕生年)
+summary(result5)
+plot(result5, which = 1,main=&quot;NE23-1144A 標準化しない&quot;)</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p>summaryの結果</p>
+<div class="scroll" tabindex="0"><table><tr><td>標準化した</td><td>標準化しない</td></tr><tr><td><button class="zoom" aria-label="図34を拡大"><img alt="第7回 図34" width="1132" height="636" loading="lazy" src="/figures/95b84d6f48115045.webp"></button></td><td><button class="zoom" aria-label="図35を拡大"><img alt="第7回 図35" width="956" height="642" loading="lazy" src="/figures/09067fbe11dffac0.webp"></button></td></tr></table></div>
+<p>残差プロット</p>
+<div class="scroll" tabindex="0"><table><tr><td>標準化した</td><td>標準化しない</td></tr><tr><td><button class="zoom" aria-label="図36を拡大"><img alt="第7回 図36" width="1074" height="754" loading="lazy" src="/figures/8d1c3247f9591dcf.webp"></button></td><td><button class="zoom" aria-label="図37を拡大"><img alt="第7回 図37" width="1070" height="756" loading="lazy" src="/figures/4415ea995c737930.webp"></button></td></tr></table></div>
+<p>標準化した結果、変数の単位が統一され、それぞれの変数が体重にどの程度影響しているかを比較することができ、モデルの解釈が容易になる。</p>
+<p>標準化した結果と標準化しない結果を比較して、F検定の結果と決定係数は等しくなり、変化があるのは、最小値、四分位数、平均値、最大値と係数であった。</p>
+<p>最小値、四分位数、平均値、最大値の変化は標準化するころでモデルの値が小さくなるためである。</p>
+<p>標準化することで身長の標準偏差が1単位増加すると、体重の標準偏差が約0.652単位増加し、誕生年の標準偏差が1単位増加すると、体重の標準偏差が約0.123単位減少することがわかる。</p>
+<h4 id="s214">2-adds-2</h4>
+<p>lm関数を用いてダミー変数を作成し比較を行う</p>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>result6 &lt;- lm(cl$体重 ~ (cl$身長 + cl$誕生年 + cl$ポジション))
+summary(result6)</code></pre>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図38を拡大"><img alt="第7回 図38" width="1006" height="756" loading="lazy" src="/figures/a9aa76f219cb440d.webp"></button></p>
+<p>lm関数の説明変数としてポジション列を指定して実行した結果、内野手を外したポジションを質的変数として加えた重回帰モデルとして分析が行われた。</p>
+<p>内野手が外されたことに対して調べて考えられることは、以下の二つが挙げられる。</p>
+<p>・基準カテゴリはアルファベット順で選ばれるので、内野手が最初にきて、内野手が選ばれた。</p>
+<p>・最もサンプル数が多いカテゴリが選ばれた。</p>
+<p>ここで以下のコードを実行してカテゴリのサンプル数を確認する。</p>
+<p>table(cl$ポジション)</p>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図39を拡大"><img alt="第7回 図39" width="418" height="84" loading="lazy" src="/figures/1d3879ec11d7fd7b.webp"></button></p>
+<p>この結果からサンプル数が一番多いのは投手となり、アルファベット順で内野手が選ばれたと考えられる。さらに、table関数の実行結果はアルファベット順で並ぶため、内野手が選ばれる裏付けとなる。</p>
+<p>以上のことからダミー変数を自分で作成するときと比べて、ポジション列のアルファベット順に先にくる、カテゴリが基準カテゴリとなって、質的変数として重回帰分析が行われることがわかった。</p>
+<h4 id="s230">2-add-3</h4>
+<p>ポジション別に単回帰分析を行なった結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>4つのポジション全て</td><td>投手だけ</td><td>捕手だけ</td></tr><tr><td><button class="zoom" aria-label="図40を拡大"><img alt="第7回 図40" width="912" height="606" loading="lazy" src="/figures/bad900bd1e7a50c8.webp"></button></td><td><button class="zoom" aria-label="図41を拡大"><img alt="第7回 図41" width="902" height="594" loading="lazy" src="/figures/4652198532e686e2.webp"></button></td><td><button class="zoom" aria-label="図42を拡大"><img alt="第7回 図42" width="906" height="606" loading="lazy" src="/figures/29fcebd27039a76d.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>内野手だけ</td><td>外野手だけ</td></tr><tr><td><button class="zoom" aria-label="図43を拡大"><img alt="第7回 図43" width="910" height="602" loading="lazy" src="/figures/b5528697c67e6bc8.webp"></button></td><td><button class="zoom" aria-label="図44を拡大"><img alt="第7回 図44" width="908" height="604" loading="lazy" src="/figures/6cfc710604e96936.webp"></button></td></tr></table></div>
+<p>質的変数を用いた重回帰分析の結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>投手を外した</td><td>捕手を外した</td></tr><tr><td><button class="zoom" aria-label="図45を拡大"><img alt="第7回 図45" width="914" height="774" loading="lazy" src="/figures/871f15c5ebb2d73a.webp"></button></td><td><button class="zoom" aria-label="図46を拡大"><img alt="第7回 図46" width="984" height="776" loading="lazy" src="/figures/716d240fb86810e8.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>内野手を外した</td><td>外野手を外した</td></tr><tr><td><button class="zoom" aria-label="図47を拡大"><img alt="第7回 図47" width="910" height="776" loading="lazy" src="/figures/02568ca69877658a.webp"></button></td><td><button class="zoom" aria-label="図48を拡大"><img alt="第7回 図48" width="912" height="774" loading="lazy" src="/figures/7734b7d512af79cb.webp"></button></td></tr></table></div>
+<p>すべてのポジションを一緒のデータにして、質的変数を使って１つの重回帰式のモデルした結果と、前回の結果とを比較して、単回帰分析では、各ポジション（投手、捕手、内野手、外野手）ごとに体重との関係を個別に分析を行なった。</p>
+<p>重回帰分析では、ポジションを質的変数として読み込み、身長や誕生年とともに一つのモデルで体重を予測し、分析した。</p>
+<p>重回帰分析を行うことにより、複数の変数の影響を同時に分析でき、ポジション間の相対的な影響を判断することができるため、プロ野球データの体重を説明する方法として、今回のすべてのポジションを一緒のデータにして、質的変数を使って１つの重回帰式のモデルにする方法の方が妥当であると考える。</p>
+<p>また、プロ野球選手の体重を説明する際に、ポジションによる影響が大きいため、それぞれのポジションを同時に考慮することが重要であるためである。</p>
+<h2 id="s241">タスク3</h2>
+<p>グループワークを行う際に、うまく進める原動力となる行動を列挙し、順位づけする。</p>
+<p>列挙したものは、以下の通りである。</p>
+<p>・声を掛け合う</p>
+<p>・進捗を都度報告し合う</p>
+<p>・助け合い</p>
+<p>・分担</p>
+<p>・休憩時間に外の空気を吸う</p>
+<p>・directで連絡を取る</p>
+<p>・諦めることも大事</p>
+<p>・事前学習をちゃんとやってくる</p>
+<p>・指示文を最初に全員で読んで、やるべきことを確認する</p>
+<p>・時間配分を決める</p>
+<p>順位づけしたものは以下の通りである。</p>
+<p>1.助け合い</p>
+<p>2.声を掛け合う</p>
+<p>3.分担</p>
+<p>4.事前学習をちゃんとやってくる</p>
+<p>5.指示文を最初に全員で読んで、やるべきことを確認する</p>
+<p>6.時間配分を決める</p>
+<p>7.directで連絡を取る</p>
+<p>8.進捗を都度報告し合う</p>
+<p>9.休憩時間に外の空気を吸う</p>
+<p>10.諦めも大事</p>
+<h4 id="s265">週次課題において追加で確認・考察する内容</h4>
+<p><b>1. </b>グループでディスカッションした結果から作った、学習グループワークをうまく進める原動力の順番付けした一覧に基づき、自分の行動はどうだったかについて振り返りなさい。うまくできていなかった項目について、後半の学習グループワークでどのように改善したら良いか、考えを述べなさい。</p>
+<p>自分ができていなかったと自己評価する項目は以下の通りである。</p>
+<p>・事前学習をちゃんとやってくる</p>
+<p>・時間配分を決める</p>
+<p>後半のグループワークでは、学習時間を確保するために、日々のスケジュールを見直し、事前学習のための時間を作るようにしていきたい。また、週課題を終わらせるのが毎週水曜日か木曜日になってしまっていたので、後半は月曜日か火曜日に終わらせて、水曜日と木曜日に事前学習を行うようにしていきたい。</p>
+<p>時間配分を決めるためにグループワークの前に、どのトピックにどれくらいの時間を割り当てるかを明確にし、タイムキーパーを指定することで、授業中に課題が終わるようにしていきたい。</p><div class="pager"><a href="/week-06/">← 第6回</a><a href="/week-08/">→ 第8回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

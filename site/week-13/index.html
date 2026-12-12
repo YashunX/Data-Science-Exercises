@@ -1,0 +1,976 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分類モデルの精度とデータ分割 | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>分類モデルの精度とデータ分割</h1><div>基礎演習S　第13回週次課題レポート</div><div class="meta">2024-07-11　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s2">週次課題の要点</a><a href="#s5">タスク4</a><a href="#s28">タスク5</a><a href="#s66">コード</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-13">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p><b>1. </b>分類問題に対して、tidymodelsフレームワークを使って様々な分類モデルを作成し、モデルを比較する方法について学び、実践できるようにする。</p>
+<h2 id="s2">週次課題の要点</h2>
+<p>課題の要点は、データの特性や傾向を把握し、適切な前処理を行うことである。その上で、データ分析を行う上で最も効果的なモデルを見極めるために、複数の異なるモデルを試験することが重要であると考える。</p>
+<p>コードは長いため一番下に示す。</p>
+<h2 id="s5">タスク4</h2>
+<h3 id="s6">アプローチ</h3>
+<p>脊柱データを使用して、決定木とMLP（多層パーセプトロン）の2つの異なる機械学習手法を適用し、患者の状態を「正常」、「椎間板ヘルニア」、「脊椎分離症」の3つのクラスに分類して分析を行う。</p>
+<h3 id="s8">実行結果</h3>
+<h4 id="s9">決定木</h4>
+<div class="scroll" tabindex="0"><table><tr><td>変数の確認</td><td><button class="zoom" aria-label="図1を拡大"><img alt="第13回 図1" width="2006" height="630" loading="lazy" src="/figures/21b619d0939f522f.webp"></button></td></tr><tr><td>相関行列</td><td><button class="zoom" aria-label="図2を拡大"><img alt="第13回 図2" width="1878" height="352" loading="lazy" src="/figures/6b927e24faf02e2f.webp"></button></td></tr><tr><td>訓練データ評価</td><td><button class="zoom" aria-label="図3を拡大"><img alt="第13回 図3" width="772" height="382" loading="lazy" src="/figures/110561b81550144c.webp"></button></td></tr><tr><td>テストデータ評価</td><td><button class="zoom" aria-label="図4を拡大"><img alt="第13回 図4" width="768" height="384" loading="lazy" src="/figures/cd81a766a5561ece.webp"></button></td></tr><tr><td>決定木モデルのグラフ</td><td><button class="zoom" aria-label="図5を拡大"><img alt="第13回 図5" width="1220" height="934" loading="lazy" src="/figures/75fa3dad9c160edf.webp"></button></td></tr></table></div>
+<h4 id="s11">MLP</h4>
+<div class="scroll" tabindex="0"><table><tr><td>ベイズサーチの結果確認</td><td><button class="zoom" aria-label="図6を拡大"><img alt="第13回 図6" width="928" height="308" loading="lazy" src="/figures/5a9feeb1334cfb83.webp"></button><br><br><button class="zoom" aria-label="図7を拡大"><img alt="第13回 図7" width="1120" height="668" loading="lazy" src="/figures/2e0076958e6204e3.webp"></button><br><button class="zoom" aria-label="図8を拡大"><img alt="第13回 図8" width="1286" height="940" loading="lazy" src="/figures/65f8d7c9a4382b00.webp"></button></td></tr><tr><td>最適なハイパーパラメータの選択</td><td><button class="zoom" aria-label="図9を拡大"><img alt="第13回 図9" width="450" height="172" loading="lazy" src="/figures/81fcdbd51e4249a7.webp"></button></td></tr><tr><td>最良モデルの正解率と混同行列を確認</td><td><button class="zoom" aria-label="図10を拡大"><img alt="第13回 図10" width="766" height="412" loading="lazy" src="/figures/d63347204ea49833.webp"></button></td></tr><tr><td>MLPのグラフ</td><td><button class="zoom" aria-label="図11を拡大"><img alt="第13回 図11" width="2048" height="1063" loading="lazy" src="/figures/4406d6a0fda5ce43.webp"></button></td></tr></table></div>
+<h3 id="s13">確認</h3>
+<p>決定木での訓練データに対する分類精度は88%と高く、テストデータに対する分類精度は、81.7%となり、ある程度は分類できるが、過学習の可能性が考察できる。</p>
+<p>MLPの最良モデルは、ベイズサーチを通じて選ばれたハイパーパラメータにより、テストデータに対して87.1%の正確さがあった。決定木よりも1%低い結果であった。</p>
+<p>これらの結果から、MLPモデルと決定木モデルは共に全体的な分類精度が高く、性能の違いはわずかであることが確認できた。</p>
+<h3 id="s17">週次課題において追加で実施・確認・考察する内容</h3>
+<p><b>1. </b>データの前処理として、主成分分析を加えると、結果がどのように変わるか確認しなさい。（何番目までの主成分を残すと良いかも試行錯誤してみると良い）</p>
+<h4 id="s19">決定木(主成分分析をデータの前処理に加えた場合の決定木)</h4>
+<div class="scroll" tabindex="0"><table><tr><td>ベイズサーチの結果</td><td><button class="zoom" aria-label="図12を拡大"><img alt="第13回 図12" width="916" height="236" loading="lazy" src="/figures/4475852b100f11ca.webp"></button><br><button class="zoom" aria-label="図13を拡大"><img alt="第13回 図13" width="1008" height="594" loading="lazy" src="/figures/b0afeba01c1809bb.webp"></button><br><br><br><br><br><br><br><br><br><br><br><br><button class="zoom" aria-label="図14を拡大"><img alt="第13回 図14" width="1292" height="948" loading="lazy" src="/figures/576237ebfac15203.webp"></button></td></tr><tr><td>最適結果</td><td><button class="zoom" aria-label="図15を拡大"><img alt="第13回 図15" width="620" height="170" loading="lazy" src="/figures/963ab9c6162a465c.webp"></button></td></tr><tr><td>訓練データ評価</td><td><button class="zoom" aria-label="図16を拡大"><img alt="第13回 図16" width="764" height="384" loading="lazy" src="/figures/4da72f438037c5d1.webp"></button></td></tr><tr><td>テストデータ評価</td><td><button class="zoom" aria-label="図17を拡大"><img alt="第13回 図17" width="776" height="386" loading="lazy" src="/figures/9df4217c25e67330.webp"></button></td></tr><tr><td>決定木モデルのグラフ</td><td><button class="zoom" aria-label="図18を拡大"><img alt="第13回 図18" width="1224" height="916" loading="lazy" src="/figures/ec00cf19e6eb9ac2.webp"></button></td></tr></table></div>
+<h4 id="s21">MLP(主成分分析をデータの前処理に加えた場合のMLP)</h4>
+<div class="scroll" tabindex="0"><table><tr><td>ベイズサーチの結果確認</td><td><button class="zoom" aria-label="図19を拡大"><img alt="第13回 図19" width="908" height="240" loading="lazy" src="/figures/88db08bac1452227.webp"></button><br></td></tr><tr><td>最適なハイパーパラメータの選択</td><td><button class="zoom" aria-label="図20を拡大"><img alt="第13回 図20" width="456" height="174" loading="lazy" src="/figures/682474035fc3dfde.webp"></button></td></tr><tr><td>最良モデルの正解率と混同行列</td><td><button class="zoom" aria-label="図21を拡大"><img alt="第13回 図21" width="778" height="420" loading="lazy" src="/figures/53eb174b1eb64da6.webp"></button></td></tr><tr><td>MLPのグラフ</td><td><button class="zoom" aria-label="図22を拡大"><img alt="第13回 図22" width="2048" height="1083" loading="lazy" src="/figures/1270d3e0c9a5fb6e.webp"></button></td></tr></table></div>
+<h4 id="s23">確認</h4>
+<p>決定木での主成分分析後、訓練データに対する分類精度は若干上がり、88.5%となり、テストデータに対する分類精度が若干下がり、81.7%となった。</p>
+<p>主成分分析を加えた結果、訓練データの予測が上がり、テストデータの予測が下がったため、過学習の可能性が増えたことが考えられる。</p>
+<p>MLPでの主成分分析後、MLPモデルのテストデータに対する正解率は80.6%で、分析前よりも6.5%低い結果となった。</p>
+<p>これらの結果から、主成分分析を行ったことにより、決定木モデルとMLPモデルにおいては精度がやや低下していることが見られる。</p>
+<h2 id="s28">タスク5</h2>
+<h3 id="s29">アプローチ</h3>
+<p>決定木や多層パーセプトロン（MLP）といった比較的過学習しやすい機械学習アルゴリズムと比較して、他の手法がどのように機能するかを評価する。</p>
+<h3 id="s31">解釈</h3>
+<p>このタスクでは、ランダムフォレスト、サポートベクタマシン、勾配ブースティングという三つの異なる機械学習手法を用いて比較を行う。</p>
+<p>三つの手法の解釈は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>ランダムフォレスト</td><td>複数の決定木から学習させて予測し、導かれた結果を多数決で決定する方法。<br></td></tr><tr><td>サポートベクターマシン</td><td>データをグループ分けする。効率的な分類の境界線の引き、境界線から一番近いデータまでの距離を最大化する方法。</td></tr><tr><td>勾配ブースティング</td><td>複数の予測モデルを組み合わせて使用するアンサンブル学習手法。勾配降下法　多くの決定木から少しずつ改善を行い、間違ってる部分を修正して予測を高める方法。</td></tr></table></div>
+<h3 id="s35">実行結果</h3>
+<h4 id="s36">ランダムフォレスト</h4>
+<div class="scroll" tabindex="0"><table><tr><td>最適なハイパーパラメータ</td><td><button class="zoom" aria-label="図23を拡大"><img alt="第13回 図23" width="1266" height="980" loading="lazy" src="/figures/3a05c81bacc3aeae.webp"></button><br><br><button class="zoom" aria-label="図24を拡大"><img alt="第13回 図24" width="294" height="176" loading="lazy" src="/figures/0a5c0ee7e447826b.webp"></button></td></tr><tr><td>訓練データ評価</td><td><button class="zoom" aria-label="図25を拡大"><img alt="第13回 図25" width="1146" height="444" loading="lazy" src="/figures/d16cb85e898d5dd8.webp"></button></td></tr><tr><td>テストデータ評価</td><td><button class="zoom" aria-label="図26を拡大"><img alt="第13回 図26" width="786" height="454" loading="lazy" src="/figures/a340cfaa8f7df751.webp"></button></td></tr></table></div>
+<h4 id="s38">サポートベクタマシン</h4>
+<div class="scroll" tabindex="0"><table><tr><td>最適なハイパーパラメータ</td><td><button class="zoom" aria-label="図27を拡大"><img alt="第13回 図27" width="570" height="172" loading="lazy" src="/figures/a5b981e5e2e40533.webp"></button></td></tr><tr><td>訓練データ評価</td><td><button class="zoom" aria-label="図28を拡大"><img alt="第13回 図28" width="782" height="386" loading="lazy" src="/figures/55cdb069805dd363.webp"></button></td></tr><tr><td>テストデータ評価</td><td><button class="zoom" aria-label="図29を拡大"><img alt="第13回 図29" width="782" height="386" loading="lazy" src="/figures/55cdb069805dd363.webp"></button></td></tr></table></div>
+<h4 id="s40">勾配ブースティング</h4>
+<div class="scroll" tabindex="0"><table><tr><td>最適なハイパーパラメータ</td><td><button class="zoom" aria-label="図30を拡大"><img alt="第13回 図30" width="384" height="168" loading="lazy" src="/figures/d5006c20e817cba5.webp"></button></td></tr><tr><td>訓練データ評価</td><td><button class="zoom" aria-label="図31を拡大"><img alt="第13回 図31" width="772" height="382" loading="lazy" src="/figures/8015da6b3cb6cffc.webp"></button></td></tr><tr><td>テストデータ評価</td><td><button class="zoom" aria-label="図32を拡大"><img alt="第13回 図32" width="782" height="392" loading="lazy" src="/figures/d98e5a9a6df15aed.webp"></button></td></tr></table></div>
+<h3 id="s42">確認</h3>
+<p>三つの手法の結果を比較すると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>訓練データ</td><td>テストデータ</td></tr><tr><td>ランダムフォレスト</td><td>93.1%</td><td>87.1%</td></tr><tr><td>サポートベクタマシン</td><td>88%</td><td>88%</td></tr><tr><td>勾配ブースティング</td><td>100%</td><td>87.1%</td></tr></table></div>
+<p>前に行った決定木とMLPの結果は以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>訓練データ</td><td>テストデータ</td></tr><tr><td>決定木</td><td>88%</td><td>81.7%</td></tr><tr><td>MLP</td><td></td><td>87.1%</td></tr></table></div>
+<p>これらの結果から、サポートベクタマシンが最もバランスの取れた性能を示していることが確認できる。訓練とテストの両方で安定した精度（88%）を維持しているため、過学習の影響が少なく、新しいデータに対しても適切なモデルといえる。</p>
+<p>一方で、勾配ブースティングは訓練データで100%の精度を達成しているが、テストデータでの精度は87.1%に低下している。これはモデルが訓練データに過剰適合している可能性を示している。ランダムフォレストも同様に過学習の可能性があるといえる。</p>
+<h3 id="s49">週次課題において追加で実施・確認・考察する内容</h3>
+<p><b>1. </b>手法ごとに差があるように見えても、乱数の種（シードの値）を変えて実行してみると、結果が逆になることがある。３つ程度の乱数シードの値を使って実行してみることで、結果がどの程度変わるのか確認しなさい。【すべてのモデルに、３つ程度の乱数シードを使うことを求めているのではなく、パフォーマンスが良さそうなものを中心に行えば良い】</p>
+<p>タスク5の結論では、サポートベクタマシンが一般化能力に優れ、全体的な性能が高いと評価したが、速報時では、サポートベクタマシンは訓練データの予測性能が低かったため、全体的なパフォーマンスがよくないと判断した。そのため、この追加週次課題では、パフォーマンスがよさそうなランダムフォレストと勾配ブースティングで実行する。</p>
+<h4 id="s52">実行結果</h4>
+<h5 id="s53">ランダムフォレスト</h5>
+<div class="scroll" tabindex="0"><table><tr><td>seed(2)</td><td>seed(3)</td><td>seed(4)</td></tr><tr><td><button class="zoom" aria-label="図33を拡大"><img alt="第13回 図33" width="1136" height="498" loading="lazy" src="/figures/3a83f0ee59d0dd8e.webp"></button></td><td><button class="zoom" aria-label="図34を拡大"><img alt="第13回 図34" width="1136" height="490" loading="lazy" src="/figures/fb7c871ae7e8081d.webp"></button></td><td><button class="zoom" aria-label="図35を拡大"><img alt="第13回 図35" width="1134" height="494" loading="lazy" src="/figures/c83aeb7034f6d38e.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図36を拡大"><img alt="第13回 図36" width="804" height="484" loading="lazy" src="/figures/0fed23c695f6e3b1.webp"></button></td><td><button class="zoom" aria-label="図37を拡大"><img alt="第13回 図37" width="808" height="482" loading="lazy" src="/figures/702b6618dda76133.webp"></button></td><td><button class="zoom" aria-label="図38を拡大"><img alt="第13回 図38" width="790" height="486" loading="lazy" src="/figures/ddcc654f10986413.webp"></button></td></tr></table></div>
+<p>テストデータの評価をまとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td>seed(2)</td><td>seed(3)</td><td>seed(4)</td></tr><tr><td>89.2%</td><td>80.6%</td><td>82.8%</td></tr></table></div>
+<h5 id="s57">勾配ブースティング</h5>
+<div class="scroll" tabindex="0"><table><tr><td>seed(2)</td><td>seed(3)</td><td>seed(4)</td></tr><tr><td><button class="zoom" aria-label="図39を拡大"><img alt="第13回 図39" width="596" height="182" loading="lazy" src="/figures/ddacca2c3a3d9654.webp"></button></td><td><button class="zoom" aria-label="図40を拡大"><img alt="第13回 図40" width="396" height="174" loading="lazy" src="/figures/5100a381f8887222.webp"></button></td><td><button class="zoom" aria-label="図41を拡大"><img alt="第13回 図41" width="390" height="174" loading="lazy" src="/figures/9927653e731751ba.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図42を拡大"><img alt="第13回 図42" width="774" height="388" loading="lazy" src="/figures/63f3fa5948bb430c.webp"></button></td><td><button class="zoom" aria-label="図43を拡大"><img alt="第13回 図43" width="776" height="382" loading="lazy" src="/figures/2d22b6772e1762ad.webp"></button></td><td><button class="zoom" aria-label="図44を拡大"><img alt="第13回 図44" width="774" height="382" loading="lazy" src="/figures/22595500ca749dc9.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図45を拡大"><img alt="第13回 図45" width="770" height="382" loading="lazy" src="/figures/765719dd25159b6c.webp"></button></td><td><button class="zoom" aria-label="図46を拡大"><img alt="第13回 図46" width="754" height="380" loading="lazy" src="/figures/c489671919e58b5a.webp"></button></td><td><button class="zoom" aria-label="図47を拡大"><img alt="第13回 図47" width="756" height="386" loading="lazy" src="/figures/60e4114cd38fe6c9.webp"></button></td></tr></table></div>
+<p>テストデータの評価をまとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td>seed(2)</td><td>seed(3)</td><td>seed(4)</td></tr><tr><td>82.8%</td><td>78.5%</td><td>80.6%</td></tr></table></div>
+<h4 id="s61">確認</h4>
+<p>ランダムフォレストの性能は、シード値によってかなり変動している。最高で89.2%と非常に高い精度を示しているが、最低で80.6%と低下しており、シード値によって結果が大きく左右されることがわかる。</p>
+<p>勾配ブースティングもランダムフォレスト同様にシード値によって精度が変動しているが、その変動幅はランダムフォレストよりは小さいことがわかる。しかし、全体的な精度はランダムフォレストよりも低い結果となっている。</p>
+<p>これらの結果から、どちらのモデルも乱数のシード値によってパフォーマンスが変わることが確認でき、ランダムフォレストは高いパフォーマンスを示す可能性があるが、不安定さも伴うことがわかる。このため、実際の運用では複数のシード値で評価を行い、その平均的なパフォーマンスを考慮することが重要である。</p>
+<p>ハイパーパラメータのチューニングなどのデータの前処理を行うことで、モデルの安定性を向上させることが考えられる。</p>
+<h2 id="s66">コード</h2>
+<h3 id="s67">タスク4</h3>
+<details class="code"><summary><span></span><small>R · 363 行</small></summary><pre tabindex="0"><code>library(RWeka)
+library(dplyr)
+library(parsnip)
+library(workflows)
+library(tidymodels)
+library(tidyverse)
+library(rsample)
+library(rpart.plot)
+library(yardstick)
+
+# データの読み込み
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+# 変数の確認
+str(df)
+summary(df)
+
+# 数値型の列のみを抽出
+df_numeric &lt;- subset(df, select = -class)
+
+# 相関行列の計算と表示
+cor_matrix &lt;- cor(df_numeric)
+print(cor_matrix)
+# データ分割 (訓練データ 70%, テストデータ 30%)
+set.seed(1)
+data_split &lt;- initial_split(df, prop = 0.7)
+train_data &lt;- training(data_split)
+test_data &lt;- testing(data_split)
+recipe &lt;- recipe(class ~ ., data = train_data, strata = class) 
+
+# モデルの例として決定木を使用
+model &lt;- decision_tree() %&gt;%
+  set_engine(&quot;rpart&quot;) %&gt;%
+  set_mode(&quot;classification&quot;)
+
+# ワークフローの作成
+workflow &lt;- workflow() %&gt;%
+  add_model(model) %&gt;%
+  add_recipe(recipe)
+
+# クロスバリデーションのデータセット分割 (k=10)
+cv_splits &lt;- vfold_cv(train_data, v = 10)
+
+# モデルチューニング
+best_params &lt;- list(tree_depth = 5)
+
+# 最適パラメータでモデルを定義
+final_wf &lt;- finalize_workflow(workflow, best_params)
+
+# 最終モデルの学習
+final_fit &lt;- final_wf %&gt;%
+  fit(data = train_data)
+
+# --- 訓練データの評価 ---
+
+train_pred &lt;- predict(final_fit, new_data = train_data) %&gt;%
+  bind_cols(train_data)
+
+train_accuracy &lt;- train_pred %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+train_conf_mat &lt;- train_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+print(train_accuracy)
+print(train_conf_mat)
+
+# --- テストデータの評価 ---
+
+test_pred &lt;- predict(final_fit, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+test_accuracy &lt;- test_pred %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+test_conf_mat &lt;- test_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+print(test_accuracy)
+print(test_conf_mat)
+
+
+# 決定木モデル構造のグラフ化
+rpart.plot(final_fit %&gt;% extract_fit_engine(), roundint = FALSE, cex = 0.7)
+
+# MLP-------
+library(tidymodels)
+library(NeuralNetTools)
+library(tune)
+library(dials)
+library(RWeka)
+
+# データの読み込み
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+# データの分割 (訓練データ 70%, テストデータ 30%)
+set.seed(1)
+data_split &lt;- initial_split(df, prop = 0.70, strata = class)
+train_data &lt;- training(data_split)
+test_data &lt;- testing(data_split)
+
+# レシピの作成 (前処理)
+recipe &lt;- recipe(class ~ ., data = train_data) %&gt;%
+  step_center(all_numeric_predictors()) %&gt;%
+  step_scale(all_numeric_predictors())
+
+# MLPモデルの仕様を定義 (hidden_units と penalty をチューニング)
+mlp_spec &lt;- mlp(
+  hidden_units = tune(),
+  penalty = tune(),
+  epochs = 1000
+) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;nnet&quot;, linout = FALSE)
+
+# ワークフローの設定
+mlp_workflow &lt;- workflow() %&gt;%
+  add_model(mlp_spec) %&gt;%
+  add_recipe(recipe)
+
+# クロスバリデーションのデータセット分割を定義 (k=5, 4回繰り返し)
+cv_splits &lt;- vfold_cv(train_data, v = 5, repeats = 4, strata = class)
+
+# パラメータの範囲を定義
+params &lt;- parameters(
+  hidden_units(c(2, 10)),
+  penalty()
+)
+
+# ベイズサーチによるハイパーパラメータの探索
+tune_result &lt;- tune_bayes(
+  mlp_workflow,
+  resamples = cv_splits,
+  iter = 30,
+  metrics = metric_set(accuracy),
+  control = control_bayes(verbose = TRUE),
+  param_info = params
+)
+
+# 探索結果の確認
+tune_result
+autoplot(tune_result)
+
+# 最適なハイパーパラメータの選択 (accuracy 最大)
+best_params &lt;- select_best(tune_result, metric = &quot;accuracy&quot;)
+best_params
+final_mlp_spec &lt;- finalize_model(mlp_spec, best_params)
+
+# 最良モデルで再度学習
+final_workflow &lt;- workflow() %&gt;%
+  add_model(final_mlp_spec) %&gt;%
+  add_recipe(recipe)
+
+final_mlp_fit &lt;- final_workflow %&gt;%
+  fit(data = train_data)
+
+# テストデータに対する分類
+final_mlp_predictions &lt;- predict(final_mlp_fit, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+# 最良モデルの正解率と混同行列を確認
+final_mlp_metrics &lt;- final_mlp_predictions %&gt;%
+  metrics(truth = class, estimate = .pred_class)
+
+final_mlp_conf_mat &lt;- final_mlp_predictions %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+print(final_mlp_metrics)
+print(final_mlp_conf_mat)
+
+# MLPのグラフ化
+mlp_model &lt;- extract_fit_engine(final_mlp_fit)
+plotnet(mlp_model)
+
+# 週次課題----
+# 主成分分析-------
+library(RWeka)
+library(dplyr)
+library(parsnip)
+library(workflows)
+library(tidymodels)
+library(tidyverse)
+library(rsample)
+library(rpart.plot)
+library(yardstick)
+
+# データの読み込み
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+# データ分割 (訓練データ 70%, テストデータ 30%)
+set.seed(1)
+data_split &lt;- initial_split(df, prop = 0.7)
+train_data &lt;- training(data_split)
+test_data &lt;- testing(data_split)
+
+# 決定木モデルの仕様を定義 (tree_depth と min_n をチューニング)
+dtree_spec &lt;- decision_tree(
+  cost_complexity = tune(),
+  tree_depth = tune(),
+  min_n = tune()
+) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;rpart&quot;)
+
+# レシピ作成 (主成分分析を追加)
+recipe &lt;- recipe(class ~ ., data = train_data, strata = class) %&gt;%
+  step_pca(all_numeric_predictors(), num_comp = 4)
+
+# ワークフロー定義
+workflow &lt;- workflow() %&gt;%
+  add_model(dtree_spec) %&gt;%
+  add_recipe(recipe)
+
+# クロスバリデーションのデータセット分割 (k=10)
+cv_splits &lt;- vfold_cv(train_data, v = 10)
+
+# ベイズサーチによる探索
+tune_result &lt;- tune_bayes(
+  workflow,
+  resamples = cv_splits,
+  initial = 10, 
+  iter = 20,    
+  metrics = metric_set(accuracy),
+  control = control_bayes(verbose = TRUE) 
+)
+
+# 探索結果の確認#ベイズサーチの結果確認
+print(tune_result)
+autoplot(tune_result)
+
+# accuracy（正解率）による最適結果
+best_params &lt;- select_best(tune_result, metric = &quot;accuracy&quot;)
+print(best_params)
+
+# 最適パラメータでモデルを定義
+final_wf &lt;- finalize_workflow(workflow, best_params)
+
+# 最終モデルの学習
+final_fit &lt;- final_wf %&gt;%
+  fit(data = train_data)
+
+# --- 訓練データの評価 ---
+
+train_pred &lt;- predict(final_fit, new_data = train_data) %&gt;%
+  bind_cols(train_data)
+
+train_accuracy &lt;- train_pred %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+train_conf_mat &lt;- train_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+print(train_accuracy)
+print(train_conf_mat)
+
+# --- テストデータの評価 ---
+
+test_pred &lt;- predict(final_fit, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+test_accuracy &lt;- test_pred %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+test_conf_mat &lt;- test_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+print(test_accuracy)
+print(test_conf_mat)
+
+# 決定木モデル構造のグラフ化
+rpart.plot(final_fit %&gt;% extract_fit_engine(), roundint = FALSE, cex = 0.7)
+
+# MLP-------
+library(tidymodels)
+library(NeuralNetTools)
+library(tune)
+library(dials)
+library(RWeka)
+
+# データの読み込み
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+# データの分割 (訓練データ 70%, テストデータ 30%)
+set.seed(1)
+data_split &lt;- initial_split(df, prop = 0.70, strata = class)
+train_data &lt;- training(data_split)
+test_data &lt;- testing(data_split)
+
+# レシピ作成 (主成分分析を追加)
+recipe &lt;- recipe(class ~ ., data = train_data, strata = class) %&gt;%
+  step_pca(all_numeric_predictors(), num_comp = 4)
+
+# MLPモデルの仕様を定義 (hidden_units と penalty をチューニング)
+mlp_spec &lt;- mlp(
+  hidden_units = tune(),
+  penalty = tune(),
+  epochs = 1000
+) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;nnet&quot;, linout = FALSE)
+
+# ワークフローの設定
+mlp_workflow &lt;- workflow() %&gt;%
+  add_model(mlp_spec) %&gt;%
+  add_recipe(recipe)
+
+# クロスバリデーションのデータセット分割を定義 (k=5, 4回繰り返し)
+cv_splits &lt;- vfold_cv(train_data, v = 5, repeats = 4, strata = class)
+
+# パラメータの範囲を定義
+params &lt;- parameters(
+  hidden_units(c(2, 10)),
+  penalty()
+)
+
+# ベイズサーチによるハイパーパラメータの探索
+tune_result &lt;- tune_bayes(
+  mlp_workflow,
+  resamples = cv_splits,
+  iter = 30,
+  metrics = metric_set(accuracy),
+  control = control_bayes(verbose = TRUE),
+  param_info = params
+)
+
+# 探索結果の確認
+tune_result
+autoplot(tune_result)
+
+# 最適なハイパーパラメータの選択 (accuracy 最大)
+best_params &lt;- select_best(tune_result, metric = &quot;accuracy&quot;)
+best_params
+final_mlp_spec &lt;- finalize_model(mlp_spec, best_params)
+
+# 最良モデルで再度学習
+final_workflow &lt;- workflow() %&gt;%
+  add_model(final_mlp_spec) %&gt;%
+  add_recipe(recipe)
+
+final_mlp_fit &lt;- final_workflow %&gt;%
+  fit(data = train_data)
+
+# テストデータに対する分類
+final_mlp_predictions &lt;- predict(final_mlp_fit, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+# 最良モデルの正解率と混同行列を確認
+final_mlp_metrics &lt;- final_mlp_predictions %&gt;%
+  metrics(truth = class, estimate = .pred_class)
+
+final_mlp_conf_mat &lt;- final_mlp_predictions %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+print(final_mlp_metrics)
+print(final_mlp_conf_mat)
+
+# MLPのグラフ化
+mlp_model &lt;- extract_fit_engine(final_mlp_fit)
+plotnet(mlp_model)</code></pre></details>
+<h3 id="s69">タスク5</h3>
+<details class="code"><summary><span></span><small>R · 543 行</small></summary><pre tabindex="0"><code>#ランダムフォレスト####
+library(ranger)
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+# 訓練データとテストデータ（7:3）の作成
+set.seed(1)
+dataSplit_spine &lt;- initial_split(df, prop = 0.70, strata = class)
+trainData_spine &lt;- training(dataSplit_spine)
+testData_spine &lt;- testing(dataSplit_spine)
+
+# ランダムフォレストの仕様定義（パラメータ固定）
+randfor_spec &lt;- rand_forest(trees = 1000, min_n = 3) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;ranger&quot;)
+
+# 前処理
+recipe = recipe(class ~ ., data = trainData_spine, strata = class)
+
+# ワークフローの定義
+workflow &lt;- workflow() %&gt;%
+  add_model(randfor_spec) %&gt;%
+  add_recipe(recipe)
+
+# モデルを訓練
+fit_model &lt;- workflow %&gt;%
+  fit(data = trainData_spine)
+
+# 訓練結果の概要
+fit_model
+
+fit_model %&gt;%
+  extract_fit_parsnip()
+
+train_pred &lt;- augment(fit_model, new_data = trainData_spine)
+
+train_pred %&gt;%
+  accuracy(truth = class, estimate = .pred_class)
+
+train_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class) # %&gt;% autoplot(&quot;heatmap&quot;)
+
+# テストデータを使って分類予測
+test_pred &lt;- predict(fit_model, testData_spine) %&gt;%
+  bind_cols(testData_spine)
+
+# 分類予測の性能評価
+test_pred %&gt;%
+  accuracy(truth = class, estimate = .pred_class)
+
+test_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+#### ランダムフォレスト：パラメータチューニング ================================
+# 訓練データとテストデータ（7:3）の作成
+set.seed(1)
+dataSplit_spine &lt;- initial_split(df, prop = 0.70, strata = class)
+trainData_spine &lt;- training(dataSplit_spine)
+testData_spine &lt;- testing(dataSplit_spine)
+
+# クロスバリデーションのデータセット分割を定義（k-分割交差検証)
+cv_splits &lt;- vfold_cv(trainData_spine, 
+                      v = 5, repeats = 4, # 5分割を4回
+                      strata = class) # Speciesによる層別サンプリング
+
+# ランダムフォレストの仕様定義
+randfor_spec_tune &lt;- rand_forest(trees = 1000, min_n = tune()) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;ranger&quot;)
+
+# 前処理
+recipe = recipe(class ~ ., data = trainData_spine, strata = class)
+
+# パラメータの探索範囲の設定
+params &lt;- randfor_spec_tune %&gt;%
+  extract_parameter_set_dials()
+
+# ワークフローの定義
+workflow &lt;- workflow() %&gt;%
+  add_model(randfor_spec_tune) %&gt;%
+  add_recipe(recipe)
+
+# ベイズサーチによる探索
+tune_result &lt;- tune_bayes(
+  workflow,
+  iter = 30,
+  param_info = params, # 必要があれば指定
+  resamples = cv_splits
+)
+
+# 探索結果の確認
+tune_result
+autoplot(tune_result)
+
+
+# accuracy（正解率）による最適結果
+best_params &lt;- select_best(tune_result, metric = &quot;accuracy&quot;)
+best_params
+
+# モデルを訓練
+fit_model &lt;- finalize_workflow(workflow, best_params) %&gt;%
+  fit(data = trainData_spine)
+
+# 訓練結果の概要
+fit_model %&gt;%
+  extract_fit_parsnip()
+
+train_pred &lt;- augment(fit_model, new_data = trainData_spine)
+
+train_pred %&gt;%
+  accuracy(truth = class, estimate = .pred_class)
+
+train_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class) # %&gt;% autoplot(&quot;heatmap&quot;)
+
+# テストデータを使って分類予測
+test_pred &lt;- predict(fit_model, testData_spine) %&gt;%
+  bind_cols(testData_spine)
+
+# 分類予測の性能評価
+test_pred %&gt;%
+  accuracy(truth = class, estimate = .pred_class)
+
+test_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+#サポートベクタマシン（RBFカーネル）####
+library(kernlab)
+# データの読み込み
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+# データ分割 (訓練データ 70%, テストデータ 30%)
+set.seed(1)
+data_split &lt;- initial_split(df, prop = 0.7)
+train_data &lt;- training(data_split)
+test_data &lt;- testing(data_split)
+
+# レシピの作成
+recipe &lt;- recipe(class ~ ., data = train_data) %&gt;%
+  step_center(all_numeric_predictors()) %&gt;%
+  step_scale(all_numeric_predictors())
+
+# SVMモデルの仕様を定義
+svm_spec &lt;- svm_rbf(
+  cost = tune(),
+  rbf_sigma = tune()
+) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;kernlab&quot;)
+
+# ワークフローの設定
+svm_workflow &lt;- workflow() %&gt;%
+  add_model(svm_spec) %&gt;%
+  add_recipe(recipe)
+
+# クロスバリデーションのデータセット分割 (k=10)
+cv_splits &lt;- vfold_cv(train_data, v = 10)
+
+# ハイパーパラメータのチューニング範囲
+params &lt;- parameters(
+  cost(),
+  rbf_sigma()
+)
+
+# ベイズサーチによるハイパーパラメータの探索
+tune_result &lt;- tune_bayes(
+  svm_workflow,
+  resamples = cv_splits,
+  iter = 30,
+  metrics = metric_set(accuracy),
+  control = control_bayes(verbose = TRUE),
+  param_info = params
+)
+
+# 探索結果の確認
+autoplot(tune_result)
+
+# 最適なハイパーパラメータの選択
+best_params &lt;- select_best(tune_result, metric = &quot;accuracy&quot;)
+print(best_params)
+
+# 最適パラメータでモデルを定義
+final_svm_spec &lt;- finalize_model(svm_spec, best_params)
+
+# 最良モデルで再度学習
+final_workflow &lt;- workflow() %&gt;%
+  add_model(final_svm_spec) %&gt;%
+  add_recipe(recipe)
+
+final_svm_fit &lt;- final_workflow %&gt;%
+  fit(data = train_data)
+
+# --- 訓練データの評価 ---
+train_pred &lt;- predict(final_svm_fit, new_data = train_data) %&gt;%
+  bind_cols(train_data)
+
+train_accuracy &lt;- train_pred %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+train_conf_mat &lt;- train_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+print(train_accuracy)
+print(train_conf_mat)
+
+# --- テストデータの評価 ---
+test_pred &lt;- predict(final_svm_fit, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+test_accuracy &lt;- test_pred %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+test_conf_mat &lt;- test_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+print(test_accuracy)
+print(test_conf_mat)
+
+#勾配ブースティング####
+library(lightgbm)
+
+# データの読み込みと前処理
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+set.seed(1)
+data_split &lt;- initial_split(df, prop = 0.7, strata = class)
+train_data &lt;- training(data_split)
+test_data &lt;- testing(data_split)
+
+recipe &lt;- recipe(class ~ ., data = train_data)
+
+# ハイパーパラメータ固定での勾配ブースティングモデルの定義
+boost_spec_fixed &lt;- boost_tree(
+  trees = 1000,
+  min_n = 3,
+  tree_depth = 5
+) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;lightgbm&quot;)
+
+# ワークフローの設定
+boost_workflow_fixed &lt;- workflow() %&gt;%
+  add_model(boost_spec_fixed) %&gt;%
+  add_recipe(recipe)
+
+# 最終モデルの学習
+final_fit_fixed &lt;- boost_workflow_fixed %&gt;%
+  fit(data = train_data)
+
+# 訓練データの評価
+train_pred_fixed &lt;- predict(final_fit_fixed, new_data = train_data) %&gt;%
+  bind_cols(train_data)
+
+train_accuracy_fixed &lt;- train_pred_fixed %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+train_conf_mat_fixed &lt;- train_pred_fixed %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+train_accuracy_fixed
+train_conf_mat_fixed
+# テストデータの評価
+test_pred_fixed &lt;- predict(final_fit_fixed, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+test_accuracy_fixed &lt;- test_pred_fixed %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+test_conf_mat_fixed &lt;- test_pred_fixed %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+test_accuracy_fixed
+test_conf_mat_fixed
+
+
+# ハイパーパラメータチューニング
+boost_spec_tune &lt;- boost_tree(
+  trees = 1000,
+  min_n = tune(),
+  tree_depth = tune()
+) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;lightgbm&quot;)
+
+# ワークフローの設定
+boost_workflow_tune &lt;- workflow() %&gt;%
+  add_model(boost_spec_tune) %&gt;%
+  add_recipe(recipe)
+
+# クロスバリデーションのデータセット分割 (k=10)
+cv_splits &lt;- vfold_cv(train_data, v = 10, strata = class)
+
+# ハイパーパラメータの範囲を定義
+params &lt;- parameters(
+  min_n(),
+  tree_depth()
+)
+
+# ベイズサーチによるハイパーパラメータの探索
+tune_result &lt;- tune_bayes(
+  boost_workflow_tune,
+  resamples = cv_splits,
+  iter = 30,
+  metrics = metric_set(accuracy),
+  control = control_bayes(verbose = TRUE),
+  param_info = params
+)
+
+tune_result
+# 探索結果の確認と最適なハイパーパラメータの選択
+autoplot(tune_result)
+best_params &lt;- select_best(tune_result, metric = &quot;accuracy&quot;)
+best_params
+
+# 最適パラメータでモデルを定義し、最終モデルを学習
+final_boost_spec &lt;- finalize_model(boost_spec_tune, best_params)
+
+final_workflow &lt;- workflow() %&gt;%
+  add_model(final_boost_spec) %&gt;%
+  add_recipe(recipe)
+
+final_fit_tune &lt;- final_workflow %&gt;%
+  fit(data = train_data)
+
+# 訓練データの評価
+train_pred_tune &lt;- predict(final_fit_tune, new_data = train_data) %&gt;%
+  bind_cols(train_data)
+
+train_accuracy_tune &lt;- train_pred_tune %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+train_conf_mat_tune &lt;- train_pred_tune %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+train_accuracy_tune
+train_conf_mat_tune
+# テストデータの評価
+test_pred_tune &lt;- predict(final_fit_tune, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+test_accuracy_tune &lt;- test_pred_tune %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+test_conf_mat_tune &lt;- test_pred_tune %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+test_accuracy_tune
+test_conf_mat_tune
+
+
+#週次課題ランダムフォレスト####
+library(ranger)
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+# 訓練データとテストデータ（7:3）の作成
+seed &lt;- 4 #ここを変える
+set.seed(seed)
+dataSplit_spine &lt;- initial_split(df, prop = 0.70, strata = class)
+trainData_spine &lt;- training(dataSplit_spine)
+testData_spine &lt;- testing(dataSplit_spine)
+
+# ランダムフォレストの仕様定義（パラメータ固定）
+randfor_spec &lt;- rand_forest(trees = 1000, min_n = 3) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;ranger&quot;)
+
+# 前処理
+recipe = recipe(class ~ ., data = trainData_spine, strata = class)
+
+# ワークフローの定義
+workflow &lt;- workflow() %&gt;%
+  add_model(randfor_spec) %&gt;%
+  add_recipe(recipe)
+
+# モデルを訓練
+fit_model &lt;- workflow %&gt;%
+  fit(data = trainData_spine)
+
+# 訓練結果の概要
+fit_model
+
+fit_model %&gt;%
+  extract_fit_parsnip()
+
+train_pred &lt;- augment(fit_model, new_data = trainData_spine)
+
+train_pred %&gt;%
+  accuracy(truth = class, estimate = .pred_class)
+
+train_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class) # %&gt;% autoplot(&quot;heatmap&quot;)
+
+# テストデータを使って分類予測
+test_pred &lt;- predict(fit_model, testData_spine) %&gt;%
+  bind_cols(testData_spine)
+
+# 分類予測の性能評価
+test_pred %&gt;%
+  accuracy(truth = class, estimate = .pred_class)
+
+test_pred %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+#週次課題勾配ブースティング####
+library(lightgbm)
+
+# データの読み込みと前処理
+df &lt;- read.arff(&quot;column_3C_weka.arff&quot;)
+
+seed &lt;- 4 #シード値ここを変更する。
+set.seed(seed)
+data_split &lt;- initial_split(df, prop = 0.7, strata = class)
+train_data &lt;- training(data_split)
+test_data &lt;- testing(data_split)
+
+recipe &lt;- recipe(class ~ ., data = train_data)
+
+# ハイパーパラメータ固定での勾配ブースティングモデルの定義
+boost_spec_fixed &lt;- boost_tree(
+  trees = 1000,
+  min_n = 3,
+  tree_depth = 5
+) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;lightgbm&quot;)
+
+# ワークフローの設定
+boost_workflow_fixed &lt;- workflow() %&gt;%
+  add_model(boost_spec_fixed) %&gt;%
+  add_recipe(recipe)
+
+# 最終モデルの学習
+final_fit_fixed &lt;- boost_workflow_fixed %&gt;%
+  fit(data = train_data)
+
+# 訓練データの評価
+train_pred_fixed &lt;- predict(final_fit_fixed, new_data = train_data) %&gt;%
+  bind_cols(train_data)
+
+train_accuracy_fixed &lt;- train_pred_fixed %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+train_conf_mat_fixed &lt;- train_pred_fixed %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+train_accuracy_fixed
+train_conf_mat_fixed
+# テストデータの評価
+test_pred_fixed &lt;- predict(final_fit_fixed, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+test_accuracy_fixed &lt;- test_pred_fixed %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+test_conf_mat_fixed &lt;- test_pred_fixed %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+test_accuracy_fixed
+test_conf_mat_fixed
+
+
+# ハイパーパラメータチューニング
+boost_spec_tune &lt;- boost_tree(
+  trees = 1000,
+  min_n = tune(),
+  tree_depth = tune()
+) %&gt;%
+  set_mode(&quot;classification&quot;) %&gt;%
+  set_engine(&quot;lightgbm&quot;)
+
+# ワークフローの設定
+boost_workflow_tune &lt;- workflow() %&gt;%
+  add_model(boost_spec_tune) %&gt;%
+  add_recipe(recipe)
+
+# クロスバリデーションのデータセット分割 (k=10)
+cv_splits &lt;- vfold_cv(train_data, v = 10, strata = class)
+
+# ハイパーパラメータの範囲を定義
+params &lt;- parameters(
+  min_n(),
+  tree_depth()
+)
+
+# ベイズサーチによるハイパーパラメータの探索
+tune_result &lt;- tune_bayes(
+  boost_workflow_tune,
+  resamples = cv_splits,
+  iter = 30,
+  metrics = metric_set(accuracy),
+  control = control_bayes(verbose = TRUE),
+  param_info = params
+)
+
+tune_result
+# 探索結果の確認と最適なハイパーパラメータの選択
+autoplot(tune_result)
+best_params &lt;- select_best(tune_result, metric = &quot;accuracy&quot;)
+best_params
+
+# 最適パラメータでモデルを定義し、最終モデルを学習
+final_boost_spec &lt;- finalize_model(boost_spec_tune, best_params)
+
+final_workflow &lt;- workflow() %&gt;%
+  add_model(final_boost_spec) %&gt;%
+  add_recipe(recipe)
+
+final_fit_tune &lt;- final_workflow %&gt;%
+  fit(data = train_data)
+
+# 訓練データの評価
+train_pred_tune &lt;- predict(final_fit_tune, new_data = train_data) %&gt;%
+  bind_cols(train_data)
+
+train_accuracy_tune &lt;- train_pred_tune %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+train_conf_mat_tune &lt;- train_pred_tune %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+train_accuracy_tune
+train_conf_mat_tune
+# テストデータの評価
+test_pred_tune &lt;- predict(final_fit_tune, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+test_accuracy_tune &lt;- test_pred_tune %&gt;%
+  metrics(truth = class, estimate = .pred_class) %&gt;%
+  filter(.metric == &quot;accuracy&quot;)
+
+test_conf_mat_tune &lt;- test_pred_tune %&gt;%
+  conf_mat(truth = class, estimate = .pred_class)
+
+test_accuracy_tune
+test_conf_mat_tune</code></pre></details><div class="pager"><a href="/week-12/">← 第12回</a><a href="/week-14/">→ 第14回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

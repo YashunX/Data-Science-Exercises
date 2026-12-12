@@ -1,0 +1,478 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>シラバスの取得と形態素解析 | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>シラバスの取得と形態素解析</h1><div>基礎演習S　第8回週次課題レポート</div><div class="meta">2024-06-06　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s4">週次課題の要点</a><a href="#s6">タスク1</a><a href="#s39">タスク2</a><a href="#s124">タスク3</a><a href="#s186">タスク4</a><a href="#s275">タスク5</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-08">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p><b>1. </b>ツールを使用したテキスト解析の方法と結果の読み方について修得する。</p>
+<p><b>2. </b>R言語を使用して同様の処理をする方法について修得する。</p>
+<p><b>3. </b>R言語を使用して、HTMLファイルを取得し、XPathを使用して必要な情報を取得する方法について習得する。</p>
+<h2 id="s4">週次課題の要点</h2>
+<p>今回の課題で重要なことは、HTMLファイルからXPathを使用して情報を取得し、R言語を使用してテキスト解析を行うことである。</p>
+<h2 id="s6">タスク1</h2>
+<h3 id="s7">概要</h3>
+<p>ユーザーローカル社のAIテキストマイニングを使って、テキスト解析を試す。</p>
+<h3 id="s9">タスク1-1 ~ タスク1-4</h3>
+<h4 id="s10">アプローチ</h4>
+<p>1.基礎演習Sのシラバスから講義内容をコピーする。</p>
+<p>2.ユーザーローカル社のAIテキストマイニングでコピーしたものを貼り付け、1つの文章を解析する。</p>
+<p>3.テキストマイニングの結果を出現頻度順とスコア順で確認する。</p>
+<h4 id="s14">実行結果</h4>
+<p>テキストマイニングの結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>出現頻度順</td><td>スコア順</td></tr><tr><td><button class="zoom" aria-label="図1を拡大"><img alt="第8回 図1" width="2048" height="1153" loading="lazy" src="/figures/0a9e3b15f019a87f.webp"></button></td><td><button class="zoom" aria-label="図2を拡大"><img alt="第8回 図2" width="2048" height="1149" loading="lazy" src="/figures/486235f0e5c1d056.webp"></button></td></tr></table></div>
+<h4 id="s17">確認</h4>
+<p>テキストマイニングの結果からグループで確認し以下のことがあげられる。</p>
+<p>・出現頻度順では、単語がテキスト内でどの程度頻繁に出現するかを示していることが考えられる。単語の出現頻度のみでランキング付けがされ、最も多いのが「データ」であった。</p>
+<p>・スコア順では単語の出現頻度の他に、どの文章でも存在するありきたりな単語ではないものほどスコアが高くなり、ランキング化され、最も高いのが「知識体系」であった。スコア順では、おそらく何らかのアルゴリズムに基づいて重要視される単語がスコアが高くなると考察する。</p>
+<p>・どちらも名詞である青文字が大多数を占め、次に赤文字の動詞、少ないのが緑文字の形容詞である。</p>
+<p>・テキストの特徴を知りたい場合では出現頻度よりもスコア順で見た方が良いと考えた。</p>
+<h3 id="s23">タスク1-5　タスク1-6</h3>
+<h4 id="s24">アプローチ</h4>
+<p>1.基礎演習Dのシラバスから講義内容をコピーする。</p>
+<p>2.ユーザーローカル社のAIテキストマイニングでコピーしたものを貼り付け、基礎演習Sの講義内容と合わせて、二つの文章を比較する。</p>
+<p>3.テキストマイニングの結果を出現頻度順とスコア順で確認する。</p>
+<h4 id="s28">実行結果</h4>
+<p>基礎演習SとDに対してのテキストマイニングの比較結果は以下の通りである。</p>
+<p>出現頻度順</p>
+<p><button class="zoom" aria-label="図3を拡大"><img alt="第8回 図3" width="2048" height="622" loading="lazy" src="/figures/07e991e41c095c69.webp"></button></p>
+<p>スコア順</p>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第8回 図4" width="2048" height="625" loading="lazy" src="/figures/90871f228a161d48.webp"></button></p>
+<h4 id="s34">確認(テキストマイニングの結果からどう読めば良いのか）</h4>
+<p>テキストマイニングの結果を比較し、確認できることは以下のことがあげられる。</p>
+<p>・どちらも名詞である青文字が大多数を占め、次に赤文字の動詞、少ないのが緑文字の形容詞である。</p>
+<p>・基礎演習Dでは、出現頻度順とスコア順共に、「グループワーク」が大きく表示されているため、基礎演習Dでは「グループワーク」に焦点が向けられていることがわかる。</p>
+<p>・基礎演習Sでは、出現頻度順とスコア順共に、「データ」や「分析」や「知識体系」が大きく表示されているため、基礎演習Sでは、データの分析を行い、それに伴った知識を体系化することが、基礎演習Sで重要とされることであるとテキストマイニングで判断できる。</p>
+<h2 id="s39">タスク2</h2>
+<h3 id="s40">概要</h3>
+<p>RMeCab Functionのページにある関数を見ながら、R StudioでRMeCabを用いて形態素解析等の文書解析を行う練習をする。</p>
+<h3 id="s42">タスク2-1</h3>
+<h4 id="s43">アプローチ</h4>
+<p>1.RMeCabパッケージを読み込み、文字列を指定する。</p>
+<p>2.RMeCabC関数で第二引数を1を与えないで日本語の形態素解析を行う。</p>
+<p>2.RMeCabC関数で第二引数を1を与えて日本語の形態素解析を行う。</p>
+<h4 id="s47">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 8 行</small></summary><pre tabindex="0"><code>library(RMeCab)
+s &lt;- &quot;ご飯を食べた&quot;
+
+result1 &lt;- RMeCabC(s)
+result1
+
+result2 &lt;- RMeCabC(s, 1)#第2(mypref)引数に1を与える
+result2</code></pre></details>
+<h4 id="s50">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>第二引数に1を与えない場合</td><td>第二引数に1を与える場合</td></tr><tr><td><button class="zoom" aria-label="図5を拡大"><img alt="第8回 図5" width="400" height="534" loading="lazy" src="/figures/caac224fa9575411.webp"></button></td><td><button class="zoom" aria-label="図6を拡大"><img alt="第8回 図6" width="408" height="532" loading="lazy" src="/figures/548443def4d416a4.webp"></button></td></tr></table></div>
+<h4 id="s53">解釈</h4>
+<p>・実行したコードは、RMeCabパッケージを使用して日本語のテキストを形態素解析するものである。</p>
+<p>・解析対象の日本語テキスト s に「ご飯を食べた」という文を指定する。</p>
+<p>・RMeCabC関数を使用して、テキスト s を形態素解析を行う。第二引数に1を与えるか与えないかで何が異なるかを確認する。</p>
+<h4 id="s57">確認</h4>
+<p>実行結果を比較して、違いが見られるのは、実行結果[[3]]の動詞である。第二引数に1を与えない場合は”食べ”なのに対して、第二引数に1を与える場合は”食べる”になった。RMeCab Functionのページを見て、第二引数 1 を加えると形態素原型を返すことがわかった。これは、動詞や形容詞などが変化する前の基本形を示すものであり、より一般的な形での解析結果を得ることができると考えられる。</p>
+<h3 id="s59">タスク2-2</h3>
+<h4 id="s60">アプローチ</h4>
+<p>1.基礎演習Ｓの講義内容をRMeCabText関数で解析する。</p>
+<h4 id="s62">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>result3 &lt;- RMeCabText(&quot;kisoEnshuS.txt&quot;)
+class(result3)
+View(result3)</code></pre>
+<h4 id="s65">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>class関数の結果</p>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第8回 図7" width="254" height="72" loading="lazy" src="/figures/e1ab18194f19241e.webp"></button></p>
+<p>View関数の結果の一部(ここでは表示すると、長くなるので省略する）</p>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第8回 図8" width="1334" height="1294" loading="lazy" src="/figures/7c03a660a470662b.webp"></button></p>
+<h4 id="s71">解釈</h4>
+<p>・RMeCabText関数は、R言語で使用される日本語テキストを形態素解析するためのものである。</p>
+<p>・result3変数に形態素解析の結果を保存し、class関数でデータの型を調べる。</p>
+<p>・View関数で結果を表形式で確認する。</p>
+<h4 id="s75">確認</h4>
+<p>実行結果からリスト型のデータ構造で文字列型のデータが内部に格納されていることが確認できる。</p>
+<p>View関数によってデータの構造がスプレッドシート形式で表示される。</p>
+<p>Name列には、各要素のインデックス</p>
+<p>Type列には、リストの各要素のデータ型</p>
+<p>Value列には、リストの各要素に格納されたデータ</p>
+<p>が表示されていることが確認できる。</p>
+<h3 id="s82">タスク2-3</h3>
+<h4 id="s83">アプローチ</h4>
+<p>1.基礎演習Ｓの講義内容をRMeCabfreq関数で解析する。</p>
+<h4 id="s85">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>result4 &lt;- RMeCabFreq(&quot;kisoenshuS.txt&quot;)
+class(result4)
+View(result4)</code></pre>
+<h4 id="s88">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>RMeCabFreq関数の結果</p>
+<p><button class="zoom" aria-label="図9を拡大"><img alt="第8回 図9" width="326" height="80" loading="lazy" src="/figures/57b9cae3590a9021.webp"></button></p>
+<p>class関数の結果</p>
+<p><button class="zoom" aria-label="図10を拡大"><img alt="第8回 図10" width="246" height="68" loading="lazy" src="/figures/26077469ee869153.webp"></button></p>
+<p>View関数の結果の一部(ここでは表示すると、長くなるので省略する）</p>
+<p><button class="zoom" aria-label="図11を拡大"><img alt="第8回 図11" width="866" height="1328" loading="lazy" src="/figures/f197c82ecc67726a.webp"></button></p>
+<h4 id="s96">解釈</h4>
+<p>・RMeCabFreq関数は、日本語のテキストデータから単語の出現頻度を計算するものである。</p>
+<p>・result3変数に形態素解析の結果を保存し、class関数でデータの型を調べる。</p>
+<p>・View関数で結果を表形式で確認する。</p>
+<h4 id="s100">確認</h4>
+<p>実行結果から長さ268のデータフレーム型のデータ構造であることが分かる。</p>
+<p>View関数によってデータの構造がスプレッドシート形式で表示される。</p>
+<p>Term列には、助詞などの語句</p>
+<p>INfo1列には、品詞の情報</p>
+<p>INfo2列には、品詞の詳細な情報</p>
+<p>Freq列には、その用語が出現した回数</p>
+<p>が表示されていることが確認できる。</p>
+<h4 id="s108">週次課題において追加で確認・考察する内容</h4>
+<p><b>1. </b>名詞の出現頻度の大きい順に出力するコード、動詞の出現頻度に出現頻度の大きい順に出力するコードをそれぞれ書きなさい。結果をタスク１で得られたものと比較し、気がついたことを説明しなさい。</p>
+<p>実行したコードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 9 行</small></summary><pre tabindex="0"><code>#名詞の出現頻度の大きい順に出力するコード
+result3a &lt;- RMeCabFreq(&quot;kisoEnshuS.txt&quot;)
+result3a_noun &lt;- result3a %&gt;% subset(Info1 == &quot;名詞&quot;)
+arrange(result3a_noun,desc(Freq))
+
+#動詞の出現頻度の大きい順に出力するコード
+result3a &lt;- RMeCabFreq(&quot;kisoEnshuS.txt&quot;)
+result3a_verb &lt;- result3a %&gt;% subset(Info1 == &quot;動詞&quot;)
+arrange(result3a_verb,desc(Freq))</code></pre></details>
+<p>実行結果は以下の通りである。(名詞だけは全て表示すると長くなるため省略する。)</p>
+<div class="scroll" tabindex="0"><table><tr><td>名詞だけ</td><td>動詞だけ</td></tr><tr><td><button class="zoom" aria-label="図12を拡大"><img alt="第8回 図12" width="766" height="1308" loading="lazy" src="/figures/a5d6e7a388be5409.webp"></button></td><td><button class="zoom" aria-label="図13を拡大"><img alt="第8回 図13" width="488" height="994" loading="lazy" src="/figures/146a2c62f67bdf9b.webp"></button></td></tr></table></div>
+<p>コードの解釈は以下の通りである。</p>
+<p>・まず、RMeCabFreq関数で単語の出現頻度を計算する。</p>
+<p>・計算結果からsubset関数を用いてInfo1列が名詞（もしくは動詞）な行を抽出する。</p>
+<p>・arrange関数を用いて並び替えを行う。</p>
+<p>確認</p>
+<p>結果をタスク１で得られたものと比較する。</p>
+<p>タスク１のテキストマイニングの結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>出現頻度順</td></tr><tr><td><button class="zoom" aria-label="図14を拡大"><img alt="第8回 図14" width="2048" height="1153" loading="lazy" src="/figures/0a9e3b15f019a87f.webp"></button></td></tr></table></div>
+<p>名詞は、テキストマイニングで青色で表示されていることが分かる。名詞だけでみると一番出現頻度が多い「データ」はテキストマイニングでも一番大きくなっていることがわかる。二番目に出現頻度が多い「分析」も同様にテキストマイニングで二番目に大きいことが分かる。また、名詞である「.」や「(」や「)」などの記号は、テキストマイニングでは、除かれていることが確認できる。「.」などの記号は意味ある単語として扱いにくいため、テキストマイニングを行う際に自動で除かれているのだと考えられる。</p>
+<p>動詞は、テキストマイニングで赤色で表示されていることが分かる。動詞だけでみると「する」の出現頻度がずば抜けて高いがテキストマイニングの結果では、「する」が表示されなかった。これは、ストップワードと言い、頻繁に現れ、テキスト検索処理に関連する内容をもたないワードであるため、自動で除かれることが確認できる。</p>
+<h2 id="s124">タスク3</h2>
+<h3 id="s125">概要</h3>
+<p>wordcloudパッケージを使用して、R言語で基礎演習Ｓ講義内容のワードクラウドを作成する。</p>
+<h3 id="s127">タスク3-1 タスク3-2</h3>
+<h4 id="s128">アプローチ</h4>
+<p>1.wordcloudパッケージをインストールし、読み込む。</p>
+<p>2.woedcloud関数を用いて、頻度表からワードクラウドを作成する。</p>
+<h4 id="s131">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<p>wordcloudパッケージのインストール</p>
+<pre tabindex="0"><code>install.packages(c(&quot;wordcloud&quot;), dependencies=TRUE)
+library(&quot;wordcloud&quot;)
+par(family= &quot;HiraKakuProN-W3&quot;) # 日本語フォント</code></pre>
+<p>ワードクラウドの作成</p>
+<pre tabindex="0"><code>wordcloud(words = result4$Term, freq = result4$Freq)
+title(main = &quot;NE23-1144A&quot;)</code></pre>
+<h4 id="s137">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図15を拡大"><img alt="第8回 図15" width="756" height="606" loading="lazy" src="/figures/d3bf1eca9a932ba0.webp"></button></p>
+<h4 id="s140">解釈</h4>
+<p>・まず、wordcloudパッケージをインストールする。dependencies=TRUEとすることで、wordcloudに依存する他のパッケージも一緒にインストールすることを意味している。</p>
+<p>・wordcloud関数を使用してワードクラウドを作成する。wordsには表示する単語のリスト、freqにはそれぞれの単語の出現頻度をresult4から取得する。</p>
+<h4 id="s143">確認</h4>
+<p>メンバーが作成したワードクラウドを比較すると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図16を拡大"><img alt="第8回 図16" width="614" height="700" loading="lazy" src="/figures/645ccbb9b2500c11.webp"></button></td><td><button class="zoom" aria-label="図17を拡大"><img alt="第8回 図17" width="2048" height="1626" loading="lazy" src="/figures/919eb79335bd3d0e.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図18を拡大"><img alt="第8回 図18" width="818" height="644" loading="lazy" src="/figures/873e9d7444e133fb.webp"></button></td><td><button class="zoom" aria-label="図19を拡大"><img alt="第8回 図19" width="932" height="890" loading="lazy" src="/figures/ed6a00dd8bcb6604.webp"></button></td></tr></table></div>
+<p>比較して確認できること、どのワードクラウドも「の」が一番大きくて、次に「データ」と「を」が大きく表示されていることが分かる。</p>
+<p>文字の分布は異なることが目視で確認できる。</p>
+<p>同じデータセットからワードクラウドが作成されているため、単語の出現頻度（文字の大きさ）が同じになることがわかる。</p>
+<h3 id="s149">タスク3-3</h3>
+<h4 id="s150">アプローチ</h4>
+<p>1.min.freq引数を変えてワードクラウドを作成する。</p>
+<h4 id="s152">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>min_freq &lt;- 1
+wordcloud(words = result4$Term, freq = result4$Freq, min.freq = min_freq)
+title(main = sprintf(&quot;NE23-1144A : min.freq=%s&quot;, min_freq))</code></pre>
+<h4 id="s155">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図20を拡大"><img alt="第8回 図20" width="728" height="654" loading="lazy" src="/figures/be8f312692ff66d9.webp"></button></p>
+<h4 id="s158">確認</h4>
+<p>min.freq引数を変えて実行した結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図21を拡大"><img alt="第8回 図21" width="718" height="626" loading="lazy" src="/figures/4f36f919e015e0e5.webp"></button></td><td><button class="zoom" aria-label="図22を拡大"><img alt="第8回 図22" width="2048" height="1626" loading="lazy" src="/figures/4105211ce5c76623.webp"></button></td><td><button class="zoom" aria-label="図23を拡大"><img alt="第8回 図23" width="604" height="720" loading="lazy" src="/figures/08b366ab72679c86.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図24を拡大"><img alt="第8回 図24" width="1010" height="806" loading="lazy" src="/figures/602773dc5a5f385f.webp"></button></td><td><button class="zoom" aria-label="図25を拡大"><img alt="第8回 図25" width="932" height="890" loading="lazy" src="/figures/92fe4f5dfc206c82.webp"></button></td></tr></table></div>
+<p>比較して確認できることは、min.freqが大きくなるほど出現頻度が高い単語だけが表示されることである。</p>
+<p>min.freq引数で指定した値がワードクラウドで表示される出現頻度の最小値となり、例えば1の場合は出現頻度が1回以上の単語が表示されるので表示される文字が多くなることが確認できる。</p>
+<h3 id="s164">タスク3-4</h3>
+<h4 id="s165">確認</h4>
+<p>タスク1のワードクラウドは以下の通りである。</p>
+<p><button class="zoom" aria-label="図26を拡大"><img alt="第8回 図26" width="2048" height="1153" loading="lazy" src="/figures/0a9e3b15f019a87f.webp"></button></p>
+<p>タスク3-2,タスク3- 3の結果と、タスク1で作成したワードクラウドを比べて以下の違いがあげられる。</p>
+<p>・タスク1では、表示される単語の色分けがある。</p>
+<p>・タスク3では、文字が縦に表示されるものがある。</p>
+<p>・タスク3では、頻繁に現れ、テキスト検索処理に関連する内容をもたないワードである、ストップワードが表示されるが、タスク1では、ストップワードが除かれて表示されている。</p>
+<p>・タスク3-3でmin.freq引数によって表示される文字がタスク1と比べて多くなったり、少なくなったりする。</p>
+<h4 id="s173">週次課題において追加で確認・考察する内容</h4>
+<p><b>1. </b>頻度表から、名詞・動詞・形容詞のいずれかに該当する単語の行を選択した表を作りなさい。それを元にワードクラウドを作成し、すべての形態素を対象にしたワードクラウドとどのような違いがあるか確認しなさい。また、タスク１のワードクラウドとも比較し、その結果について考察を述べなさい。</p>
+<p>作成したコードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 19 行</small></summary><pre tabindex="0"><code>result3b &lt;- RMeCabFreq(&quot;kisoEnshuS.txt&quot;)
+
+#名詞
+noun &lt;- subset(result3b, Info1 %in% c(&quot;名詞&quot;))
+noun2 &lt;- noun[order(noun$Freq, decreasing = T),]
+noun2 %&gt;% head()
+wordcloud(words = noun$Term, freq = noun2$Freq)
+
+#動詞
+verb &lt;- subset(result3b, Info1 %in% c(&quot;動詞&quot;))
+verb2 &lt;- verb[order(verb$Freq, decreasing = T),]
+verb2 %&gt;% head()
+wordcloud(words = verb2$Term , freq = verb2$Freq)
+
+#形容詞
+adjective &lt;- subset(result3b, Info1 %in% c(&quot;形容詞&quot;))
+adjective2 &lt;- adjective[order(adjective$Freq, decreasing = T),]
+adjective2 %&gt;% head()
+wordcloud(words = adjective2$Term , freq = adjective2$Freq)</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p>作成した表</p>
+<div class="scroll" tabindex="0"><table><tr><td>名詞</td><td>動詞</td><td>形容詞</td></tr><tr><td><button class="zoom" aria-label="図27を拡大"><img alt="第8回 図27" width="464" height="256" loading="lazy" src="/figures/36dfcdf58deed1a6.webp"></button></td><td><button class="zoom" aria-label="図28を拡大"><img alt="第8回 図28" width="430" height="252" loading="lazy" src="/figures/b6a0d576b31ad0d5.webp"></button></td><td><button class="zoom" aria-label="図29を拡大"><img alt="第8回 図29" width="458" height="108" loading="lazy" src="/figures/8f1446bbc803476e.webp"></button></td></tr></table></div>
+<p>ワードクラウド</p>
+<div class="scroll" tabindex="0"><table><tr><td>名詞</td><td>動詞</td><td>形容詞</td></tr><tr><td><button class="zoom" aria-label="図30を拡大"><img alt="第8回 図30" width="570" height="488" loading="lazy" src="/figures/be7f1e3d62ff2089.webp"></button></td><td><button class="zoom" aria-label="図31を拡大"><img alt="第8回 図31" width="386" height="356" loading="lazy" src="/figures/18879e44c955dff8.webp"></button></td><td><button class="zoom" aria-label="図32を拡大"><img alt="第8回 図32" width="502" height="276" loading="lazy" src="/figures/26908f01e6518093.webp"></button></td></tr></table></div>
+<p>頻度表から、名詞・動詞・形容詞のいずれかに該当する単語の行を選択した表を作り、それを元にワードクラウドを作成した。</p>
+<p>すべての形態素を対象にしたワードクラウドと比べて、形容詞を見ると、「よい」、「やすい」は出現頻度が2と1で少ないが、ワードクラウドでは大きく表示されていることがわかる。元にした表では、Termは「やすい」と「よい」だけであるためワードクラウドでは、元にする表の要素の出現頻度の割合によって文字の大きさが異なることが分かる。</p>
+<p>タスク1で作成したワードクラウドと比較すると、形容詞は「よい」、「やすい」の他にも「適切な」や「大量な」などここで作成したワードクラウドに無い形容詞があることが確認できる。これは、RMeCabFreq関数を実行した際に表示されるデータフレームの最後が形容詞となり、さらにその下に続きの形容詞の行があることが考えられる。</p>
+<p>全体的に比較するとこの追加課題で作成したワードクラウドで表示される、「する」、「ある」、「（」、「）」などの単語がタスク1では、表示されないことが確認できる。これは、ストップワードと言い、頻繁に現れ、テキスト検索処理に関連する内容をもたないワーであるため、タスク1では除かれていることが考えられる。</p>
+<h2 id="s186">タスク4</h2>
+<h3 id="s187">概要</h3>
+<p>rvestパッケージを使用して、基礎演習Ｓのシラバス(HTMLファイル)を取得し、その中から必要な内容をXPathを使用して抜き出してみる。XPathを変えることでHTMLの別の箇所の内容を取り出せること、別のシラバスのURLを使うことで、別のシラバスの同じ箇所のデータを取り出せることを確認する。</p>
+<h3 id="s189">タスク4-1,タスク4-2,タスク4-3</h3>
+<h4 id="s190">アプローチ</h4>
+<p>1.基礎演習SのURLをread_html関数で変数に格納し、どのようなデータなのか確認する。</p>
+<p>2.基礎演習Sのシラバスの科目名のXpathをコピーする。</p>
+<p>3.Xpathから科目名を取り出そうとする。</p>
+<h4 id="s194">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 9 行</small></summary><pre tabindex="0"><code>install.packages(&quot;rvest&quot;)
+library(rvest)
+kisoenshuS &lt;- read_html(&quot;https://syllabus.acc.senshu-u.ac.jp/syllsenshu/slbssbdr.do?value(risyunen)=2024&amp;value(semekikn)=1&amp;value(kougicd)=32144&amp;value(crclumcd)=606100&quot;)
+class(kisoenshuS)
+View(kisoenshuS)
+xpath &lt;- &#x27;/html/body/div/div[2]/table/tbody/tr/td[1]/div[2]/form/div[2]/table/tbody/tr[3]/td[3]&#x27;
+element &lt;- html_element(kisoenshuS, xpath = xpath)
+result5 &lt;- html_text(element)
+result5</code></pre></details>
+<h4 id="s197">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>どのようなデータ構造に、どのようなデータが格納されているか確認(class関数とView関数)の結果</p>
+<p><button class="zoom" aria-label="図33を拡大"><img alt="第8回 図33" width="438" height="72" loading="lazy" src="/figures/0be54c1331863aab.webp"></button></p>
+<p><button class="zoom" aria-label="図34を拡大"><img alt="第8回 図34" width="1248" height="252" loading="lazy" src="/figures/f28de1838465eef5.webp"></button></p>
+<p>コピーしたXpath</p>
+<p>html/body/div/div[2]/table/tbody/tr/td[1]/div[2]/form/div[2]/table/tbody/tr[3]/td[3]</p>
+<p>Xpathから科目名を取り出そうとした結果</p>
+<p><button class="zoom" aria-label="図35を拡大"><img alt="第8回 図35" width="1260" height="412" loading="lazy" src="/figures/545ca76faa7f1b36.webp"></button></p>
+<h4 id="s206">解釈</h4>
+<p>・まず、rvestパッケージをインストールし、読み込む。</p>
+<p>・read_html関数でURLからHTMLコンテンツを読み込み、kisoenshuS変数に保存する。</p>
+<p>・class関数とView関数で、データの構造を確認する。</p>
+<p>・xpathを指定し、html_element関数でkisoenshuSからXPathに一致する最初の要素を選択し、element変数に保存する。</p>
+<p>・html_text関数でelementからテキストを抽出する。</p>
+<h4 id="s212">確認</h4>
+<p>タスク4-1</p>
+<p>class関数によって&quot;xml_document&quot; と &quot;xml_node&quot; のクラスを持つ2つの要素（node と doc）を持つリストであることがわかった。これらのオブジェクトから、XMLのデータ構造であり、木構造のデータ構造であることがわかる。</p>
+<p>View関数からこのデータはリスト型であることがわかり、各要素にはhtmlのタグが格納されていることが確認できる。</p>
+<p>タスク4-3</p>
+<p>Xpathから科目名を取り出そうとするとNAが返ってきた。NAが返ってくる理由は「tbody問題」と言われているもので、XPathからtbodyを除く必要がある。</p>
+<h3 id="s218">タスク4-4</h3>
+<h4 id="s219">アプローチ</h4>
+<p>1.XPathからtbodyを除く。</p>
+<p>2.Xpathから科目名を取り出す。</p>
+<h4 id="s222">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>new_xpath &lt;- &#x27;/html/body/div/div[2]/table/tr/td[1]/div[2]/form/div[2]/table/tr[3]/td[3]&#x27;
+element &lt;- html_element(kisoenshuS, xpath = new_xpath)
+result6 &lt;- html_text(element)
+print(result6)</code></pre>
+<h4 id="s225">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図36を拡大"><img alt="第8回 図36" width="1278" height="74" loading="lazy" src="/figures/ff23b39e48d5b2a6.webp"></button></p>
+<h4 id="s228">解釈</h4>
+<p>・「tbody問題」を解消するためにXpathからtbodyの部分だけ消して、科目名の取り出しを行う。</p>
+<h4 id="s230">確認</h4>
+<p>実行結果から必要なデータである。科目名「基礎演習S」を取り出すことができたことを確認した。「基礎演習S」という</p>
+<p>文字列以外にも「\r\n\rn…」が表示されていることが確認できる。\rと\nの組み合わせが続くのは、改行した際の空行が表示されていることが考えられる。</p>
+<h3 id="s233">タスク4-5</h3>
+<h4 id="s234">アプローチ</h4>
+<p>1.Xpathのtr[]の部分を変更し、違うデータを取り出す。</p>
+<h4 id="s236">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>new_xpath2 &lt;- &#x27;/html/body/div/div[2]/table/tr/td[1]/div[2]/form/div[2]/table/tr[15]/td[3]&#x27;
+element &lt;- html_element(kisoenshuS, xpath = new_xpath2)
+result6 &lt;- html_text(element)
+sprintf(&quot;tr=15 : %s&quot;,result6)</code></pre>
+<h4 id="s239">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図37を拡大"><img alt="第8回 図37" width="1772" height="802" loading="lazy" src="/figures/7418031821026c06.webp"></button></p>
+<h4 id="s242">解釈</h4>
+<p>・タスク4-4で実行したXpathのtr[]を奇数にすることによって別のデータを取り出す。</p>
+<p>・タスク4-4と同様にデータの取り出しを行う。</p>
+<h4 id="s245">確認</h4>
+<p>tr[]の部分を変えることで、以下のシラバスからデータを取り出すことが確認できた。</p>
+<p>シラバスの上から順に右側のセルの内容を奇数のtr[]で取得することができる。</p>
+<p><button class="zoom" aria-label="図38を拡大"><img alt="第8回 図38" width="1536" height="934" loading="lazy" src="/figures/5fe82be73fedbd49.webp"></button></p>
+<p>XPathのtr[]が奇数のときだけデータを取り出すのは、通常テーブルの行（&lt;tr&gt;要素）を奇数行と偶数行で分けて処理しているためであると考えられる。実際にtr[]を偶数で実行したらNAが返ってきたため、奇数と偶数で異なる処理をしていることがわかる。</p>
+<h3 id="s250">タスク4-6</h3>
+<h4 id="s251">アプローチ</h4>
+<p>1.read_htmlで読み込むURLのvalue(kougicd)=の部分を変更して別の科目を取得する。</p>
+<h4 id="s253">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 5 行</small></summary><pre tabindex="0"><code>kisoenshuS &lt;- read_html(&quot;https://syllabus.acc.senshu-u.ac.jp/syllsenshu/slbssbdr.do?value(risyunen)=2024&amp;value(semekikn)=1&amp;value(kougicd)=32194&amp;value(crclumcd)=606100&quot;)
+xpath &lt;- &#x27;/html/body/div/div[2]/table/tr/td[1]/div[2]/form/div[2]/table/tr[3]/td[3]&#x27;
+element &lt;- html_element(kisoenshuS, xpath = xpath)
+result7 &lt;- html_text(element)
+print(result7)</code></pre></details>
+<h4 id="s256">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図39を拡大"><img alt="第8回 図39" width="1796" height="542" loading="lazy" src="/figures/783aa7a6da716485.webp"></button></p>
+<h4 id="s259">解釈</h4>
+<p>・ここでは、対象とするシラバスのURLを変えて科目名を取り出す。</p>
+<p>・URLのvalue(kougicd)=を32148、32182、32186、32190、32194、32198、32202と変更して科目名を取り出す。</p>
+<h4 id="s262">確認</h4>
+<p>取り出した科目名は「基礎演習D」、「応用演習(ネットワークシステム)」、「応用演習(データサイエンス)」、「応用演習(コンテンツデザイン)」、「応用演習(メディアコミュニケーション)」、「応用演習(フィジカルコンピューティング)」、「応用演習(ITビジネス)」であることが確認できた。これは、value(kougicd)がシラバスのURLにおいて特定の講義や授業を識別するためのコースコードであるため、value(kougicd)を変更することで別の科目名を取り出すことができたと考える。</p>
+<h4 id="s264">週次課題において追加で確認・考察する内容</h4>
+<p><b>1. </b>ワードクラウドを作成するときに使用した、講義内容の右側のデータを取り出すためのXPathを得なさい。デベロッパーツールで該当部分を探し、コピーしたXPathからtbodyを除くことで得なさい。</p>
+<p>取り出したXpathは以下のようになった。</p>
+<p>/html/body/div/div[2]/table/tbody/tr/td[1]/div[2]/form/div[3]/table/tbody/tr[1]/td[3]/table/tbody/tr/td</p>
+<p>tbodyを除くと以下のようになった。</p>
+<p>/html/body/div/div[2]/table/tr/td[1]/div[2]/form/div[3]/table/tr[1]/td[3]/table/tr/td</p>
+<p>正しいXpathか確認するために以下のコードを実行する。</p>
+<details class="code"><summary><span></span><small>R · 5 行</small></summary><pre tabindex="0"><code>kisoenshuS &lt;- read_html(&quot;https://syllabus.acc.senshu-u.ac.jp/syllsenshu/slbssbdr.do?value(risyunen)=2024&amp;value(semekikn)=1&amp;value(kougicd)=32194&amp;value(crclumcd)=606100&quot;)
+xpath = &#x27;/html/body/div/div[2]/table/tr/td[1]/div[2]/form/div[3]/table/tr[1]/td[3]/table/tr/td&#x27;
+element &lt;- html_element(kisoenshuS, xpath = xpath)
+result8 &lt;- html_text(element)
+print(result8)</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図40を拡大"><img alt="第8回 図40" width="1876" height="604" loading="lazy" src="/figures/ec75febdf1aaad4a.webp"></button></p>
+<p>実行結果から基礎演習Sのシラバスの講義内容の右側のデータを取り出すことができているため正しいXpathであることが確認できる。</p>
+<h2 id="s275">タスク5</h2>
+<h3 id="s276">概要</h3>
+<p>タスク4で一つ一つコードを確認しながら行ったことを、関数としてまとめ、いくつかのシラバスを対象に、必要なデータを取得し、それをファイルに格納するプログラムを作成する。</p>
+<h3 id="s278">タスク5-1</h3>
+<h4 id="s279">アプローチ</h4>
+<p>1.タスク4の内容を関数とし、引数として、url, xpathを指定し、文字列を返すものを作成する。</p>
+<h4 id="s281">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 14 行</small></summary><pre tabindex="0"><code>get_text_from_url_xpath &lt;- function(url, xpath) {
+  dom &lt;- read_html(url) #
+  element &lt;- html_element(dom, xpath = xpath) #
+  result &lt;- html_text(element) #
+  return(result)
+}
+# urlとして基礎演習Sのシラバス
+url &lt;- &quot;https://syllabus.acc.senshu-u.ac.jp/syllsenshu/slbssbdr.do?value(risyunen)=2024&amp;value(semekikn)=1&amp;value(kougicd)=32144&amp;value(crclumcd)=&quot;
+# xpathとして、科目名の内容に相当するものを指定
+xpath &lt;- &quot;/html/body/div/div[2]/table//tr/td[1]/div[2]/form/div[2]/table//tr[3]/td[3]&quot;
+# 関数に引数を与えて実行
+result &lt;- get_text_from_url_xpath(url, xpath)
+# 科目名（基礎演習Ｓ）を取得できたか確認
+result</code></pre></details>
+<h4 id="s284">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図41を拡大"><img alt="第8回 図41" width="1262" height="72" loading="lazy" src="/figures/4d57f814138140f2.webp"></button></p>
+<h4 id="s287">解釈</h4>
+<p>・ここでは、get_text_from_url_xpath という関数を定義する。</p>
+<p>・この関数は2つの引数url（シラバスのURL）と xpathを受け取る。</p>
+<p>・関数内では、まず指定されたURLのHTMLコンテンツを read_html を使って読み込む。</p>
+<p>・次に、html_element 関数を使用して指定されたXPathで要素を検索する。</p>
+<p>・最後に、その要素のテキストを html_text を使って抽出する。</p>
+<h4 id="s293">確認</h4>
+<p>ここで作成する関数は、タスク4-4と実行結果が同じになることが期待される。</p>
+<p>タスク4-4の実行結果は以下のとおりである。</p>
+<p><button class="zoom" aria-label="図42を拡大"><img alt="第8回 図42" width="1278" height="74" loading="lazy" src="/figures/ff23b39e48d5b2a6.webp"></button></p>
+<p>二つの実行結果を比較して、違いが見られないことからシラバスのURLからxpathを使用して正しく内容(科目名)を取り出すことができたと確認できる。</p>
+<h3 id="s298">タスク5-2</h3>
+<h4 id="s299">アプローチ</h4>
+<p>1.講義の番号kougicdを引数として関数を作成する。</p>
+<h4 id="s301">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 12 行</small></summary><pre tabindex="0"><code>get_text_from_kougicd_xpath &lt;- function(kougicd, xpath) {
+  url &lt;- paste0(&quot;https://syllabus.acc.senshu-u.ac.jp/syllsenshu/slbssbdr.do?value(risyunen)=2024&amp;value(semekikn)=1&amp;value(kougicd)=&quot;, kougicd, &quot;&amp;value(crclumcd)=&quot;)
+  result &lt;- get_text_from_url_xpath(url, xpath)
+  return (result)
+}
+# 基礎演習、応用演習のkougicdを使って関数を実行
+# 科目名を取得できたか確認
+for(id in c(32144, 32148, 32182, 32186, 32190, 32194, 32198, 32202)) {
+  result &lt;- get_text_from_kougicd_xpath(id, xpath)
+  print (result)
+  Sys.sleep(1) # 1秒間隔をあける
+}</code></pre></details>
+<h4 id="s304">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図43を拡大"><img alt="第8回 図43" width="1652" height="472" loading="lazy" src="/figures/ffbf7bf2edae1871.webp"></button></p>
+<h4 id="s307">解釈</h4>
+<p>・ここでは、get_text_from_kougicd_xpath という関数を定義する。 </p>
+<p>・この関数は2つの引数kougicd(特定の講義のコード）とxpathを受け取る。</p>
+<p> ・関数内では、kougicdの値を含んだURLを作成する。このURLはシラバスページのものである。</p>
+<p> ・そのURLを使ってタスク5-1で作成したget_text_from_url_xpath関数を呼び出し、XPathで要素を検索する。</p>
+<p> ・最後に、要素のテキスト抽出する。</p>
+<h4 id="s313">確認</h4>
+<p>ここで作成する関数は、タスク4-6と実行結果が同じになることが期待される。 タスク4-6の実行結果は以下のとおりである。</p>
+<p><button class="zoom" aria-label="図44を拡大"><img alt="第8回 図44" width="1796" height="542" loading="lazy" src="/figures/783aa7a6da716485.webp"></button></p>
+<p> 二つの実行結果を比較して、違いが見られないことからシラバスのURLからvalue(kougicd)の部分を引数とし、xpathを使用して正しく内容(科目名)を取り出すことができる関数であることが確認できる。</p>
+<h3 id="s317">タスク5-3</h3>
+<h4 id="s318">アプローチ</h4>
+<p>1.講義idを使って関数から得た文字列を「講義id.txt」というファイル名のテキストファイルに書き出す関数を作成する。</p>
+<h4 id="s320">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 13 行</small></summary><pre tabindex="0"><code>save_text_from_kougicd_xpath &lt;- function(kougicd, xpath) {
+  result &lt;- get_text_from_kougicd_xpath(kougicd,xpath)#
+  print(result) # for Debug
+  file_name = paste0(kougicd, &quot;.txt&quot;)
+  f &lt;- file(file_name, &quot;w&quot;)
+  writeLines(text = result, con = f)
+  close(f)
+}
+
+for(id in c(32144, 32148, 32182, 32186, 32190, 32194, 32198, 32202)) {
+  save_text_from_kougicd_xpath(id, xpath)
+  Sys.sleep(1) # 1秒間隔をあける
+}</code></pre></details>
+<h4 id="s323">実行結果</h4>
+<p>実行結果であるテキストファイルは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図45を拡大"><img alt="第8回 図45" width="1284" height="714" loading="lazy" src="/figures/bcd42404d5339207.webp"></button></td><td><button class="zoom" aria-label="図46を拡大"><img alt="第8回 図46" width="1286" height="442" loading="lazy" src="/figures/672327c75bf99f5d.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図47を拡大"><img alt="第8回 図47" width="1278" height="446" loading="lazy" src="/figures/449be12cb338abd1.webp"></button></td><td><button class="zoom" aria-label="図48を拡大"><img alt="第8回 図48" width="1284" height="594" loading="lazy" src="/figures/6b1f7ad539d8f402.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図49を拡大"><img alt="第8回 図49" width="1282" height="632" loading="lazy" src="/figures/98339054d549a6a1.webp"></button></td><td><button class="zoom" aria-label="図50を拡大"><img alt="第8回 図50" width="1290" height="538" loading="lazy" src="/figures/978c9ff6819c901c.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図51を拡大"><img alt="第8回 図51" width="1286" height="594" loading="lazy" src="/figures/1de45b9e5c766ff5.webp"></button></td><td><button class="zoom" aria-label="図52を拡大"><img alt="第8回 図52" width="1288" height="608" loading="lazy" src="/figures/7a7189b43fa554c9.webp"></button></td></tr></table></div>
+<h4 id="s326">解釈</h4>
+<p>・ここでは、save_text_from_kougicd_xpathという関数を定義する。</p>
+<p> ・この関数は2つの引数kougicdとpathを受け取る。 </p>
+<p>・関数内では、タスク5-2で作成したget_text_from_kougicd_xpath関数を呼び出して科目名を取得する。 </p>
+<p>・ファイル名を kougicd.txtとしてテキストファイルを作成する。</p>
+<p> ・取得した科目名をファイルに書き込んで、ファイルを閉じる。</p>
+<p> ・これにより、指定された kougicdの科目名がテキストファイルに保存される。</p>
+<h4 id="s333">確認</h4>
+<p>実行結果から、</p>
+<p>kougicd32144は基礎演習S、 </p>
+<p>kougicd32148は基礎演習D、</p>
+<p>kougicd32182は応用演習(ネットワークシステム)、</p>
+<p>kougicd32186は応用演習(データサイエンス)、</p>
+<p>kougicd32190は応用演習(コンテンツデザイン)、</p>
+<p>kougicd32194は応用演習(メディアコミュニケーション)、</p>
+<p>kougicd32198は応用演習(フィジカルコンピューティング)、</p>
+<p>kougicd32202は応用演習(ITビジネス)</p>
+<p>にそれぞれ対応したテキストファイルが新たに作られているため、取得した文字列をテキストファイルに正しく書き出す関数であることが確認できる。</p>
+<h4 id="s344">週次課題において追加で確認・考察する内容</h4>
+<p><b>1. </b>取得した科目名には、前後に空白や改行文字（いわゆる「空白類」）がある。正規表現を使って、それらの文字を取り除いたテキストを保存する方法を考えて実行してみなさい。（うまく行かなかった場合でも、途中経過、すなわちトライアンドエラーの過程を示すこと）</p>
+<p>最初に実行したコードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 11 行</small></summary><pre tabindex="0"><code>get_text_from_kougicd_xpath &lt;- function(kougicd, xpath) {
+  url &lt;- paste0(&quot;https://syllabus.acc.senshu-u.ac.jp/syllsenshu/slbssbdr.do?value(risyunen)=2024&amp;value(semekikn)=1&amp;value(kougicd)=&quot;, kougicd, &quot;&amp;value(crclumcd)=&quot;)
+  result &lt;- get_text_from_url_xpath(url, xpath)
+  return (result)
+}
+
+for(id in c(32144, 32148, 32182, 32186, 32190, 32194, 32198, 32202)) {
+  result &lt;- get_text_from_kougicd_xpath(id, xpath)
+  Reg_result &lt;- gsub(&quot;[\r\n]+&quot;, &quot;&quot;, result)
+  print(Reg_result)
+  Sys.sleep(1) # 1秒間隔をあける</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図53を拡大"><img alt="第8回 図53" width="1270" height="294" loading="lazy" src="/figures/6c4f4efa4e2d49c9.webp"></button></p>
+<p>gsub関数を用いて”[\r\n]”を””に置き換えることで、科目名の前後の空白や改行文字を取り除くことができたが空白ができてしまうため改良する必要がある。</p>
+<p>改良したコードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 12 行</small></summary><pre tabindex="0"><code>get_text_from_kougicd_xpath &lt;- function(kougicd, xpath) {
+  url &lt;- paste0(&quot;https://syllabus.acc.senshu-u.ac.jp/syllsenshu/slbssbdr.do?value(risyunen)=2024&amp;value(semekikn)=1&amp;value(kougicd)=&quot;, kougicd, &quot;&amp;value(crclumcd)=&quot;)
+  result &lt;- get_text_from_url_xpath(url, xpath)
+  return (result)
+}
+
+for(id in c(32144, 32148, 32182, 32186, 32190, 32194, 32198, 32202)) {
+  result &lt;- get_text_from_kougicd_xpath(id, xpath)
+  Reg_result &lt;- trimws(gsub(&quot;[\r\n]+&quot;, &quot;&quot;, result))
+  print(Reg_result)
+  Sys.sleep(1) # 1秒間隔をあける
+}</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図54を拡大"><img alt="第8回 図54" width="622" height="288" loading="lazy" src="/figures/e3d94e3bc8435a9e.webp"></button></p>
+<p>trimws関数を用いることで文字列の前後の空白を取り除くことができた。</p><div class="pager"><a href="/week-07/">← 第7回</a><a href="/week-09/">→ 第9回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

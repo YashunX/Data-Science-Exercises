@@ -1,0 +1,436 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>標本平均はどれくらいばらつくか | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>標本平均はどれくらいばらつくか</h1><div>基礎演習S　第4回週次課題レポート</div><div class="meta">2024-05-09　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s2">週次課題の要点</a><a href="#s4">タスク1</a><a href="#s115">タスク2</a><a href="#s241">タスク3</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-04">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p>推定量に関する理論（不偏性、大数の法則、中心極限定理など）を、R言語を使ったシミュレーション実験により確認する方法を理解する。</p>
+<h2 id="s2">週次課題の要点</h2>
+<p>今回の課題では、推測統計に関する様々な理論（大数の法則、不偏推定量、中心極限定理）を取り上げ、シミュレーション実験を通してその理論を確認することが重要である。</p>
+<h2 id="s4">タスク1</h2>
+<h3 id="s5">概要</h3>
+<p>正規分布乱数を生成するrnorm関数を用いて、正規分布に従う母集団から標本を抽出し、その標本の分布と標本統計量の変化を確認する。</p>
+<h3 id="s7">タスク1-1</h3>
+<h4 id="s8">タスク1-a</h4>
+<h5 id="s9">アプローチ</h5>
+<p>1.rnorm関数を用いて正規分布乱数を生成する。</p>
+<p>2.生成された値をベクトルに格納する。</p>
+<h5 id="s12">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>set.seed(1)
+random_seiki &lt;- rnorm(n=10, mean=50.0, sd=10.0)
+random_seiki</code></pre>
+<h5 id="s15">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第4回 図1" width="1242" height="182" loading="lazy" src="/figures/b5e3ab6598e2df0f.webp"></button></p>
+<h5 id="s18">解釈</h5>
+<p>・この問題の解釈としてまず、set.seed関数で乱数生成のシード値を設定する。シード値を設定することにより、同じシード値を使えば、同じ乱数列が生成することができる。ここではシード値として1を設定する。</p>
+<p>・次に、rnorm関数を用いて正規分布に基づく乱数を生成する。n=10を指定し、生成する乱数の個数を指定する。mean=50.0を指定し、正規分布の平均値を指定する。sd=10.0を指定することで正規分布の標準偏差を指定する。</p>
+<p>・生成した乱数をベクトルrandom_seikiに格納する。</p>
+<h5 id="s22">確認</h5>
+<p>実行結果から10個の乱数が生成されていることがわかる。また、シード値を指定しているので、何度実行しても同じ乱数ベクトルが生成されることが確認できる。</p>
+<p><button class="zoom" aria-label="図2を拡大"><img alt="第4回 図2" width="1266" height="524" loading="lazy" src="/figures/19691328f6a5f5c1.webp"></button></p>
+<h4 id="s25">タスク1-b</h4>
+<h5 id="s26">アプローチ</h5>
+<p>1.aで生成した乱数ベクトルの値の平均・分散・標準偏差を求める。</p>
+<h5 id="s28">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>mean(random_seiki)#平均
+var(random_seiki)#分散
+sd(random_seiki)#標準偏差</code></pre>
+<h5 id="s31">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図3を拡大"><img alt="第4回 図3" width="1008" height="204" loading="lazy" src="/figures/fed085e66e5888e7.webp"></button></p>
+<h5 id="s34">解釈</h5>
+<p>・mean関数を用い、引数にrandom_seikiを指定し平均を求める。<br>・var関数を用い、引数にrandom_seikiを指定し分散を求める。</p>
+<p>・sd関数を用い、引数にrandom_seikiを指定し標準偏差を求める。</p>
+<h5 id="s37">確認</h5>
+<p>平均は51.32203、分散は60.93144、標準偏差は7.80586が求められた。タスク1-aでrnorm関数の引数に平均を50、標準偏差を10に指定したがここで求めた平均と標準偏差(分散)は少しずれてしまっている。これは、n=10と少なく、nを大きくすればするほど母集団の平均値と標準偏差に近くなることが考えられる。</p>
+<h4 id="s39">タスク1-c</h4>
+<h5 id="s40">アプローチ</h5>
+<p>1.aで生成した乱数ベクトルの値のヒストグラムを描く。</p>
+<h5 id="s42">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>hist(random_seiki,xlim=c(20.0, 80.0),probability = TRUE, main = &quot;NE23-1144A&quot;)</code></pre>
+<h5 id="s45">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第4回 図4" width="986" height="804" loading="lazy" src="/figures/997be5c8971cd574.webp"></button></p>
+<h5 id="s48">解釈</h5>
+<p>・この問題の解釈としてhist関数を用いて、ヒストグラムを作成する。</p>
+<p>・hist関数の引数として、タスク1-aで作成したベクトルを指定し、正規分布に基づいたヒストグラムを作成する。</p>
+<p>・次に、c(20.0, 80.0)を指定し、x軸の最小値を20.0、最大値を80.0に指定する。</p>
+<p>・次に、probability=TRUEを指定し、ヒストグラムのy軸が度数ではなく、確率密度として表示されるようになる。</p>
+<h5 id="s53">確認</h5>
+<p>実行結果から作成されたグラフはrandom_seikiに基づいたヒストグラムだと見て判断することができる。</p>
+<h4 id="s55">タスク1-d</h4>
+<h5 id="s56">アプローチ</h5>
+<p>1.curve関数を用いて正規分布の確率密度関数の曲線を、ヒストグラムに重ねて表示する。</p>
+<h5 id="s58">プログラム</h5>
+<p>使用したコードは以下の通りである。</p>
+<pre tabindex="0"><code>curve(dnorm(x, mean=50.0, sd = 10.0), add = TRUE)</code></pre>
+<h5 id="s61">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図5を拡大"><img alt="第4回 図5" width="938" height="772" loading="lazy" src="/figures/1e22acb78fe1cc44.webp"></button></p>
+<h5 id="s64">解釈</h5>
+<p>・curve関数を用いることで正規分布の確率密度関数の曲線をヒストグラムに追加することができる。追加することによってデータの分布が正規分布にどの程度一致しているか視覚的に判断することができる。</p>
+<h5 id="s66">確認</h5>
+<p>nが10と小さいため確率密度関数の形状を正確に推定することが難しいといえる。</p>
+<h4 id="s68">タスク1-e</h4>
+<h5 id="s69">アプローチ</h5>
+<p>1.同じシード値で同じ結果になるかを確認する。</p>
+<h5 id="s71">確認</h5>
+<p>グループメンバーの結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図6を拡大"><img alt="第4回 図6" width="2048" height="1025" loading="lazy" src="/figures/a554e96bb97301f0.webp"></button></p>
+<p>グループメンバーの結果と同じになったので同じ乱数のシード値を使用し、同じ結果となったことが確認できる。</p>
+<h3 id="s75">タスク1-2</h3>
+<h4 id="s76">アプローチ</h4>
+<p>1.シード値を自分の学籍番号に指定する。</p>
+<p>2.タスク1-1と同じ作業を行う。</p>
+<p>3.実行結果をグループメンバーと比較する。</p>
+<h4 id="s80">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 8 行</small></summary><pre tabindex="0"><code>#タスク1-2
+set.seed(231144)
+random_seiki &lt;- rnorm(n=10, mean=50.0, sd=10.0)
+mean(random_seiki)#平均
+var(random_seiki)#分散
+sd(random_seiki)#標準偏差
+hist(random_seiki,xlim=c(20.0, 80.0),probability = TRUE, main = &quot;set.seed(231144),n=10&quot;)
+curve(dnorm(x, mean=50.0, sd = 10.0), add = TRUE)</code></pre></details>
+<h4 id="s83">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第4回 図7" width="1304" height="344" loading="lazy" src="/figures/6eab3aff401527b8.webp"></button></p>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第4回 図8" width="976" height="756" loading="lazy" src="/figures/1329c454c0e2f65c.webp"></button></p>
+<h4 id="s87">解釈</h4>
+<p>・この問題の解釈として、シード値を変更することで再現性を持たせることができるため、他のグループメンバーの実行結果と比較できるようになる。</p>
+<h4 id="s89">確認</h4>
+<p>グループメンバーの実行結果をまとめたものは以下の通りである。</p>
+<p><button class="zoom" aria-label="図9を拡大"><img alt="第4回 図9" width="2048" height="1176" loading="lazy" src="/figures/e6e314ca0f1d2114.webp"></button></p>
+<p>比較してわかることは、シード値によって正規分布の確率密度関数の曲線の形が緩やかなものがあれば急峻なものもあることだ。シード値を変えることによって、乱数生成の初期状態が変わるので、これにより生成される乱数が変化し、それに応じて正規分布の確率密度関数の曲線も変化していると考えられる。</p>
+<h3 id="s93">タスク1-3</h3>
+<h4 id="s94">アプローチ</h4>
+<p>1.タスク1-2のrnorm関数の引数nを100,1000,10000,100000と変更して実行する。</p>
+<p>2.グループメンバーの実行結果を共有して傾向を読み取る。</p>
+<h4 id="s97">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 25 行</small></summary><pre tabindex="0"><code>m &lt;- 231144
+set.seed(m)
+# n=100
+n &lt;- 100
+random_seiki &lt;- rnorm(n, mean = 50.0, sd = 10.0)
+hist(random_seiki, xlim=c(20.0, 80.0), probability=TRUE, main=sprintf(&quot;set.seed(%d), n=%d&quot;, m,n))
+curve(dnorm(x, mean=50.0, sd=10.0), add=TRUE)
+
+# n=1000
+n &lt;- 1000
+random_seiki &lt;- rnorm(n, mean = 50.0, sd = 10.0)
+hist(random_seiki, xlim=c(20.0, 80.0), probability=TRUE, main=sprintf(&quot;set.seed(%d), n=%d&quot;, m,n))
+curve(dnorm(x, mean=50.0, sd=10.0), add=TRUE)
+
+# n=10000
+n &lt;- 10000
+random_seiki &lt;- rnorm(n, mean = 50.0, sd = 10.0)
+hist(random_seiki, xlim=c(20.0, 80.0), probability=TRUE, main=sprintf(&quot;set.seed(%d), n=%d&quot;, m,n))
+curve(dnorm(x, mean=50.0, sd=10.0), add=TRUE)
+
+# n=100000
+n &lt;- 100000
+random_seiki &lt;- rnorm(n, mean = 50.0, sd = 10.0)
+hist(random_seiki, xlim=c(20.0, 80.0), probability=TRUE, main=sprintf(&quot;set.seed(%d), n=%d&quot;, m,n))
+curve(dnorm(x, mean=50.0, sd=10.0), add=TRUE)</code></pre></details>
+<h4 id="s100">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図10を拡大"><img alt="第4回 図10" width="1920" height="1166" loading="lazy" src="/figures/8260ba5c9f71beb5.webp"></button></p>
+<h4 id="s103">解釈</h4>
+<p>・この問題の解釈として、nを大きくすると、標本の大きさが増えるため、標本平均や標本標準偏差がより母集団の平均や標準偏差に近づき、正規分布に近づくことが考えられる。</p>
+<p>・工夫として、グラフのタイトルをパラメータとあわせるために、パラメータを変数nに格納して、グラフのタイトルをsprintf関数で文字列にする。main=sprintf(&quot;set.seed(%d), n=%d&quot;, m, n))</p>
+<h4 id="s106">確認</h4>
+<p>グループメンバーの実行結果をまとめたものは以下の通りである。</p>
+<p><button class="zoom" aria-label="図11を拡大"><img alt="第4回 図11" width="2048" height="972" loading="lazy" src="/figures/0a3589b58af3a829.webp"></button></p>
+<p><button class="zoom" aria-label="図12を拡大"><img alt="第4回 図12" width="2048" height="1019" loading="lazy" src="/figures/e0c288b55ce6983b.webp"></button></p>
+<p><button class="zoom" aria-label="図13を拡大"><img alt="第4回 図13" width="2048" height="1087" loading="lazy" src="/figures/d41da39f55230f01.webp"></button></p>
+<p><button class="zoom" aria-label="図14を拡大"><img alt="第4回 図14" width="2048" height="1081" loading="lazy" src="/figures/66f646275ee0afe6.webp"></button></p>
+<p><button class="zoom" aria-label="図15を拡大"><img alt="第4回 図15" width="1980" height="1110" loading="lazy" src="/figures/59c22a936074390b.webp"></button></p>
+<p>それぞれのヒストグラムの傾向を観察してわかることは、nが大きくなるほど正規分布に収束することがわかる。n=100の場合、ヒストグラムはデータのばらつきが大きく、滑らかなヒストグラムの形状にはなりにくいことがわかる。n=1000の場合は、正規分布に近い形になり始め、中央に山ができ、両端が滑らかに少なくなっていく傾向が読み取れる。</p>
+<p>n=10000の場合から、中央に滑らかな山ができ左右対称に端まで滑らかに減少していく傾向があることがわかる。このようにして、nが大きくなるにつれて正規分布に収束していくことが読み取れる。</p>
+<h2 id="s115">タスク2</h2>
+<h3 id="s116">概要</h3>
+<p>正規分布乱数を使用して標本を複数回抽出し、その標本統計量（標本平均、中央値、不偏分散）の分布を調べる。</p>
+<h4 id="s118">タスク2-1</h4>
+<h5 id="s119">アプローチa</h5>
+<p>1.rnorm関数を用いて10個の標本を抽出し、変数に代入する。</p>
+<p>2.三つの長さ10000のベクトルのインデックスに抽出した標本の平均、中央値、不偏分散をそれぞれのベクトルに代入する。</p>
+<h5 id="s122">アプローチb</h5>
+<p>1.得られた3つのベクトルごとに平均、分散、標準偏差を求める。</p>
+<p>2.ベクトル内の値のヒストグラムを描く。</p>
+<p>3.ヒストグラムに、求めた平均と標準偏差を用いたdnorm関数のカーブを付加する。</p>
+<h5 id="s126">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 37 行</small></summary><pre tabindex="0"><code>sample_mean &lt;- numeric(length = 10000) # 数値型の長さ1万のベクトルを作成
+sample_median &lt;- numeric(length = 10000) # 同上
+sample_var &lt;- numeric(length = 10000) # 同上
+#seed &lt;- 1      # 乱数の種
+seed &lt;- 231144
+n &lt;- 10         # 標本数# #タスク2-2で100,1000と変更する。
+mu &lt;- 50.0        # 母平均#
+sigma &lt;- 10.0     # 母標準偏差#
+set.seed(seed)  # 乱数の種の設定#
+# aの処理
+for(i in 1:10000) {
+  extraction &lt;- rnorm(n,mean=mu,sd=sigma)# rnorm関数を用いてn個の標本を抽出しベクトルに格納
+  sample_mean[i] &lt;- mean(extraction)                 # 抽出した標本の標本平均をsample_mean[i]に代入
+  sample_median[i] &lt;- median(extraction)               # 抽出した標本の中央値をsample_median[i]に代入
+  sample_var[i] &lt;- var(extraction)                  # 抽出した標本の不偏分散をsample_var[i]に代入
+  #print(sample_mean)#デバッグ用
+  #print(sample_median)#デバッグ用
+  #print(sample_var)#デバッグ用
+}
+# bの処理 # それぞれ一行でなくて良い
+mean(sample_mean)# sample_meanの平均
+var(sample_mean)# sample_meanの不偏分散
+sd(sample_mean)# sample_meanの不偏標準偏差
+hist(sample_mean,probability = TRUE, main = sprintf(&quot;NE23-1144A set.seed(%d)n=%d&quot;,seed,n))# sample_meanをヒストグラムで表示
+curve(dnorm(x, mean=mean(sample_mean), sd = sd(sample_mean)), add = TRUE)# sample_meanの平均と不偏標準偏差によるdnorm関数を付加
+
+mean(sample_median)# sample_medianの平均
+var(sample_median)# sample_medianの不偏分散
+sd(sample_median)# sample_medianの不偏標準偏差
+hist(sample_median,probability = TRUE, main = sprintf(&quot;NE23-1144A set.seed(%d)n=%d&quot;,seed,n))# sample_meanをヒストグラムで表示
+curve(dnorm(x, mean=mean(sample_median), sd = sd(sample_median)), add = TRUE)# sample_medianの平均と不偏標準偏差によるdnorm関数を付加
+
+mean(sample_var)# sample_varの平均
+var(sample_var)# sample_varの不偏分散
+sd(sample_var)# sample_varの不偏標準偏差
+hist(sample_var,probability = TRUE, main = sprintf(&quot;NE23-1144A set.seed(%d)n=%d&quot;,seed,n))# sample_meanをヒストグラムで表示
+curve(dnorm(x, mean=mean(sample_var), sd = sd(sample_var)), add = TRUE)# sample_varの平均と不偏標準偏差によるdnorm関数を付加</code></pre></details>
+<h5 id="s129">解釈</h5>
+<p>・この問題の解釈としてまず始めに、変数の設定を行う。sample_mean、sample_median、sample_varは長さ10000のベクトルとして作成する。変数はseed、n、mu、sigumaを設定する。seedは乱数生成のシード値で1と231144を指定し、nは標本を抽出する回数で10を指定し、muは母平均で50を指定し、sigmaは母標準偏差で10を指定する。</p>
+<p>・set.seed(seed)で1と231144のシード値を設定する。</p>
+<p>(aの作業)</p>
+<p>・次に、10個の標本を抽出し、平均、分散、標準偏差をsample_mean[i], sample_median[i], sample_var[i]に格納する。この作業をfor文を用いて1000回実施する。</p>
+<p>(bの作業)</p>
+<p>・次に、1000回抽出を繰り返し、統計量を格納したsample_mean、sample_median、sample_varそれぞれの平均、不偏分散、不偏標準偏差を求め、ベクトル内の値のヒストグラムを描き、そのヒストグラムに、求めた平均と標準偏差を用いたdnorm関数のカーブを付加する。</p>
+<h5 id="s136">実行結果と確認</h5>
+<p>実行結果</p>
+<p>set.seed(1)とset.seed(231144)の実行結果を比較しやすいように表にしたものが以下の通りである。</p>
+<p>sample_meanの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図16を拡大"><img alt="第4回 図16" width="614" height="210" loading="lazy" src="/figures/35634acfb077a699.webp"></button></td><td><button class="zoom" aria-label="図17を拡大"><img alt="第4回 図17" width="618" height="204" loading="lazy" src="/figures/7e02e4c546578962.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図18を拡大"><img alt="第4回 図18" width="958" height="756" loading="lazy" src="/figures/90dbe5d3ded7aa9b.webp"></button></td><td><button class="zoom" aria-label="図19を拡大"><img alt="第4回 図19" width="944" height="774" loading="lazy" src="/figures/d499888c32cdee33.webp"></button></td></tr></table></div>
+<p>sample_medianの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図20を拡大"><img alt="第4回 図20" width="676" height="204" loading="lazy" src="/figures/57a6248c28eb73e4.webp"></button></td><td><button class="zoom" aria-label="図21を拡大"><img alt="第4回 図21" width="668" height="210" loading="lazy" src="/figures/cf8a9428ef8fe2ca.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図22を拡大"><img alt="第4回 図22" width="960" height="762" loading="lazy" src="/figures/e704d01f96034b7d.webp"></button></td><td><button class="zoom" aria-label="図23を拡大"><img alt="第4回 図23" width="958" height="778" loading="lazy" src="/figures/e7ff3824e7577874.webp"></button></td></tr></table></div>
+<p>sample_varの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図24を拡大"><img alt="第4回 図24" width="590" height="206" loading="lazy" src="/figures/0acb406965ed2e04.webp"></button></td><td><button class="zoom" aria-label="図25を拡大"><img alt="第4回 図25" width="604" height="204" loading="lazy" src="/figures/445cc63cf18fab9a.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図26を拡大"><img alt="第4回 図26" width="948" height="772" loading="lazy" src="/figures/9d2556f9df5b06c6.webp"></button></td><td><button class="zoom" aria-label="図27を拡大"><img alt="第4回 図27" width="918" height="766" loading="lazy" src="/figures/24122a99d1dd6f56.webp"></button></td></tr></table></div>
+<p>実行結果からsample_meanとsample_medianのグラフは正規分布に近いヒストグラムであることが確認できる。</p>
+<p>sample_varのグラフが左に寄った山型であることが確認できる。これは、nが小さいため元の正規分布よりも分散が大きくなるためであると考えられる。</p>
+<p>比較してわかることは、シード値が変わることによって、おおまかな統計量とグラフの形は変わらないことがわかる。これはrnorm関数の引数が等しいため、生成される値が同じ分布に従っていると考えられる。</p>
+<h4 id="s148">タスク2-2</h4>
+<h5 id="s149">アプローチ</h5>
+<p>1.タスク2-1の内容のサンプル数を100、1000と変更して実施する。</p>
+<h5 id="s151">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>sample_mean &lt;- numeric(length = 10000) # 数値型の長さ1万のベクトルを作成
+sample_median &lt;- numeric(length = 10000) # 同上
+sample_var &lt;- numeric(length = 10000) # 同上
+seed &lt;- 1      # 乱数の種</code></pre>
+<p>#seed &lt;- 231144</p>
+<pre tabindex="0"><code>n &lt;- 100
+n &lt;- 1000         # 標本数# #タスク2-2で100,1000と変更する。
+mu &lt;- 50.0        # 母平均#
+sigma &lt;- 10.0     # 母標準偏差#</code></pre>
+<p>set.seed(seed)  # 乱数の種の設定#</p>
+<p># aの処理</p>
+<p>for(i in 1:10000) {</p>
+<pre tabindex="0"><code>  extraction &lt;- rnorm(n,mean=mu,sd=sigma)# rnorm関数を用いてn個の標本を抽出しベクトルに格納</code></pre>
+<p>  sample_mean[i] &lt;- mean(extraction)                 # 抽出した標本の標本平均をsample_mean[i]に代入</p>
+<p>  sample_median[i] &lt;- median(extraction)               # 抽出した標本の中央値をsample_median[i]に代入</p>
+<p>  sample_var[i] &lt;- var(extraction)                  # 抽出した標本の不偏分散をsample_var[i]に代入</p>
+<p>  #print(sample_mean)#デバッグ用</p>
+<p>  #print(sample_median)#デバッグ用</p>
+<p>  #print(sample_var)#デバッグ用</p>
+<p>}</p>
+<p># bの処理 # それぞれ一行でなくて良い</p>
+<p>mean(sample_mean)# sample_meanの平均</p>
+<p>var(sample_mean)# sample_meanの不偏分散</p>
+<p>sd(sample_mean)# sample_meanの不偏標準偏差</p>
+<p>hist(sample_mean,probability = TRUE, main = sprintf(&quot;NE23-1144A set.seed(%d)n=%d&quot;,seed,n))# sample_meanをヒストグラムで表示</p>
+<p>curve(dnorm(x, mean=mean(sample_mean), sd = sd(sample_mean)), add = TRUE)# sample_meanの平均と不偏標準偏差によるdnorm関数を付加</p>
+<p>mean(sample_median)# sample_medianの平均</p>
+<p>var(sample_median)# sample_medianの不偏分散</p>
+<p>sd(sample_median)# sample_medianの不偏標準偏差</p>
+<p>hist(sample_median,probability = TRUE, main = sprintf(&quot;NE23-1144A set.seed(%d)n=%d&quot;,seed,n))# sample_meanをヒストグラムで表示</p>
+<p>curve(dnorm(x, mean=mean(sample_median), sd = sd(sample_median)), add = TRUE)# sample_medianの平均と不偏標準偏差によるdnorm関数を付加</p>
+<p>mean(sample_var)# sample_varの平均</p>
+<p>var(sample_var)# sample_varの不偏分散</p>
+<p>sd(sample_var)# sample_varの不偏標準偏差</p>
+<p>hist(sample_var,probability = TRUE, main = sprintf(&quot;NE23-1144A set.seed(%d)n=%d&quot;,seed,n))# sample_meanをヒストグラムで表示</p>
+<p>curve(dnorm(x, mean=mean(sample_var), sd = sd(sample_var)), add = TRUE)# sample_varの平均と不偏標準偏差によるdnorm関数を付加</p>
+<h5 id="s183">解釈</h5>
+<p>・コードの解釈は、タスク2-1と同じであるため省略する。</p>
+<p>・この問題の解釈は、タスク2-3で交えて説明する。</p>
+<h5 id="s186">実行結果</h5>
+<p>実行結果</p>
+<p>set.seed(1)とset.seed(231144)の実行結果を比較しやすいように表にしたものが以下の通りである。</p>
+<p>実行結果からの確認はタスク2-3で行う。</p>
+<p>n=100の実行結果</p>
+<p>sample_meanの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図28を拡大"><img alt="第4回 図28" width="618" height="210" loading="lazy" src="/figures/3177fe10943c7795.webp"></button></td><td><button class="zoom" aria-label="図29を拡大"><img alt="第4回 図29" width="624" height="208" loading="lazy" src="/figures/2e9865f5fd177d16.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図30を拡大"><img alt="第4回 図30" width="990" height="762" loading="lazy" src="/figures/a47617b76add09da.webp"></button></td><td><button class="zoom" aria-label="図31を拡大"><img alt="第4回 図31" width="970" height="786" loading="lazy" src="/figures/903c0b1ba097655c.webp"></button></td></tr></table></div>
+<p>sample_medianの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図32を拡大"><img alt="第4回 図32" width="684" height="214" loading="lazy" src="/figures/83badda34a2540c1.webp"></button></td><td><button class="zoom" aria-label="図33を拡大"><img alt="第4回 図33" width="680" height="204" loading="lazy" src="/figures/8585fbdf44603e61.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図34を拡大"><img alt="第4回 図34" width="966" height="786" loading="lazy" src="/figures/8ec2a8437545100c.webp"></button></td><td><button class="zoom" aria-label="図35を拡大"><img alt="第4回 図35" width="990" height="772" loading="lazy" src="/figures/f36a15f587b05934.webp"></button></td></tr></table></div>
+<p>sample_varの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図36を拡大"><img alt="第4回 図36" width="580" height="204" loading="lazy" src="/figures/6f5bbaf8d8129c56.webp"></button></td><td><button class="zoom" aria-label="図37を拡大"><img alt="第4回 図37" width="584" height="206" loading="lazy" src="/figures/0534842ffd8c81d8.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図38を拡大"><img alt="第4回 図38" width="960" height="780" loading="lazy" src="/figures/042c104892d38779.webp"></button></td><td><button class="zoom" aria-label="図39を拡大"><img alt="第4回 図39" width="966" height="766" loading="lazy" src="/figures/c282ff1c38c985ba.webp"></button></td></tr></table></div>
+<p>n=1000の実行結果</p>
+<p>sample_meanの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図40を拡大"><img alt="第4回 図40" width="620" height="204" loading="lazy" src="/figures/5033789bf8d180b3.webp"></button></td><td><button class="zoom" aria-label="図41を拡大"><img alt="第4回 図41" width="618" height="204" loading="lazy" src="/figures/9c0165824deee0b5.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図42を拡大"><img alt="第4回 図42" width="976" height="762" loading="lazy" src="/figures/a330747bbc88843d.webp"></button></td><td><button class="zoom" aria-label="図43を拡大"><img alt="第4回 図43" width="956" height="774" loading="lazy" src="/figures/2394335dbdc71260.webp"></button></td></tr></table></div>
+<p>sample_medianの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図44を拡大"><img alt="第4回 図44" width="676" height="210" loading="lazy" src="/figures/f066a72fbc711cbe.webp"></button></td><td><button class="zoom" aria-label="図45を拡大"><img alt="第4回 図45" width="672" height="210" loading="lazy" src="/figures/72e375cc832a01dc.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図46を拡大"><img alt="第4回 図46" width="978" height="774" loading="lazy" src="/figures/582daa568b8f797b.webp"></button></td><td><button class="zoom" aria-label="図47を拡大"><img alt="第4回 図47" width="968" height="764" loading="lazy" src="/figures/36d56db0eb673e14.webp"></button></td></tr></table></div>
+<p>sample_varの比較</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図48を拡大"><img alt="第4回 図48" width="584" height="210" loading="lazy" src="/figures/bfa6596a2c9382d7.webp"></button></td><td><button class="zoom" aria-label="図49を拡大"><img alt="第4回 図49" width="596" height="210" loading="lazy" src="/figures/e5138eff08a9d885.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図50を拡大"><img alt="第4回 図50" width="964" height="766" loading="lazy" src="/figures/46f2a2c089d26234.webp"></button></td><td><button class="zoom" aria-label="図51を拡大"><img alt="第4回 図51" width="962" height="770" loading="lazy" src="/figures/02ed584a16040fd0.webp"></button></td></tr></table></div>
+<h4 id="s204">タスク2-3</h4>
+<p>タスク2-2の実行結果を元に推定量の不偏性の理論について確認する。</p>
+<h5 id="s206">1.標本平均は母平均の不偏推定量である（「標本平均の期待値」が母平均である）。</h5>
+<p>標本平均の期待値が母平均であることを確認する。標本平均の期待値は標本平均の平均とおきかえることができる。標本平均の平均が母平均であるということを確認するには、大数の法則と中心極限定理から導くことができる。</p>
+<p>大数の法則は、サンプルサイズが大きくなると、標本平均が母平均に収束し、母平均を推測できる。</p>
+<p>中心極限定理は、サンプルサイズが大きい場合、標本平均の分布の平均が母平均に近づく。</p>
+<p>実行結果から、標本平均の平均が、母平均(50.0)に非常に近い値であることを確認できる。このことからサンプルサイズが大きくなると、標本平均が母平均に収束するので推定量の不偏性が当てはまると考えられる。</p>
+<p>実行結果は、正規分布に限りなく近い曲線であるため、nの値を増やすほど標本平均の平均が、母平均(50.0)に収束し、大数の法則と中心極限定理が当てはまることが考えられ、標本平均の期待値が母平均であることが確認できる。</p>
+<h5 id="s212">2.中央値は、母平均の不偏推定量である（「中央値の期待値」が母平均である）が、中央値より標本平均の方が、母平均の不偏推定量として誤差（標準偏差）が小さい。</h5>
+<p>実行結果が正規分布の場合、標本の平均値と標本の中央値が等しくなるため、実行結果は限りなく正規分布に近い曲線であり、標本の平均値と標本の中央値が限りなく近い値であると考えられる。</p>
+<p>また、中央値の平均が、母平均(50.0)に非常に近い値である。</p>
+<p>これらのことから中央値の期待値(平均値)が母平均であることが確認できる。</p>
+<p>次に、中央値より標本平均の方が、母平均の不偏推定量として誤差（標準偏差）が小さいことを確認する。</p>
+<p>実行結果の標本平均と中央値の標準偏差を比較すると標本平均の標準偏差が中央値よりも小さい傾向がある。これは、標本平均が母平均に対してより一貫した推定量であることを示している。標本平均は外れ値の影響を受けやすい一方、中央値はそうした影響を受けにくいためである。<br>実行結果の標本平均と中央値のヒストグラムを比較すると標本平均の分布は中央値の分布よりも正規分布に近い形状を示していると考えられる。標本平均が大数の法則に基づいて正規分布に収束する性質を持つためである。</p>
+<p>これらのことから中央値は標本平均よりも推定の精度は劣ることがわかる。</p>
+<h5 id="s219">3.不偏分散は、母分散の不偏推定量である（「不偏分散の期待値」が母分散である）。</h5>
+<p>不偏分散の期待値が母分散であることを確認する。不偏分散の期待値は不偏分散の平均値である。母標準偏差が10なので母分散は100である。</p>
+<p>実行結果から不偏分散の平均値は、限りなく母分散(100)に近いことがわかる。</p>
+<p>このことから平均標本と同様にサンプルサイズが大きくなると、不偏分散が母分散に収束すると考えられ、推定量の不偏性が当てはまると考えられる。</p>
+<h3 id="s223">追加で確認・考察する内容</h3>
+<p>平均μ、分散σ<sup>2</sup>の正規分布N(μ, σ<sup>2</sup>)からn個（標本数）を抽出した標本平均の分布は、N(μ, <span class="frac"><span>σ<sup>2</sup></span><span>n</span></span>)の正規分布に従うという理論がある。nの値にしたがって、標本平均の平均と分散がその理論の通りになっているか確認しなさい。</p>
+<p>上の理論が正しければ、母分散が変われば、標本平均の分布も変わることになる。rnorm関数のsdパラメータの値を変えて、そのことを確認しなさい。</p>
+<h4 id="s226">アプローチ</h4>
+<p>1.sdパラメータを1と100で実施する。</p>
+<p>2.正規分布の理論どおりになっているかを確認する。</p>
+<h4 id="s229">コード</h4>
+<p>コードは以下の通りである。</p>
+<h4 id="s231">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>sigma=1.0の実行結果</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図52を拡大"><img alt="第4回 図52" width="594" height="136" loading="lazy" src="/figures/2df328b882129ab9.webp"></button></td><td><button class="zoom" aria-label="図53を拡大"><img alt="第4回 図53" width="584" height="136" loading="lazy" src="/figures/95aaecd86b9db557.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図54を拡大"><img alt="第4回 図54" width="966" height="786" loading="lazy" src="/figures/42462cf801a95de1.webp"></button></td><td><button class="zoom" aria-label="図55を拡大"><img alt="第4回 図55" width="968" height="766" loading="lazy" src="/figures/5d921ecc30dd0259.webp"></button></td></tr></table></div>
+<p>sigma=100.0の実行結果</p>
+<div class="scroll" tabindex="0"><table><tr><td>set.seed(1)</td><td>set.seed(231144)</td></tr><tr><td><button class="zoom" aria-label="図56を拡大"><img alt="第4回 図56" width="576" height="138" loading="lazy" src="/figures/db1229a1c1d0d119.webp"></button></td><td><button class="zoom" aria-label="図57を拡大"><img alt="第4回 図57" width="588" height="146" loading="lazy" src="/figures/24119c6748f689e0.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図58を拡大"><img alt="第4回 図58" width="968" height="768" loading="lazy" src="/figures/33114b3737d4df15.webp"></button></td><td><button class="zoom" aria-label="図59を拡大"><img alt="第4回 図59" width="970" height="774" loading="lazy" src="/figures/70387b499093fc05.webp"></button></td></tr></table></div>
+<h4 id="s237">解釈と確認</h4>
+<p>この問題では、rnorm関数で乱数を生成する際に標準偏差の値を変更することで平均μ、分散σ<sup>2</sup>の正規分布N(μ, σ<sup>2</sup>)からn個（標本数）を抽出した標本平均の分布は、N(μ, <span class="frac"><span>σ<sup>2</sup></span><span>n</span></span>)の正規分布に従うという理論を確認することが求められる。</p>
+<p>sigma=1.0の場合、正規分布N(50,1)から10個を抽出した標本平均の分布は、N(50,1/10)の正規分布に従うので、出力として平均が50.0、分散が0.1、に近い数値が出力されることが期待できる。実際の出力は、期待どおりの出力となったので理論通りになっていることが確認できる。</p>
+<p>sigma=100.0の場合、正規分布N(50,10000)から10個を抽出した標本平均の分布は、N(50,10000/10)の正規分布に従うので、出力として平均が50.0、分散が1000、に近い数値が出力されることが期待できる。実際の出力は、期待どおりの出力となったので理論通りになっていることが確認できる。</p>
+<h2 id="s241">タスク3</h2>
+<h3 id="s242">概</h3>
+<p>指数分布を使って、異なるλの値に対する確率密度関数の形状を確認する。</p>
+<h3 id="s244">タスク3-1</h3>
+<h4 id="s245">アプローチ</h4>
+<p>1.λの値を指定する。</p>
+<p>2.dexp関数を用いて指数分布の確率密度間数のグラフを作成する。</p>
+<p>3.複数のλで実施し、比較する。</p>
+<h4 id="s249">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 19 行</small></summary><pre tabindex="0"><code>lambdas &lt;- c(1.0, 0.5,2.0,0.1,5.0,10.0)
+x &lt;- seq(from = 0.0, to = 10.0, by = 0.1)
+colors &lt;- rainbow(length(lambdas))#色の指定
+
+#最初のλの値でプロットを作成
+plot(x, y = dexp(x, rate = lambdas[1]), type = &quot;l&quot;, 
+     main = &quot;NE23-1144A&quot;, 
+     xlab = &quot;x&quot;, ylab = &quot;Probability Density&quot;,
+     ylim = c(0.0, 1.0), col = colors[1])
+
+#残りのλの値に対して指数分布を追加
+i &lt;- 2
+while (i &lt;= length(lambdas)) {
+  lines(x, dexp(x, rate = lambdas[i]), col = colors[i])
+  i &lt;- i + 1
+}
+
+#凡例を追加
+legend(&quot;topright&quot;, legend = paste(&quot;λ=&quot;, lambdas), col = colors, lty = 1)</code></pre></details>
+<h4 id="s252">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図60を拡大"><img alt="第4回 図60" width="978" height="782" loading="lazy" src="/figures/10101bee50acc01d.webp"></button></p>
+<h4 id="s255">解釈</h4>
+<p>・作成したグラフでは、複数の指数分布を同じプロットに表示し、それぞれの分布のλの値を視覚的に比較することができる。</p>
+<p>・まず、lambdasにラムダの値を指定する。これは、各指数分布のレートを示している。</p>
+<p>・次に、作成するプロットのx軸の値を0から10の範囲で、0.1刻みの連続した数値のベクトルを作成する。</p>
+<p>・次に、rainbow関数を用いて各指数分布に異なる色を割り当てる。rainbow関数によって、指定された数の等間隔の色を指定する。</p>
+<p>・次に、plot関数を使用し、最初のラムダの値の指数分布のグラフを作成する。dexp関数によって指数分布の確率密度関数を計算する。</p>
+<p>・次に、while文を用いて残りのラムダの値に対しての指数分布をグラフに追加する。lines関数は、既存のプロットに追加の線を描画する関数である。</p>
+<p>・視覚的に判断しやすいようにするために、legend関数で凡例を追加する。</p>
+<h4 id="s263">確認</h4>
+<p>実行結果から、レート(ラムダの値)が大きいほど曲線は急峻で、小さいほど曲線が緩やかであることがわかった。</p>
+<h3 id="s265">タスク3-2</h3>
+<h4 id="s266">アプローチ</h4>
+<p>1.rexp関数を使用し、標本を複数回抽出する。</p>
+<p>2.その標本統計量を求める。</p>
+<h4 id="s269">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 14 行</small></summary><pre tabindex="0"><code>lambda &lt;- 10.0
+sample_mean &lt;- numeric(length = 10000)
+seed &lt;- 1
+n &lt;- 10
+set.seed(seed)
+for (i in 1:10000) {
+  vec &lt;- rexp(n, rate = lambda)
+  sample_mean[i] &lt;- mean(vec)
+}
+mean(sample_mean)
+var(sample_mean)
+sd(sample_mean)
+hist(sample_mean,probability = TRUE, main = sprintf(&quot;NE23-1144A set.seed(%d)n=%d&quot;,seed,n))# sample_meanをヒストグラムで表示
+curve(dnorm(x, mean=mean(sample_mean), sd = sd(sample_mean)), add = TRUE)# sample_meanの平均と不偏標準偏差によるdnorm関数を付加</code></pre></details>
+<h4 id="s272">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図61を拡大"><img alt="第4回 図61" width="322" height="202" loading="lazy" src="/figures/159382d25a8aa00c.webp"></button></p>
+<p><button class="zoom" aria-label="図62を拡大"><img alt="第4回 図62" width="994" height="764" loading="lazy" src="/figures/8006ca7a98a38d77.webp"></button></p>
+<h4 id="s276">解釈</h4>
+<p>・この問題では、タスク2の内容を指数分布を用いて実施する。</p>
+<p>・rexp関数で指数分布からのランダムな抽出を行い、10000回繰り返す。</p>
+<p>・rexp関数でのラムダの値によって標本平均の分布が変わることをこの後のタスクで確認する。</p>
+<h3 id="s280">タスク3-3</h3>
+<h4 id="s281">ラムダの値による分布の比較</h4>
+<p>メンバーの実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図63を拡大"><img alt="第4回 図63" width="2048" height="877" loading="lazy" src="/figures/639af7b4abf880b0.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図64を拡大"><img alt="第4回 図64" width="2048" height="912" loading="lazy" src="/figures/c67cb742b5f442bc.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図65を拡大"><img alt="第4回 図65" width="2048" height="833" loading="lazy" src="/figures/9836fa804cdaf266.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図66を拡大"><img alt="第4回 図66" width="2048" height="914" loading="lazy" src="/figures/e7d86ce1bb042708.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図67を拡大"><img alt="第4回 図67" width="2048" height="899" loading="lazy" src="/figures/8bca1cc695f5ae62.webp"></button></td></tr></table></div>
+<p>指数分布は、特定の平均到達時間で事象が発生する時間間隔をモデル化する。λが大きいほど、平均到達時間が短くなります。そして、事象がより頻繁に発生し、その間隔が短くなる。</p>
+<p>λが大きい場合、指数分布からのランダムな抽出は、0に近い値を取る傾向があると考えられる。</p>
+<p>実行結果からλが大きいほど統計量は小さくなることがわかる。逆に、大きいほど統計量は大きくなることがわかる。</p>
+<h3 id="s287">タスク3-4</h3>
+<h4 id="s288">アプローチ</h4>
+<p>1.n=10をn=100,n=100と増やして実施する。</p>
+<p>2.標本平均の平均・分散・標準偏差がどのように変化するか確認する。</p>
+<p>3.λの値によって、その変化が異なるかどうか確認する。</p>
+<h4 id="s292">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 17 行</small></summary><pre tabindex="0"><code>lambda &lt;- 1.0
+#lambda &lt;- 5.0
+#lambda &lt;- 10.0
+sample_mean &lt;- numeric(length = 10000)
+seed &lt;- 1
+n &lt;- 100
+#n &lt;- 1000
+set.seed(seed)
+for (i in 1:10000) {
+  vec &lt;- rexp(n, rate = lambda)
+  sample_mean[i] &lt;- mean(vec)
+}
+mean(sample_mean)
+var(sample_mean)
+sd(sample_mean)
+hist(sample_mean,probability = TRUE, main = sprintf(&quot;NE23-1144A set.seed(%d)n=%d,λ=%d&quot;,seed,n,lambda))# sample_meanをヒストグラムで表示
+curve(dnorm(x, mean=mean(sample_mean), sd = sd(sample_mean)), add = TRUE)# sample_meanの平均と不偏標準偏差によるdnorm関数を付加</code></pre></details>
+<h4 id="s295">実行結果</h4>
+<p>実行結果を表にまとめたものは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>λ=1</td><td>λ=5</td><td>λ=10</td></tr><tr><td>n=100</td><td><button class="zoom" aria-label="図68を拡大"><img alt="第4回 図68" width="304" height="210" loading="lazy" src="/figures/0e4e8a616d6805f0.webp"></button></td><td><button class="zoom" aria-label="図69を拡大"><img alt="第4回 図69" width="318" height="210" loading="lazy" src="/figures/1a8a8187bcadeeec.webp"></button></td><td><button class="zoom" aria-label="図70を拡大"><img alt="第4回 図70" width="314" height="202" loading="lazy" src="/figures/4f49ab2ef6cdad98.webp"></button></td></tr><tr><td>n=1000</td><td><button class="zoom" aria-label="図71を拡大"><img alt="第4回 図71" width="326" height="216" loading="lazy" src="/figures/6d84ff1337c3af7c.webp"></button></td><td><button class="zoom" aria-label="図72を拡大"><img alt="第4回 図72" width="330" height="208" loading="lazy" src="/figures/4f8b6ddd055b714b.webp"></button></td><td><button class="zoom" aria-label="図73を拡大"><img alt="第4回 図73" width="304" height="206" loading="lazy" src="/figures/26af7426998409d4.webp"></button></td></tr></table></div>
+<p>ヒストグラムは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>λ=1</td><td>λ=5</td><td>λ=10</td></tr><tr><td>n=100</td><td><button class="zoom" aria-label="図74を拡大"><img alt="第4回 図74" width="968" height="758" loading="lazy" src="/figures/a27523ef44da2750.webp"></button></td><td><button class="zoom" aria-label="図75を拡大"><img alt="第4回 図75" width="980" height="750" loading="lazy" src="/figures/340ccc9c11a9b2f7.webp"></button></td><td><button class="zoom" aria-label="図76を拡大"><img alt="第4回 図76" width="980" height="760" loading="lazy" src="/figures/d8fbe45c7d0fc072.webp"></button></td></tr><tr><td>n=1000</td><td><button class="zoom" aria-label="図77を拡大"><img alt="第4回 図77" width="962" height="768" loading="lazy" src="/figures/dcd3678ab2419367.webp"></button></td><td><button class="zoom" aria-label="図78を拡大"><img alt="第4回 図78" width="982" height="762" loading="lazy" src="/figures/f3d29cfaf7e882b0.webp"></button></td><td><button class="zoom" aria-label="図79を拡大"><img alt="第4回 図79" width="984" height="748" loading="lazy" src="/figures/e662935723b981c9.webp"></button></td></tr></table></div>
+<h4 id="s300">解釈と確認</h4>
+<p>この問題では、nを増やすことで指数分布の標本平均の平均・分散・標準偏差がどのように変化するかを確認する。さらに、λの値によってその変化が異なるのかを確認する。</p>
+<p>実行結果からnを増やすことによってヒストグラムの正規分布曲線の頂点が鋭くなるので、分散と標準偏差が小さくなると考えられる。実際にそれぞれの実行結果で分散と標準偏差は、nが増えるにつれて小さくなっていることがわかる。</p>
+<p>平均はnが増えるにつれて1/λに収束することが推測できる。</p>
+<h3 id="s304">追加で確認・考察する内容</h3>
+<p>λの値による指数分布の期待値と分散がどのような値となるのか調べ、タスク3でnを大きくした結果、λを変えても、その値に近づいているのか確認しなさい。そこから、母集団が指数分布のときに「標本平均が不偏推定量であること」「nが大きいときには標本平均の標本分布はほぼ正規分布になること（中心極限定理）」が言えるか考察しなさい。</p>
+<p>タスク３-3からλの値による指数分布の期待値と分散において、期待値は、1/λに近い値になり、分散はnが大きくなるにつれて小さくなることがわかった。</p>
+<p>指数分布の期待値（平均値）はその分布のパラメータλの逆数に等しくなるのでE[X]=<span class="frac"><span>1</span><span>λ</span></span>となる。</p>
+<p>上で考察したように標本平均の期待値も1/λとなり、母集団が指数分布の場合、標本平均が不偏推定量であることを確認できる。</p>
+<p>次に、中心極限定理について考察する。中心極限定理は、母集団がどのような分布であっても、標本平均の標本分布のnが大きくなる場合には正規分布に近づくことが考えられる。</p>
+<p>指数分布の場合も同様であり、標本数が大きくなると標本平均の標本分布は正規分布に近づくので、標本数が大きい場合には標本平均の標本分布が正規分布に近づくことが確認でき、「nが大きいときには標本平均の標本分布はほぼ正規分布になることがいえる。</p><div class="pager"><a href="/week-03/">← 第3回</a><a href="/week-05/">→ 第5回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

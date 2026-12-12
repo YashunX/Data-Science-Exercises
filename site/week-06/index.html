@@ -1,0 +1,450 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>単回帰と残差 | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>単回帰と残差</h1><div>基礎演習S　第6回週次課題レポート</div><div class="meta">2024-05-23　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s4">週次課題の要点</a><a href="#s6">タスク1</a><a href="#s166">タスク2</a><a href="#s290">タスク3</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-06">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p><b>1. </b>線形単回帰モデルと回帰分析の考え方を、R言語を使いながら確認して、理解できるようにする。</p>
+<p><b>2. </b>線形単回帰分析を、データを使って実践してみて、その結果を解釈できるようにする。</p>
+<p><b>3. </b>線形単回帰分析のプロセス（２変数間の関係について仮説を立てる、データを使って単回帰モデルを作る、モデルの妥当性を解釈する）を実施できるようにする。</p>
+<h2 id="s4">週次課題の要点</h2>
+<p>今回の課題の要点は、実際にR言語を使用してデータを読み込み、単回帰分析を行い、得られた結果を基にモデルの解釈、モデルの係数の解釈、決定係数の評価、残差分析を行うことが重要であると考える。</p>
+<h2 id="s6">タスク1</h2>
+<h3 id="s7">概要</h3>
+<p>勉強時間と英語得点との関係を調べる回帰分析（最小二乗法）を、R言語を使用して確認する。</p>
+<h3 id="s9">タスク1-1</h3>
+<h4 id="s10">アプローチ</h4>
+<p>1.学習時間と英語のテストの点数の２変数をデータフレームとして作成する。</p>
+<p>2.列名を指定する。</p>
+<h4 id="s13">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>eng_df &lt;- data.frame(  hour &lt;- c(2, 4, 7, 8, 9),  score &lt;- c(30, 50, 70, 40, 80))
+eng_df
+colnames(eng_df)[1] &lt;- &quot;hour&quot;
+colnames(eng_df)[2] &lt;- &quot;score&quot;
+eng_df</code></pre>
+<h4 id="s16">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>列名変更前</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第6回 図1" width="1212" height="276" loading="lazy" src="/figures/5497e3911fad82d9.webp"></button></p>
+<p>列名変更後</p>
+<p><button class="zoom" aria-label="図2を拡大"><img alt="第6回 図2" width="244" height="238" loading="lazy" src="/figures/daabf8cbb722b7a8.webp"></button></p>
+<h4 id="s22">解釈</h4>
+<p>・ここでは、学習時間と英語のテストの点数を表として確認するために簡単なデータフレームとして作成する。</p>
+<p>・演習指示で示されたコードのみ実行すると列名にベクトルが表示されてしまうため、colnames()関数を用いて列名hourとscoreを指定する。</p>
+<h4 id="s25">確認</h4>
+<p>作成したデータがデータフレームかを確認するためにclass(eng_df)を実行する。</p>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図3を拡大"><img alt="第6回 図3" width="244" height="68" loading="lazy" src="/figures/8b26d251d9c7d4a8.webp"></button></p>
+<p>以上のことから作成したデータeng_dfがデータフレーム型であることが確認できる。</p>
+<h3 id="s30">タスク1-2</h3>
+<h4 id="s31">アプローチ</h4>
+<p>1.各変数(列)に対してsummary関数を用いて概要を把握する。</p>
+<h4 id="s33">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>summary(eng_df$hour)
+summary(eng_df$score)</code></pre>
+<h4 id="s36">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第6回 図4" width="708" height="206" loading="lazy" src="/figures/e2e786717b50d423.webp"></button></p>
+<p>実行結果を見やすくまとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>最小値</td><td>第一四分位数</td><td>中央値</td><td>平均値</td><td>第三四分位数</td><td>最大値</td></tr><tr><td>hour</td><td>2</td><td>4</td><td>7</td><td>6</td><td>8</td><td>9</td></tr><tr><td>score</td><td>30</td><td>40</td><td>50</td><td>54</td><td>70</td><td>80</td></tr></table></div>
+<h4 id="s41">解釈</h4>
+<p>・ここでは、summary()関数を用いて各変数の要約統計量を求める。</p>
+<h4 id="s43">確認</h4>
+<p>概要を把握するために実行結果を見やすくまとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>最小値</td><td>第一四分位数</td><td>中央値</td><td>平均値</td><td>第三四分位数</td><td>最大値</td></tr><tr><td>hour</td><td>2</td><td>4</td><td>7</td><td>6</td><td>8</td><td>9</td></tr><tr><td>score</td><td>30</td><td>40</td><td>50</td><td>54</td><td>70</td><td>80</td></tr></table></div>
+<h3 id="s46">タスク1-3</h3>
+<h4 id="s47">アプローチ</h4>
+<p>1.２変数間の関係を把握するため散布図を作成する。</p>
+<h4 id="s49">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>plot(x=eng_df$hour,y=eng_df$score, main = &quot;NE23-1144A&quot;,xlim = c(0,10), ylim = c(0,100),xlab = &quot;hour&quot;,ylab = &quot;score&quot;)</code></pre>
+<h4 id="s52">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図5を拡大"><img alt="第6回 図5" width="1048" height="762" loading="lazy" src="/figures/b1ba5f137744ffd8.webp"></button></p>
+<h4 id="s55">解釈</h4>
+<p>・ここでは、plot()関数を用いて2変数の関係を視覚化した散布図を作成する。</p>
+<h4 id="s57">確認</h4>
+<p>実行結果の散布図からxが8、yが40の点が外れ値ではないかと考えられる。この点が外れ値か確認するために箱ひげ図を作成し確認する。</p>
+<p>箱ひげ図を作成するコードと実行結果は以下の通りである。</p>
+<pre tabindex="0"><code>boxplot(x=eng_df$hour,y=eng_df$score, main = &quot;NE23-1144A&quot;,ylim = c(0,20))</code></pre>
+<p><button class="zoom" aria-label="図6を拡大"><img alt="第6回 図6" width="1010" height="658" loading="lazy" src="/figures/3e39630a9b11d705.webp"></button></p>
+<p>作成した箱ひげ図では、外れ値の描画がないためxが8、yが40の点は外れ値ではないことが確認できる。</p>
+<h3 id="s63">タスク1-4</h3>
+<h4 id="s64">アプローチ</h4>
+<p>1.事前学習資料の表4を完成させる。</p>
+<p>2.aの値を求める。</p>
+<p>3.bの値を求める。</p>
+<h4 id="s68">プログラムと実行結果</h4>
+<p>コードと実行結果は以下の通りである。</p>
+<p>xの偏差</p>
+<pre tabindex="0"><code>x_mean &lt;- mean(eng_df$hour)#xの平均
+x_deviation &lt;- (eng_df$hour - x_mean)#xの偏差
+x_deviation
+mean(x_deviation)#xの偏差の平均
+sum(x_deviation)#xの偏差の合計</code></pre>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第6回 図7" width="686" height="274" loading="lazy" src="/figures/b352eba18da40b31.webp"></button></p>
+<p>yの偏差</p>
+<pre tabindex="0"><code>y_mean &lt;- mean(eng_df$score)#yの平均
+y_deviation &lt;- (eng_df$score - y_mean)#yの偏差
+y_deviation
+mean(y_deviation)#yの偏差の平均
+sum(y_deviation)#yの偏差の合計</code></pre>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第6回 図8" width="1210" height="274" loading="lazy" src="/figures/f92ae9647bc18772.webp"></button></p>
+<p>xの偏差平方</p>
+<pre tabindex="0"><code>x_squared_deviation &lt;- (eng_df$hour - x_mean)^2#xの偏差平方</code></pre>
+<p>x_squared_deviation</p>
+<p>mean(x_squared_deviation)#xの偏差平方の平均</p>
+<p>sum(x_squared_deviation)#xの偏差平方の合計</p>
+<p><button class="zoom" aria-label="図9を拡大"><img alt="第6回 図9" width="1178" height="242" loading="lazy" src="/figures/81f3f3729e65aeaa.webp"></button></p>
+<p>xとyの偏差積</p>
+<pre tabindex="0"><code>x_y_deviation_product &lt;- x_deviation * y_deviation#xとyの偏差積</code></pre>
+<p>x_y_deviation_product</p>
+<p>mean(x_y_deviation_product)#xとyの偏差積の平均</p>
+<p>sum(x_y_deviation_product)#xとyの偏差積の合計</p>
+<p><button class="zoom" aria-label="図10を拡大"><img alt="第6回 図10" width="1200" height="244" loading="lazy" src="/figures/963df4f48efbdceb.webp"></button></p>
+<p>aの値</p>
+<pre tabindex="0"><code>a &lt;- sum(x_y_deviation_product) / sum(x_squared_deviation)#aの値
+a</code></pre>
+<p><button class="zoom" aria-label="図11を拡大"><img alt="第6回 図11" width="952" height="102" loading="lazy" src="/figures/a8065eac4796f944.webp"></button></p>
+<p>bの値</p>
+<pre tabindex="0"><code>b &lt;- y_mean - (sum(x_y_deviation_product) / sum(x_squared_deviation))*x_mean#bの値
+b</code></pre>
+<p><button class="zoom" aria-label="図12を拡大"><img alt="第6回 図12" width="1218" height="102" loading="lazy" src="/figures/6d434d0852890166.webp"></button></p>
+<h4 id="s94">表</h4>
+<p>実行結果から表を埋めると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td>No.</td><td>勉強時間x</td><td>英語得点y</td><td>xの偏差<br></td><td>yの偏差</td><td>xの偏差平方</td><td>xとyの偏差積</td></tr><tr><td>1</td><td>2</td><td>30</td><td>-4</td><td>-24</td><td>16</td><td>96</td></tr><tr><td>2</td><td>4</td><td>50</td><td>-2</td><td>-4</td><td>4</td><td>8</td></tr><tr><td>3</td><td>7</td><td>70</td><td>1</td><td>16</td><td>1</td><td>16</td></tr><tr><td>4</td><td>8</td><td>40</td><td>2</td><td>-14</td><td>4</td><td>-28</td></tr><tr><td>5</td><td>9</td><td>80</td><td>3</td><td>26</td><td>9</td><td>78</td></tr><tr><td>平均</td><td>6</td><td>54</td><td>0</td><td>0</td><td>6.8</td><td>34</td></tr><tr><td>合計</td><td>30</td><td>270</td><td>0</td><td>0</td><td>34</td><td>170</td></tr></table></div>
+<h4 id="s97">解釈</h4>
+<p>・まずxの偏差、yの偏差、xの偏差平方、xとyの偏差積をlm関数を用いないで求める。</p>
+<p>・次に、以下のような四則演算を用いて求める。</p>
+<p><button class="zoom" aria-label="図13を拡大"><img alt="第6回 図13" width="910" height="124" loading="lazy" src="/figures/71bdadad4e1890b7.webp"></button></p>
+<h4 id="s101">確認</h4>
+<p>実行結果からaの値が5、bの値が24となった。</p>
+<p>これにより、回帰直線はy=5x+24となることがわかる。</p>
+<h3 id="s104">タスク1-5</h3>
+<h4 id="s105">アプローチ</h4>
+<p>1.1-3で作成したプロットにabline()関数を用いて回帰直線を引く。</p>
+<h4 id="s107">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>plot(x=eng_df[,1],y=eng_df[,2], main = &quot;NE23-1144A&quot;,xlim = c(0,10), ylim = c(0,100))
+abline(b, a)</code></pre>
+<h4 id="s110">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図14を拡大"><img alt="第6回 図14" width="1050" height="760" loading="lazy" src="/figures/2eb7b1d5c3ff4369.webp"></button></p>
+<h4 id="s113">解釈</h4>
+<p>・abline()関数を用いることで、プロットにax + bの一次関数の直線を付加することができる。</p>
+<h4 id="s115">確認</h4>
+<p>実行結果から、時間が増加するにつれてスコアも増加する傾向にあることがわかる。</p>
+<p>回帰直線が、左が低く右が高く傾いているため正の傾きがあるといえる。</p>
+<h3 id="s118">タスク1-6</h3>
+<h4 id="s119">アプローチ</h4>
+<p>1.「yの偏差二乗（平方）和」を求める（「yの（観測値の）変動」を求める）。</p>
+<p>2.「理論値の偏差の（平方）二乗和」を求める（「回帰によって説明される変動」を求める）。</p>
+<p>3.「回帰によって説明される変動」／「yの（観測値の）変動」によって決定係数R2を求める。</p>
+<h4 id="s123">1-6-a</h4>
+<h5 id="s124">プログラムと実行結果</h5>
+<p>コードと実行結果は以下の通りである。</p>
+<p>yの偏差</p>
+<pre tabindex="0"><code>y_mean &lt;- mean(eng_df$score)#yの平均
+y_deviation &lt;- (eng_df$score - y_mean)#yの偏差
+y_deviation
+mean(y_deviation)#yの偏差の平均</code></pre>
+<p>sum(y_deviation)#yの偏差の合計</p>
+<p><button class="zoom" aria-label="図15を拡大"><img alt="第6回 図15" width="1210" height="274" loading="lazy" src="/figures/f92ae9647bc18772.webp"></button></p>
+<p>yの偏差平方</p>
+<details class="code"><summary><span></span><small>R · 6 行</small></summary><pre tabindex="0"><code>y_squared_deviation &lt;- (eng_df$score - y_mean)^2#yの偏差平方
+y_squared_deviation
+y_squared_deviation_mean &lt;- mean(y_squared_deviation)#yの偏差平方の平均
+y_squared_deviation_mean
+y_squared_deviation_sum &lt;- sum(y_squared_deviation)#yの偏差平方の合計
+y_squared_deviation_sum</code></pre></details>
+<p><button class="zoom" aria-label="図16を拡大"><img alt="第6回 図16" width="1234" height="314" loading="lazy" src="/figures/1bc18b1872553962.webp"></button></p>
+<h5 id="s133">表</h5>
+<p>実行結果から表を埋めると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td>No.</td><td>英語の得点y</td><td>yの偏差</td><td>yの偏差平方</td></tr><tr><td>1</td><td>30</td><td>-24</td><td>576</td></tr><tr><td>2</td><td>50</td><td>-4</td><td>16</td></tr><tr><td>3</td><td>70</td><td>16</td><td>256</td></tr><tr><td>4</td><td>40</td><td>-14</td><td>196</td></tr><tr><td>5</td><td>80</td><td>26</td><td>676</td></tr><tr><td>平均</td><td>54</td><td>0</td><td>344</td></tr><tr><td>合計</td><td>270</td><td>0</td><td>1720</td></tr></table></div>
+<h4 id="s136">1-6-b</h4>
+<h5 id="s137">プログラムと実行結果</h5>
+<p>コードと実行結果は以下の通りである。</p>
+<p>英語得点の理論値</p>
+<pre tabindex="0"><code>Theoretical_value &lt;- a * eng_df$hour + b #理論値</code></pre>
+<p>Theoretical_value</p>
+<p>sum(Theoretical_value)#理論値の合計</p>
+<p><button class="zoom" aria-label="図17を拡大"><img alt="第6回 図17" width="720" height="170" loading="lazy" src="/figures/76bad862f40d126f.webp"></button></p>
+<p>理論値の偏差</p>
+<pre tabindex="0"><code>Theoretical_value - y_mean #理論値の偏差</code></pre>
+<p>sum(Theoretical_value - y_mean)#理論値の偏差の合計</p>
+<p><button class="zoom" aria-label="図18を拡大"><img alt="第6回 図18" width="742" height="138" loading="lazy" src="/figures/49a264fcf90afdcd.webp"></button></p>
+<p>理論値の偏差の二乗</p>
+<pre tabindex="0"><code>Theoretical_value_squared &lt;- (Theoretical_value - y_mean)^2 #理論値の偏差の二乗</code></pre>
+<p>Theoretical_value_squared</p>
+<pre tabindex="0"><code>Theoretical_value_squared_sum &lt;- sum(Theoretical_value_squared)#理論値の偏差の二乗の合計</code></pre>
+<p>Theoretical_value_squared_sum</p>
+<p><button class="zoom" aria-label="図19を拡大"><img alt="第6回 図19" width="1252" height="210" loading="lazy" src="/figures/09348d898a72b386.webp"></button></p>
+<h5 id="s154">表</h5>
+<p>実行結果から表を埋めると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td>No.</td><td>勉強時間x</td><td>英語得点の理論値</td><td>理論値の偏差</td><td>理論値の偏差の二乗</td></tr><tr><td>1</td><td>2</td><td>34</td><td> -20</td><td>400</td></tr><tr><td>2</td><td>4</td><td>44</td><td>-10</td><td>100</td></tr><tr><td>3</td><td>7</td><td>59</td><td>5</td><td>25</td></tr><tr><td>4</td><td>8</td><td>64</td><td>10</td><td>100</td></tr><tr><td>5</td><td>9</td><td>69</td><td>15</td><td>225</td></tr><tr><td>合計</td><td>30</td><td>270</td><td>0</td><td>850</td></tr></table></div>
+<h4 id="s157">1-6-c</h4>
+<h5 id="s158">プログラムと実行結果</h5>
+<pre tabindex="0"><code>Theoretical_value_squared_sum / y_squared_deviation_sum</code></pre>
+<p><button class="zoom" aria-label="図20を拡大"><img alt="第6回 図20" width="840" height="70" loading="lazy" src="/figures/ff82b2c21a6e4e31.webp"></button></p>
+<h5 id="s161">解釈</h5>
+<p>・決定係数R2は、「理論値の偏差の（平方）二乗和 / yの偏差二乗（平方）和」で求めることができる。</p>
+<h5 id="s163">確認</h5>
+<p>実行結果から決定係数R2は0.494186となった。このことから観測値が理論値に約49.4%の変動があることが読み取ることができる。</p>
+<p>また、決定係数が0.494186と高いとはいえない値であるため、2変数の関係性の説明力はまだ低いことが考えられる。</p>
+<h2 id="s166">タスク2</h2>
+<h3 id="s167">概要</h3>
+<p>lm関数で回帰分析を行い、タスク1で確認した計算との関係を把握する。</p>
+<h3 id="s169">タスク2-1</h3>
+<p>タスク1の項番1で作成したeng_df を使用する。</p>
+<h3 id="s171">タスク2-2</h3>
+<h4 id="s172">アプローチ</h4>
+<p>1.ggplotで散布図を作成する。</p>
+<h4 id="s174">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 8 行</small></summary><pre tabindex="0"><code>library(ggplot2)
+ggplot(eng_df) +
+  geom_point(aes(x = hour, y = score)) +
+  xlim(0,10) + ylim(0,100) +
+  labs(title = &quot;NE23-1144A 勉強時間と英語得点との関係&quot;) +
+  xlab(&quot;勉強時間&quot;) + 
+  ylab(&quot;英語得点&quot;) +
+  theme_bw(base_family = &quot;HiraKakuProN-W3&quot;)</code></pre></details>
+<h4 id="s177">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図21を拡大"><img alt="第6回 図21" width="1096" height="828" loading="lazy" src="/figures/d57eb864c6ad4735.webp"></button></p>
+<h4 id="s180">解釈</h4>
+<p>・ggplot2パッケージを読み込み、ggplot()関数で散布図を作成する。</p>
+<h4 id="s182">確認</h4>
+<p>タスク1-3で作成した散布図と同じ分布であることが確認できる。ggplotではマス目が表示されるので視覚的にデータを読み取りやすいことが分かる。</p>
+<p>タスク1-3で作成した散布図</p>
+<p><button class="zoom" aria-label="図22を拡大"><img alt="第6回 図22" width="1048" height="762" loading="lazy" src="/figures/b1ba5f137744ffd8.webp"></button></p>
+<h3 id="s186">タスク2-3</h3>
+<h4 id="s187">アプローチ</h4>
+<p>1.説明変数を勉強時間、被説明変数を英語得点として、lm関数を実行する。</p>
+<p>2.実行結果を変数に格納する。</p>
+<h4 id="s190">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>x &lt;- eng_df$hour
+y &lt;- eng_df$score
+result &lt;- lm(y~x)
+result</code></pre>
+<h4 id="s193">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図23を拡大"><img alt="第6回 図23" width="1236" height="388" loading="lazy" src="/figures/ce6fb08ba9676e83.webp"></button></p>
+<h4 id="s196">解釈</h4>
+<p>・まず、説明変数xに勉強時間をベクトルとして代入し被説明変数yに英語得点をベクトルとして代入する。</p>
+<p>・次にlm()関数を用いて、回帰直線の切片と傾きを求めresult変数に代入する。</p>
+<h4 id="s199">確認</h4>
+<p>実行結果から切片(intercept)は24で、独立変数(x(線形回帰モデルにおける傾き))は5であることがわかる。この結果はタスク1-4で求めた回帰直線y=ax+bのaとbと同じ値であることが確認できる。これは、lm()関数は最小二乗法を用いて、一つまたは複数の予測変数（独立変数）と応答変数（依存変数）の間の線形関係をモデリングするためである。</p>
+<h3 id="s201">タスク2-4</h3>
+<h4 id="s202">アプローチ</h4>
+<p>1.lm関数の結果を、summary関数を使って要約を出力する。</p>
+<p>2.aとbはどこにでているかを確認する。</p>
+<p>3.決定係数はどこに出ているのかを確認する。</p>
+<h4 id="s206">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>summary(result)</code></pre>
+<h4 id="s209">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図24を拡大"><img alt="第6回 図24" width="1236" height="602" loading="lazy" src="/figures/618c33e144ceb222.webp"></button></p>
+<h4 id="s212">解釈</h4>
+<p>・summary()関数を用いてlm関数の結果の要約統計量を確認する。</p>
+<h4 id="s214">確認</h4>
+<p>y = ax + bという回帰式の変数a, bに相当する値は、a=5、b=24である。</p>
+<p>この値はCoefficients:の部分に出ていて、bが(intercept)の右側のEstimateに、aがxの右側のEstimateに出ていることがわかる。</p>
+<p>Coefficientsとは係数という意味で、回帰直線y = ax + bの係数であることがわかる。</p>
+<p>決定係数は、タスク1-6で求めて0.494186である。</p>
+<p>この値はMultiple R-squaredに出ていることがわかる。</p>
+<p>Multiple R-squaredとは、決定係数という意味で適切に反映されているといえる。</p>
+<h3 id="s221">タスク2-5</h3>
+<h4 id="s222">アプローチ</h4>
+<p>1.coef関数を実行する。</p>
+<p>2.fitted関数を実行する。</p>
+<p>3.resid関数を実行する。</p>
+<p>4.実行結果を確認する。</p>
+<h4 id="s227">プログラムと実行結果</h4>
+<p>プログラムと実行結果は以下の通りである。</p>
+<p>coef関数</p>
+<pre tabindex="0"><code>coef(result)</code></pre>
+<p><button class="zoom" aria-label="図25を拡大"><img alt="第6回 図25" width="384" height="110" loading="lazy" src="/figures/4240bc256e7acd26.webp"></button></p>
+<p>fitted関数</p>
+<pre tabindex="0"><code>fitted(result)</code></pre>
+<p><button class="zoom" aria-label="図26を拡大"><img alt="第6回 図26" width="278" height="100" loading="lazy" src="/figures/c189bdd6c5dd727f.webp"></button></p>
+<p>resid関数</p>
+<pre tabindex="0"><code>resid(result)</code></pre>
+<p><button class="zoom" aria-label="図27を拡大"><img alt="第6回 図27" width="444" height="98" loading="lazy" src="/figures/d45ff532e2b56a74.webp"></button></p>
+<h4 id="s238">確認</h4>
+<p>coef関数の実行結果は、事前学習資料の後半2ページ目の以下の部分に該当する。</p>
+<p>これは回帰直線のaとbを示している。</p>
+<p><button class="zoom" aria-label="図28を拡大"><img alt="第6回 図28" width="858" height="196" loading="lazy" src="/figures/35fb16341b1519b6.webp"></button></p>
+<p>fitted関数の実行結果は、事前学習資料の後半4ページ目の以下の部分に該当する。</p>
+<p>これは英語得点の理論値を示している。</p>
+<p><button class="zoom" aria-label="図29を拡大"><img alt="第6回 図29" width="1064" height="448" loading="lazy" src="/figures/366e5e199323f5c2.webp"></button></p>
+<p>表を完成させたものは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>No.</td><td>勉強時間x</td><td>英語得点の理論値</td><td>理論値の偏差</td><td>理論値の偏差の二乗</td></tr><tr><td>1</td><td>2</td><td>34</td><td> -20</td><td>400</td></tr><tr><td>2</td><td>4</td><td>44</td><td>-10</td><td>100</td></tr><tr><td>3</td><td>7</td><td>59</td><td>5</td><td>25</td></tr><tr><td>4</td><td>8</td><td>64</td><td>10</td><td>100</td></tr><tr><td>5</td><td>9</td><td>69</td><td>15</td><td>225</td></tr><tr><td>合計</td><td>30</td><td>270</td><td>0</td><td>850</td></tr></table></div>
+<p>recid関数の実行結果は、事前学習資料の後半3ページ目の以下の部分に該当する。</p>
+<p>これは残差を示している。</p>
+<p><button class="zoom" aria-label="図30を拡大"><img alt="第6回 図30" width="1062" height="480" loading="lazy" src="/figures/1fcc26a04d04653c.webp"></button></p>
+<p>表を完成させたものは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>No.</td><td>勉強時間x</td><td>英語得点</td><td>英語得点の理論値</td><td>残差</td></tr><tr><td>1</td><td>2</td><td>30</td><td>34</td><td>-4</td></tr><tr><td>2</td><td>4</td><td>50</td><td>44</td><td>6</td></tr><tr><td>3</td><td>7</td><td>70</td><td>59</td><td>11</td></tr><tr><td>4</td><td>8</td><td>40</td><td>64</td><td>-24</td></tr><tr><td>5</td><td>9</td><td>80</td><td>69</td><td>11</td></tr><tr><td>合計</td><td>6</td><td>270</td><td>270</td><td>0</td></tr></table></div>
+<h3 id="s252">タスク2-6</h3>
+<h4 id="s253">アプローチ</h4>
+<p>1.ggplot2の散布図に、geom_smooth関数を、geom_smooth(method=”lm”)として追加する。</p>
+<p>2.追加された青線は何を表したものとなっているのか確認する。</p>
+<h4 id="s256">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 7 行</small></summary><pre tabindex="0"><code>ggplot(data = eng_df, aes(x = hour, y = score)) +
+  geom_smooth(method = &quot;lm&quot;) +
+  geom_point() +
+  labs(title = &quot;勉強時間と英語得点との関係&quot;) +
+  xlab(&quot;勉強時間&quot;) +
+  ylab(&quot;英語得点&quot;) +
+  theme_bw(base_family = &quot;HiraKakuProN-W3&quot;)</code></pre></details>
+<h4 id="s259">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図31を拡大"><img alt="第6回 図31" width="1088" height="834" loading="lazy" src="/figures/137aa95e97ed6220.webp"></button></p>
+<h4 id="s262">解釈</h4>
+<p>・ggplotにgeom_smooth(method=”lm”)を追加することでggplotに回帰直線を追加し、信頼区間を表示する。</p>
+<h4 id="s264">確認</h4>
+<p>追加された青線は直線の傾きや場所から回帰直線y=5x+24を示していることが考えられる。</p>
+<p>線形回帰における信頼区間とは、同じ実験をした時に、95%の確率で回帰直線が引かれる範囲である信頼区間の幅が狭くなっている場所の説明力の精度が高いといえる。</p>
+<h3 id="s267">タスク2-7</h3>
+<h4 id="s268">アプローチ</h4>
+<p>1.残差プロットを作成する。</p>
+<p>2.何を示しているか確認する。</p>
+<h4 id="s271">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>plot(result, which = 1)</code></pre>
+<h4 id="s274">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図32を拡大"><img alt="第6回 図32" width="1070" height="740" loading="lazy" src="/figures/f1677e4adde890ba.webp"></button></p>
+<h4 id="s277">解釈</h4>
+<p>・plot(lm関数の結果, which=1)として実行することで、残差プロットを作成することができる。</p>
+<h4 id="s279">確認</h4>
+<p>1.散布図のX軸とY軸</p>
+<p>X軸は予測値を示している。予測値とはある値xから予測されるyの理論値である。</p>
+<p>Y軸は残差を示している。残差とは実際の値と予測値との差である。Y軸の0が回帰直線()を示している。</p>
+<p>これらのことから、X軸とY軸の関係は回帰直線をy軸にあたる直線として実際の値が回帰直線からどの程度ずれているのかを視覚化したものであると考えられる。</p>
+<p>2.プロットされた点の横に出ている数字</p>
+<p>これらの数字はデータポイントを特定するための数字である。元の散布図のx軸が小さい方から数字がつけられていると考えられる。</p>
+<p>3.点線</p>
+<p>点線は残差の基準線（残差=0）を示しており、この線上の点はモデルによる予測が実際の値と完全に一致していることを意味している。</p>
+<p>4.赤線</p>
+<p>赤線は、残差のトレンドやパターンを視覚的に表すために追加されている。これにより、特定の予測値の範囲での系統的な偏りが存在するかどうかがわかる。実行結果では、赤線が下回っているので予測値が大きくなるにつれて実際の値が予測値を下回ることが多いことが考えられる。</p>
+<h2 id="s290">タスク3</h2>
+<h3 id="s291">概要</h3>
+<p>プロ野球データを用いて、身長と体重の関係について仮説を立て、単回帰分析を行い、その結果を分析する。</p>
+<h3 id="s293">タスク3-1</h3>
+<p>「身長が高い選手ほど体重が重い」という仮説をたてる。</p>
+<p>身長を説明変数、体重を被説明変数とする。</p>
+<p>身長が増加すると体重も増加する傾向があるため、身長に基づいて体重を予測する。</p>
+<h3 id="s297">タスク3-2</h3>
+<p>自分は「4つのポジション全て」を対象とし単回帰分析を行った。</p>
+<h4 id="s299">アプローチ</h4>
+<p>1.データを読み込む。</p>
+<p>2.散布図を作成する。</p>
+<p>3.lm関数の結果からsummary関数で決定係数を求める。</p>
+<p>4.残差プロットを作成する。</p>
+<h4 id="s304">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 7 行</small></summary><pre tabindex="0"><code>cl &lt;- read.csv(&quot;~/KisoenshuS/CL.csv&quot;)
+par(family= &quot;HiraKakuProN-W3&quot;)
+plot(cl$身長, cl$体重, main = &quot;NE23-1144A(ポジション全て)&quot;, xlab = &quot;身長 (cm)&quot;, ylab = &quot;体重 (kg)&quot;)
+model &lt;- lm(cl$体重 ~ cl$身長)
+model
+abline(model, col = &quot;red&quot;)
+plot(model, which = 1, main = &quot;NE23-1144A(ポジション全て)&quot;)</code></pre></details>
+<h4 id="s307">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>3-2-a散布図</p>
+<p><button class="zoom" aria-label="図33を拡大"><img alt="第6回 図33" width="1060" height="758" loading="lazy" src="/figures/32e8728bbe3d4aba.webp"></button></p>
+<p>3-2-b決定係数</p>
+<p><button class="zoom" aria-label="図34を拡大"><img alt="第6回 図34" width="1246" height="666" loading="lazy" src="/figures/a1008f3a2ec5e1c5.webp"></button></p>
+<p>決定係数は0.4265</p>
+<p>3-2-c残差プロット</p>
+<p><button class="zoom" aria-label="図35を拡大"><img alt="第6回 図35" width="1078" height="800" loading="lazy" src="/figures/0813ddf608a7328e.webp"></button></p>
+<h4 id="s316">確認</h4>
+<p>3-2-a散布図</p>
+<p>目視で確認して、二つの変数の関係は正の傾きがあることが考えられる。</p>
+<p>3-2-b決定係数</p>
+<p>決定係数はMultiple R-squaredの部分から0.4265であることが確認できる。</p>
+<p>3-2-c残差プロット</p>
+<p>目視で確認して、残差は概ね中央の水平線の周辺に分布しており、特に明確な傾向は見られないので、線形モデルが適切である可能性があるといえる。また、いくつか外れ値のような点が見られるため、モデルによってうまく説明できない点がある傾向があるといえる。</p>
+<h3 id="s323">タスク3-3</h3>
+<h4 id="s324">確認</h4>
+<p>それぞれの回帰分析の結果は以下のようにまとめて確認を行う。</p>
+<p>3-2-a散布図</p>
+<div class="scroll" tabindex="0"><table><tr><td>4つのポジションすべて</td><td>投手だけ</td><td>内野手だけ</td></tr><tr><td><button class="zoom" aria-label="図36を拡大"><img alt="第6回 図36" width="1060" height="758" loading="lazy" src="/figures/32e8728bbe3d4aba.webp"></button></td><td><button class="zoom" aria-label="図37を拡大"><img alt="第6回 図37" width="766" height="748" loading="lazy" src="/figures/7bd3cee191162324.webp"></button></td><td><button class="zoom" aria-label="図38を拡大"><img alt="第6回 図38" width="1084" height="816" loading="lazy" src="/figures/42c99d7c0040bd7a.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>外野手だけ</td><td>捕手だけ</td></tr><tr><td><button class="zoom" aria-label="図39を拡大"><img alt="第6回 図39" width="888" height="720" loading="lazy" src="/figures/449fb1704e5602e1.webp"></button></td><td><button class="zoom" aria-label="図40を拡大"><img alt="第6回 図40" width="638" height="652" loading="lazy" src="/figures/946927022bb1d3c2.webp"></button></td></tr></table></div>
+<p>目視で確認して、二つの変数の関係は正の傾きがあることがすべての散布図で確認できる。</p>
+<p>3-2-b決定係数</p>
+<div class="scroll" tabindex="0"><table><tr><td>4つのポジションすべて</td><td>投手だけ</td><td>内野手だけ</td><td>外野手だけ</td><td>捕手だけ</td></tr><tr><td>0.4265</td><td>0.3693</td><td>0.5369</td><td>0.4596</td><td>0.3279</td></tr></table></div>
+<p>・4つのポジションの決定係数が0.4265である。これは、説明変数が被説明変数の約42.65%の変動を説明していることを示しており、中程度の説明力がある。</p>
+<p>・投手だけの決定係数が0.3693である。これは、説明変数が被説明変数の約36.93%の変動を説明しており、説明力は比較的低いが、それでもある程度の影響を持っていることが考えられる。</p>
+<p>・内野手だけの決定係数が0.5369である。これは、説明変数が被説明変数の約53.69%の変動を説明していることを示し、これらの変数の中で最も強い説明力を持っている。</p>
+<p>・外野手だけの決定係数は0.4596で、これは説明変数が被説明変数の約45.96%の変動を説明しており、4つのポジションと同程度の説明力がある。</p>
+<p>・捕手だけの決定係数が0.3279で、これは説明変数が被説明変数の約32.79%の変動しか説明していないため、相対的に説明力が弱いと考えられる。</p>
+<p>3-2-c残差プロット</p>
+<div class="scroll" tabindex="0"><table><tr><td>4つのポジションすべて</td><td>投手だけ</td><td>内野手だけ</td></tr><tr><td><button class="zoom" aria-label="図41を拡大"><img alt="第6回 図41" width="1078" height="800" loading="lazy" src="/figures/0813ddf608a7328e.webp"></button></td><td><button class="zoom" aria-label="図42を拡大"><img alt="第6回 図42" width="1018" height="890" loading="lazy" src="/figures/f7ece51e91fd261b.webp"></button></td><td><button class="zoom" aria-label="図43を拡大"><img alt="第6回 図43" width="958" height="870" loading="lazy" src="/figures/91827dbb53646857.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>外野手だけ</td><td>捕手だけ</td></tr><tr><td><button class="zoom" aria-label="図44を拡大"><img alt="第6回 図44" width="980" height="728" loading="lazy" src="/figures/21ef3454d9f050f5.webp"></button></td><td><button class="zoom" aria-label="図45を拡大"><img alt="第6回 図45" width="816" height="836" loading="lazy" src="/figures/e59fcad6d7caba93.webp"></button></td></tr></table></div>
+<p>残差プロットの赤線が直線に近い程二つの変数の関係性の説明力が高いといえる。「４つのポジションすべて」と「投手だけ」の残差プロットはy=０の直線に近い線形であるため、この二つの分析対象のデータが線形モデルで適切に説明できることを示している。「内野手だけ」と「外野手だけ」と「捕手だけ」の残差プロットの赤線は直線とはいえないため、観測値の予測精度が低いことがわかる。</p>
+<h3 id="s341">タスク3-4</h3>
+<h4 id="s342">考察</h4>
+<p>「身長が高い選手ほど体重が重い」という仮説をたてた。</p>
+<p>５つの回帰分析の結果から散布図では、概ね正の傾きでがあったため身長が高い選手ほど体重が重い傾向があることが考えられる。</p>
+<p>回帰分析の結果の決定係数では、どれも0.3~0.6程度の決定係数であった。高い決定係数は、予測値が観測値のデータ変動を効果的に説明しているので、これらの結果からどれも中程度の説明力があることが考えられる。</p>
+<p>残差プロットでは、予測値の適合性を検証した。決定係数の結果と残差プロットでは、説明力の差に違いがあった。これは外れ値による影響であると考えられ、残差プロットから説明力の高いモデルを考察するのは難しい。</p>
+<p>決定係数から、５つの分析対象において、「内野手だけ」における予測値の説明力が高く、「捕手だけ」における予測値の説明力が低いことがわかる。</p>
+<h3 id="s348">週次課題において追加で確認・考察する内容</h3>
+<p><b>1. </b>「身長」と「体重」に対して、データの標準化【テキスト2-10-2】を行い、標準化したデータに対して、同じように単回帰分析を行いなさい（自分が分担した分と同じものをすれば良い）</p>
+<p><b>2. </b>標準化しないデータでの単回帰分析の結果と、標準化したデータでの単回帰分析の結果を比較して、違いがある箇所、違いが無い箇所を示し、違いがある箇所について考察しなさい。</p>
+<p>自分は「4つのポジション全て」を対象とし単回帰分析を行った。</p>
+<h4 id="s352">アプローチ</h4>
+<p>1.「身長」と「体重」に対して、データの標準化をおこなう。</p>
+<p>2.標準化したデータに対して回帰分析を行う。</p>
+<p>3.標準化しないデータとしたデータを比較し、考察する。</p>
+<h4 id="s356">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 15 行</small></summary><pre tabindex="0"><code>#標準化
+cl_standard_height &lt;- scale(cl$身長)
+cl_standard_weight &lt;- scale(cl$体重)
+cl_standard_HW &lt;- data.frame(cl_standard_height,cl_standard_weight)
+colnames(cl_standard_HW) &lt;- c(&quot;標準化身長&quot;, &quot;標準化体重&quot;)
+cl_standard_HW
+
+#回帰分析
+par(family= &quot;HiraKakuProN-W3&quot;)
+plot(cl_standard_HW$標準化身長, cl_standard_HW$標準化体重, main = &quot;NE23-1144A(ポジション全て)標準化&quot;, xlab = &quot;身長 (cm)&quot;, ylab = &quot;体重 (kg)&quot;)
+model &lt;- lm(cl$体重 ~ cl$身長)
+summary(model)
+abline(model, col = &quot;red&quot;)
+
+plot(model, which = 1, main = &quot;NE23-1144A(ポジション全て)&quot;)</code></pre></details>
+<h4 id="s359">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>散布図</p>
+<p><button class="zoom" aria-label="図46を拡大"><img alt="第6回 図46" width="1074" height="776" loading="lazy" src="/figures/3f92bcb12743ff92.webp"></button></p>
+<p>決定係数</p>
+<p>0.4265</p>
+<p>残差プロット</p>
+<p><button class="zoom" aria-label="図47を拡大"><img alt="第6回 図47" width="1072" height="796" loading="lazy" src="/figures/40c23cbee3e1bee9.webp"></button></p>
+<h4 id="s367">解釈</h4>
+<p>・データの標準化にはscale()関数を用いる。身長列と体重列に対してscale()関数を用いてデータの標準化を行う。</p>
+<p>・標準化したデータを用いて、タスク3-2と同じように回帰分析を行う。</p>
+<h4 id="s370">確認（考察）</h4>
+<p>標準化しないデータと標準化したデータを比較すると以下のようになる。</p>
+<p>散布図</p>
+<div class="scroll" tabindex="0"><table><tr><td>標準化しない</td><td>標準化した</td></tr><tr><td><button class="zoom" aria-label="図48を拡大"><img alt="第6回 図48" width="1060" height="758" loading="lazy" src="/figures/32e8728bbe3d4aba.webp"></button></td><td><button class="zoom" aria-label="図49を拡大"><img alt="第6回 図49" width="1074" height="776" loading="lazy" src="/figures/3f92bcb12743ff92.webp"></button></td></tr></table></div>
+<p>決定係数</p>
+<div class="scroll" tabindex="0"><table><tr><td>標準化しない</td><td>標準化した</td></tr><tr><td><button class="zoom" aria-label="図50を拡大"><img alt="第6回 図50" width="1246" height="666" loading="lazy" src="/figures/a1008f3a2ec5e1c5.webp"></button></td><td><button class="zoom" aria-label="図51を拡大"><img alt="第6回 図51" width="1200" height="602" loading="lazy" src="/figures/a367441835aefbe5.webp"></button></td></tr><tr><td>0.4265</td><td>0.4265</td></tr></table></div>
+<p>残差プロット</p>
+<div class="scroll" tabindex="0"><table><tr><td>標準化しない</td><td>標準化した</td></tr><tr><td><button class="zoom" aria-label="図52を拡大"><img alt="第6回 図52" width="1078" height="800" loading="lazy" src="/figures/0813ddf608a7328e.webp"></button></td><td><button class="zoom" aria-label="図53を拡大"><img alt="第6回 図53" width="1076" height="794" loading="lazy" src="/figures/43d39aa0223a0ab1.webp"></button></td></tr></table></div>
+<p>比較して違いがない点は以下が挙げられる。</p>
+<p>・散布図の分布</p>
+<p>・決定係数の値</p>
+<p>・残差プロット</p>
+<p>比較して違いがある点は以下が挙げられる。</p>
+<p>・lm()関数実行結果のResiduals:の部分。</p>
+<p>・lm()関数実行結果のCoefficients:の部分。</p>
+<p>違いがある点の考察</p>
+<p>データの標準化を行うことで異なるスケールや単位を持つ変数を統一的な形式に変換することができる。</p>
+<p>Residuals(残差):標準化を行うと、データの平均が0、標準偏差が1となり、すべてのデータが同じスケールで処理される。これにより、残差がより一様に分布することが期待され、外れ値がある場合や、スケールが大きく異なる変数を含む場合に、より正確な残差の分布が確認できると考えられるが、４つのポジションにおいては標準化しない残差プロットの赤線は直線に近い線形であり、線形モデルが適切であるため違いが見られないことが考えられる。</p>
+<p>Coefficients(係数):標準化することで変数の基準を統一することができるため、それぞれの変数が結果に与える相対的な影響を確認することができると考えられ、変数間での比較が容易になると考えられる。</p><div class="pager"><a href="/week-05/">← 第5回</a><a href="/week-07/">→ 第7回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

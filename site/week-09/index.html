@@ -1,0 +1,419 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>単語の組み合わせと科目一覧 | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>単語の組み合わせと科目一覧</h1><div>基礎演習S　第9回週次課題レポート</div><div class="meta">2024-06-13　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s2">週次課題の要点</a><a href="#s4">タスク1</a><a href="#s84">タスク2</a><a href="#s121">タスク3</a><a href="#s206">タスク4</a><a href="#s242">タスク5</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-09">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p><b>1. </b>R言語を利用して様々なテキスト解析を実行し、その結果を解釈できるようになる。</p>
+<h2 id="s2">週次課題の要点</h2>
+<p>TF IDF法やT×MI値などの玄理を理解し、テキストを解析することが重要であると考える。</p>
+<h2 id="s4">タスク1</h2>
+<h3 id="s5">概要</h3>
+<p>RMeCab::docDF関数を用いてターム・文書行列を作成する。TF IDF法について理解する。</p>
+<h3 id="s7">タスク1-1</h3>
+<p>ここでは、新たにフォルダsylを作成し、kisoEnshuS.txtとkisoEnshuD.txtのファイルを移動させる。</p>
+<h3 id="s9">タスク1-2-a</h3>
+<h4 id="s10">アプローチ</h4>
+<p>1.sylに対して名詞・動詞・形容詞を対象とし、形態素解析を行う。</p>
+<p>2.出現回数が多いtermを確認する。</p>
+<h4 id="s13">プログラム</h4>
+<p>コードは、以下の通りである。</p>
+<pre tabindex="0"><code>library(RMeCab)
+result911 &lt;- docDF(&quot;syl&quot;, type=1, pos=c(&quot;名詞&quot;, &quot;動詞&quot;, &quot;形容詞&quot;))
+View(result911)</code></pre>
+<h4 id="s16">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>kisoEnshuS.txt出現回数多い順</td><td>kisoEnshuD.txt出現回数多い順</td></tr><tr><td><button class="zoom" aria-label="図1を拡大"><img alt="第9回 図1" width="1106" height="928" loading="lazy" src="/figures/a53631c44362d914.webp"></button></td><td><button class="zoom" aria-label="図2を拡大"><img alt="第9回 図2" width="1518" height="856" loading="lazy" src="/figures/8f5a59e656e3e270.webp"></button></td></tr></table></div>
+<h4 id="s19">解釈</h4>
+<p>・ここでは、docDF関数によって作成したディレクトリ(syl)を形態素解析し、その結果をデータフレームとしてresult911変数に格納する。</p>
+<h4 id="s21">確認</h4>
+<p>実行結果から基礎演習S、基礎演習D共に「する」が出現回数が多い形態素であることがわかった。どちらもPOS2列を見ると「サ変接続」の品詞が多いことが確認できる。これは、出現頻度が多い「する」に対して「サ変接続」が接続するため、「サ変接続」の品詞が多いことが考えられる。</p>
+<h3 id="s23">タスク1-2-b</h3>
+<h4 id="s24">アプローチ</h4>
+<p>1.docDF関数の引数weightに”tf*idf”を指定し、基礎演習Sと基礎演習Dで出現頻度が多い順に並べる。</p>
+<h4 id="s26">プログラム</h4>
+<p>コードは、以下の通りである。</p>
+<pre tabindex="0"><code>result912 &lt;- docDF(&quot;syl&quot;, type=1, pos=c(&quot;名詞&quot;, &quot;動詞&quot;, &quot;形容詞&quot;), minFreq=3, weight=&quot;tf*idf&quot;)
+View(result912)</code></pre>
+<h4 id="s29">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>kisoEnshuS.txt出現回数多い順</td><td>kisoEnshuD.txt出現回数多い順</td></tr><tr><td><button class="zoom" aria-label="図3を拡大"><img alt="第9回 図3" width="1130" height="1004" loading="lazy" src="/figures/93effd7a59284d36.webp"></button></td><td><button class="zoom" aria-label="図4を拡大"><img alt="第9回 図4" width="1128" height="1002" loading="lazy" src="/figures/18a9674fd3e84351.webp"></button></td></tr></table></div>
+<h4 id="s32">解釈</h4>
+<p>・ここでは、docDF関数の引数weightに”tf*idf”を指定し、aと同じことをする。</p>
+<h4 id="s34">確認</h4>
+<p>比較をすると以下のようになる。</p>
+<p>基礎演習S</p>
+<div class="scroll" tabindex="0"><table><tr><td>引数weightを指定しない</td><td>引数weightを指定する</td></tr><tr><td><button class="zoom" aria-label="図5を拡大"><img alt="第9回 図5" width="1106" height="928" loading="lazy" src="/figures/a53631c44362d914.webp"></button></td><td><button class="zoom" aria-label="図6を拡大"><img alt="第9回 図6" width="1130" height="1004" loading="lazy" src="/figures/93effd7a59284d36.webp"></button></td></tr></table></div>
+<p>基礎演習Sで比較すると「データ」、「（」、「）」、「）〜」、「実習」、「能力」、「ある」、「つける」、「ソフトウェア」、「処理」、「取り払う」など引数weightを指定する前と比べて、出現回数の値が2倍されているtermがあることがわかる。また、「する」、「分析」、「.」、「的」など2倍されないtermもあることが確認できる。</p>
+<p>基礎演習D</p>
+<div class="scroll" tabindex="0"><table><tr><td>引数weightを指定しない</td><td>引数weightを指定する</td></tr><tr><td><button class="zoom" aria-label="図7を拡大"><img alt="第9回 図7" width="1518" height="856" loading="lazy" src="/figures/8f5a59e656e3e270.webp"></button></td><td><button class="zoom" aria-label="図8を拡大"><img alt="第9回 図8" width="1128" height="1002" loading="lazy" src="/figures/18a9674fd3e84351.webp"></button></td></tr></table></div>
+<p>基礎演習Dを比較すると「設計」、「コンテンツ」、「ワーク」、「企画」、「サービス」、など引数weightを指定する前と比べて、出現回数の値が2倍されているtermがあることがわかる。また、「する」、「.」、「こと」、「グループ」など2倍されないtermもあることが確認できる。</p>
+<p>docDF関数の引数weightに”tf*idf”を指定することで、各文書中に含まれる各単語が「その文書内でどれくらい重要か」を表すことができる。tf*idfの計算式は、「（ある文書における、ある単語の出現頻度）×（ある単語の文書間でのレア度）」である。比較して2倍されたtermは、特定の文章にしか登場しないめずらしい単語であるため、出現回数が多くなったと考えられる。</p>
+<h3 id="s43">タスク1-2-c</h3>
+<h4 id="s44">アプローチ</h4>
+<p>1.docDF関数の引数weightに”tf*idf*norm”を指定し、基礎演習Sと基礎演習Dで出現頻度が多い順に並べる。</p>
+<p>2.その結果を、ファイル毎の列の値の2乗和を求める。</p>
+<h4 id="s47">プログラム</h4>
+<p>コードは、以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 7 行</small></summary><pre tabindex="0"><code># weight引数にtf*idf*normを指定
+result913 &lt;- docDF(&quot;syl&quot;, type=1, pos=c(&quot;名詞&quot;, &quot;動詞&quot;, &quot;形容詞&quot;), minFreq=3, weight=&quot;tf*idf*norm&quot;)
+View(result913)
+
+# 値の合計、二乗和を確認
+colSums(result913[,4:5])
+colSums(result913[,4:5]^2)</code></pre></details>
+<h4 id="s50">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>kisoEnshuS.txt出現回数多い順</td><td>kisoEnshuD.txt出現回数多い順</td></tr><tr><td><button class="zoom" aria-label="図9を拡大"><img alt="第9回 図9" width="1132" height="1120" loading="lazy" src="/figures/fadc1fc2b61f4044.webp"></button></td><td><button class="zoom" aria-label="図10を拡大"><img alt="第9回 図10" width="1132" height="1122" loading="lazy" src="/figures/8f45ed830e939ec1.webp"></button></td></tr></table></div>
+<p>ファイル毎の列の値の2乗和</p>
+<p><button class="zoom" aria-label="図11を拡大"><img alt="第9回 図11" width="458" height="240" loading="lazy" src="/figures/bb2f8f8925160831.webp"></button></p>
+<h4 id="s55">解釈</h4>
+<p>・ここでは、docDF関数の引数weightに”tf*idf*norm”を指定し、aと同じことをする。</p>
+<p>・次に、結果からファイルごとの列の2乗和をcolSums関数を用いて求める。</p>
+<h4 id="s58">確認</h4>
+<p>ファイル毎の列の値の2乗和を求めた結果kisoEnshuD.txtとkisoEnshuS.txt共に各列の値の2乗和が1であった。これは、引数weightで”tf*idf*norm”を指定していて、引数weight=”tf*idf”の結果を正規化しているため、各列のベクトルが単位ベクトルをなり、各列の値の2乗和が1になると考えられる。</p>
+<h4 id="s60">週次課題において追加で実施・確認・考察する内容</h4>
+<p><b>1. </b>TF IDF法の説明動画を見て原理を理解しなさい。2aの結果を利用して、説明動画の計算方法(RMeCabでは、対数をとったものに+1したものをIDFに利用している）を利用してRで計算したら、2bの結果と同じになるか確認しなさい。</p>
+<p><b>2. </b>（オプション）2bの結果を利用して、normalizeしたTF IDF値を説明動画の計算方法を利用してRで計算したら、2cの結果と同じになるか確認しなさい。</p>
+<h5 id="s63">1</h5>
+<p>TF IDF法におけるTFの部分は、引数weightを指定しない実行結果である。IDFは、その語がいくつかの文書に現れるかを示している。TF*IDFで出現回数を求めることで、各文書への影響を踏まえた公平な出現回数を求めることができるのだと考える。</p>
+<p>kisoEnshuS.txtでTF IDF法を試す。</p>
+<p>基礎演習Sの文書数Nを求める。</p>
+<p>以下のコード(length関数)で文書数を求める。</p>
+<pre tabindex="0"><code>documents &lt;- readLines(&quot;kisoEnshuS_copy.txt&quot;, warn = FALSE)
+length(documents)</code></pre>
+<p>実行結果は以下のようになった。</p>
+<p><button class="zoom" aria-label="図12を拡大"><img alt="第9回 図12" width="926" height="104" loading="lazy" src="/figures/b8a1483a56bd19b2.webp"></button></p>
+<p>基礎演習SにおけるNは36となる。</p>
+<p>「データ」でTF IDF法を試す。</p>
+<p>「データ」は引数weightを指定した結果2倍したのでidfは2になることが期待される。</p>
+<p><button class="zoom" aria-label="図13を拡大"><img alt="第9回 図13" width="2048" height="1158" loading="lazy" src="/figures/ebb235920b83ea61.webp"></button></p>
+<p>以上から「データ」のDFは、17であった。</p>
+<p>IDF = log2(36/17)+1 = 1.08246+1 =2.08246となった。期待される値は2であり近い値となっているため、丸め誤差は無視されるのだと考えられる。</p>
+<h5 id="s77">2</h5>
+<p>normalizeしたTF IDF値は、多次元ベクトルの長さを１にすることで求められる。</p>
+<p>次元は語の数であるので89となる。</p>
+<p>基礎演習Sの「データ」で試してみる。「データ」では期待される値が0.64966005となる。データの成分は、54であるのでnormalizeした「データ」のTF IDF値は54/89=0.6067416となり値は近いが、結果が同じとはいえないことがわかる。</p>
+<p>他に、「（」と「）」で試してみる。期待される値はどちらも0.26467632となる。</p>
+<p>データの成分は、22であるのでnormalizeした「データ」のTF IDF値は22/89=0.247191となり値は近いが、結果が同じとはいえないことがわかる。</p>
+<p>2bの結果を利用して、normalizeしたTF IDF値を説明動画の計算方法を利用してRで計算したら、2cの結果にはならなかったが近い値になることが確認できた。</p>
+<h2 id="s84">タスク2</h2>
+<h3 id="s85">概要</h3>
+<p>科目毎に、タスク1の2cで得られた値を、上位20番目まで棒グラフで表示し、そのグラフを前回のタスク1で得られたスコア順の棒グラフと比較する。</p>
+<h3 id="s87">プログラム</h3>
+<p>コードは以下の通りである。</p>
+<p>#D</p>
+<pre tabindex="0"><code>library(magrittr)
+library(dplyr)
+result914 &lt;- result913 %&gt;%</code></pre>
+<p>  dplyr::filter(kisoEnshuD.txt &gt; 0) %&gt;%</p>
+<p>  arrange(desc(kisoEnshuD.txt)) %&gt;%</p>
+<p>  head(20)  # 上位20行を抽出</p>
+<pre tabindex="0"><code>result914a &lt;- result914[order(result914$kisoEnshuD.txt,decreasing = F), ]</code></pre>
+<p># barplotを使って棒グラフを作成</p>
+<p>barplot(result914a$kisoEnshuD.txt, names.arg = result914a$TERM, horiz=T, </p>
+<p>        main = &quot;基礎演習D TF-IDF値&quot;,</p>
+<p>        xlab = &quot;TF-IDF値&quot;,</p>
+<p>        ylab = &quot;単語&quot;,</p>
+<p>        family = &quot;HiraKakuProN-W3&quot;)</p>
+<p>#S</p>
+<pre tabindex="0"><code>result914 &lt;- result913 %&gt;%</code></pre>
+<p>  dplyr::filter(kisoEnshuS.txt &gt; 0) %&gt;%</p>
+<p>  arrange(desc(kisoEnshuS.txt)) %&gt;%</p>
+<p>  head(20)  # 上位20行を抽出</p>
+<pre tabindex="0"><code>result914b &lt;- result914[order(result914$kisoEnshuS.txt,decreasing = F), ]</code></pre>
+<p># barplotを使って棒グラフを作成</p>
+<p>barplot(result914b$kisoEnshuS.txt, names.arg = result914b$TERM, horiz=T, </p>
+<p>        main = &quot;基礎演習S TF-IDF値&quot;,</p>
+<p>        xlab = &quot;TF-IDF値&quot;,</p>
+<p>        ylab = &quot;単語&quot;,</p>
+<p>        family = &quot;HiraKakuProN-W3&quot;)</p>
+<h3 id="s113">実行結果</h3>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>基礎演習D</td><td>基礎演習S</td></tr><tr><td><button class="zoom" aria-label="図14を拡大"><img alt="第9回 図14" width="1850" height="1410" loading="lazy" src="/figures/529ae74c0d0bf4e8.webp"></button></td><td><button class="zoom" aria-label="図15を拡大"><img alt="第9回 図15" width="1850" height="1376" loading="lazy" src="/figures/d8cd1319e81b62e5.webp"></button></td></tr></table></div>
+<h3 id="s116">比較</h3>
+<p>基礎演習Dと基礎演習Sの上位20番目までの棒グラフを比較して、基礎演習Sでは一番長い棒はおそらく「データ」で群を抜いて長くなっていることがわかる。</p>
+<p>基礎演習Sは基礎演習Dと比べて、一つの単語（データ)に分布が集中している傾向にあると考えられる。</p>
+<p>基礎演習Dは基礎演習Sと比べて、上位の単語のTF IDF値がより均一に分布されていることが考えられる。</p>
+<p>各演習がどのような学問分野に焦点を当てているか、どのキーワードがそれぞれの分野で特に重要視されているかを理解することができることがわかる。</p>
+<h2 id="s121">タスク3</h2>
+<h3 id="s122">概要</h3>
+<p>タスク1で作成したフォルダsylにある２つの基礎演習の講義内容ファイルを対象に、RMeCabパッケージにある、「Nグラム統計」と「コロケーション」に関する関数を使用してみる。</p>
+<h3 id="s124">タスク3-1</h3>
+<h4 id="s125">アプローチ</h4>
+<p>1.コード例にあるNgramDF2関数のコードを実際に実行する。</p>
+<p>2.引数を変えて実行する。</p>
+<h4 id="s128">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>library(RMeCab)</code></pre>
+<p># (1) NgramDF2関数の使用例</p>
+<pre tabindex="0"><code>res &lt;- NgramDF2(&quot;syl&quot;, type=1, N=2)</code></pre>
+<p>head(res, n=20) </p>
+<p>#</p>
+<pre tabindex="0"><code>res &lt;- NgramDF2(&quot;syl&quot;, type=1, N=2, pos=c(&quot;名詞&quot;, &quot;動詞&quot;))</code></pre>
+<p>head(res, n=20) </p>
+<p>#</p>
+<pre tabindex="0"><code>res &lt;- NgramDF2(&quot;syl&quot;, type=1, N=3, pos=c(&quot;名詞&quot;, &quot;形容詞&quot;, &quot;動詞&quot;))</code></pre>
+<p>head(res, n=20) </p>
+<p>#</p>
+<pre tabindex="0"><code>res &lt;- NgramDF2(&quot;syl&quot;, type=2, N=2)</code></pre>
+<p>head(res, n=20) </p>
+<p>#</p>
+<pre tabindex="0"><code>kamoku &lt;- &quot;kisoEnshuS&quot;
+fn &lt;- paste0(&quot;syl&quot;, &quot;/&quot;, kamoku, &quot;.txt&quot;)
+res &lt;- NgramDF2(fn, type=0, N=2); </code></pre>
+<p>head(res, n=20) </p>
+<h4 id="s146">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図16を拡大"><img alt="第9回 図16" width="2048" height="963" loading="lazy" src="/figures/d512059174a0b070.webp"></button></p>
+<p><button class="zoom" aria-label="図17を拡大"><img alt="第9回 図17" width="1390" height="1216" loading="lazy" src="/figures/cf95965795379bdf.webp"></button></p>
+<h4 id="s150">解釈・確認</h4>
+<p>・引数NはNgram列の数である(Ngramとは、任意の文字数で文章を分割する手法のことである。N=1の場合、1文字単位で文字を切り出し、N=2の場合、2文字単位で文字を切り出す。)。</p>
+<p>・directryの引数を”syl”から&quot;syl/kisoEnshuS.txt&quot;に変更することでkisoEnshuSのファイルのみを対象として処理される。</p>
+<p>・引数typeが0なら文字単位で、1なら形態素原形を単位として、また2なら品詞情報を単位にN-gramをカウントする。</p>
+<p>・引数posで指定した品詞のNgramが生成される。</p>
+<h3 id="s155">タスク3-2</h3>
+<h4 id="s156">アプローチ</h4>
+<p>1.コード例にあるcollocate関数のコードを引数を変えて実行する。</p>
+<p>2.コード例にあるcollScores関数のコードを引数を変えて実行する。</p>
+<h4 id="s159">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 9 行</small></summary><pre tabindex="0"><code>#(2) collocate関数の使用例
+lines &lt;- readLines(fn)
+lines
+collocate(fn, node=&quot;は&quot;, span=1) 
+collocate(fn, node=&quot;は&quot;, span=2) 
+collocate(fn, node=&quot;は&quot;, span=3) 
+# collScores関数の使用例
+res &lt;- collocate(fn, node=&quot;は&quot;, span=2) 
+collScores(res, node=&quot;は&quot;, span=2)</code></pre></details>
+<h4 id="s162">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図18を拡大"><img alt="第9回 図18" width="2048" height="1039" loading="lazy" src="/figures/8a798bc3fa37bcfc.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図19を拡大"><img alt="第9回 図19" width="1964" height="1014" loading="lazy" src="/figures/cbf1a20a3c3bb74d.webp"></button></td></tr></table></div>
+<h4 id="s165">解釈・確認</h4>
+<p>・collocate関数ではnodeで指定した語の前後に出てくる単語の頻度を計算する。コード例では「は」の前後にくる単語の頻度を計算している。</p>
+<p>・span=1の場合、ノードの前後1単語まででの共起を計算する。span=2の場合、ノードの前後2単語まででの共起を計算する。span=3の場合、ノードの前後3単語まででの共起を計算する。</p>
+<p>・collScores関数では、第一引数をcollocate関数によって生成された共起データオブジェクトを指定している。</p>
+<p>これによって共起語がノード（「は」）とどの程度関連しているかを数値化して判断することができる。</p>
+<h4 id="s170">週次課題において追加で実施・確認・考察する内容</h4>
+<p><b>1. </b>二つの基礎演習の講義内容それぞれに対して、「情報」という語に対してspanを4にしてコロケーション分析をしなさい。その結果と、KHCoderでのコロケーション統計との結果を比較しなさい。</p>
+<p><b>2. </b>「T値×MI値」を指標として、値の大きい方から順に3つの共起語を求めなさい。その結果に対するあなたなりの解釈を述べなさい。</p>
+<h5 id="s173">1</h5>
+<p>基礎演習SとDの講義内容に対して「情報」という語に対してspanを4にしてコロケーション分析をしなさい。その結果と、KHCoderでのコロケーション統計との結果を比較する。</p>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>kamoku &lt;- &quot;kisoEnshuS&quot;
+kamoku2 &lt;- &quot;kisoEnshuD&quot;
+fn2 &lt;- paste0(&quot;syl&quot;, &quot;/&quot;,kamoku2,&quot;.txt&quot;)</code></pre>
+<p>#基礎演習S</p>
+<pre tabindex="0"><code>res1 &lt;- collocate(fn, node=&quot;情報&quot;, span=4)  
+result3a &lt;- collScores(res1, node=&quot;情報&quot;, span=4)</code></pre>
+<p>result3a</p>
+<p>#基礎演習D</p>
+<pre tabindex="0"><code>res2 &lt;- collocate(fn2, node=&quot;情報&quot;, span=4)
+result3b &lt;- collScores(res2, node=&quot;情報&quot;, span=4)</code></pre>
+<p>result3b</p>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>基礎演習S</td><td>基礎演習D</td></tr><tr><td><button class="zoom" aria-label="図20を拡大"><img alt="第9回 図20" width="930" height="1504" loading="lazy" src="/figures/ae3a3e0e9f50fad0.webp"></button></td><td><button class="zoom" aria-label="図21を拡大"><img alt="第9回 図21" width="1002" height="1298" loading="lazy" src="/figures/5fba6a0d6a07ce58.webp"></button></td></tr></table></div>
+<p>KHCoderでのコロケーション統計の結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>基礎演習S</td><td>基礎演習D</td></tr><tr><td><button class="zoom" aria-label="図22を拡大"><img alt="第9回 図22" width="1294" height="1348" loading="lazy" src="/figures/37b5bd283f6100b2.webp"></button></td><td><button class="zoom" aria-label="図23を拡大"><img alt="第9回 図23" width="1306" height="1170" loading="lazy" src="/figures/ea95e25e12cbc7ab.webp"></button></td></tr></table></div>
+<p>結果を比較すると以下のことが挙げられる。</p>
+<p>・Rでは数値分析的で、統計的な強さ（T値とMI値）を重視しているのに対し、KHCoderでは出現回数と共に文脈内での頻度を色分けして視覚的に示している。</p>
+<p>・KHCoderは結果の解釈が直感的であり、Rは数値と表形式のデータに基づいていて、詳細な数値解析に適している。</p>
+<p>・ Rの分析はより詳細な統計的検証や学術的な研究や詳細なテキスト分析に適していて、KH Coderは文学的な分析や内容の要約に適していると考えられる。</p>
+<h5 id="s191">2</h5>
+<p>「T値×MI値」を指標として、値の大きい方から順に3つの共起語を求める。</p>
+<p>コードは以下の通りである。</p>
+<p>#基礎演習S</p>
+<pre tabindex="0"><code>result3a$T_MI &lt;- result3a$T * result3a$MI</code></pre>
+<p>result3a</p>
+<p>head(arrange(result3a,desc(T_MI)),3)</p>
+<p>#基礎演習D</p>
+<pre tabindex="0"><code>result3b$T_MI &lt;- result3b$T * result3b$MI</code></pre>
+<p>result3b</p>
+<p>head(arrange(result3b,desc(T_MI)),3)</p>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>基礎演習S</td><td><button class="zoom" aria-label="図24を拡大"><img alt="第9回 図24" width="920" height="172" loading="lazy" src="/figures/954e2f181ddea5fd.webp"></button></td></tr><tr><td>基礎演習D</td><td><button class="zoom" aria-label="図25を拡大"><img alt="第9回 図25" width="852" height="176" loading="lazy" src="/figures/47a84b46d34c9366.webp"></button></td></tr></table></div>
+<p>実行結果から基礎演習Sで「取り扱う」がT*MIが一番高くなった。「取り扱う」という語がテキスト内で「情報」との間に強い関連があることがわかる。「取り扱う」が高い共起を示しているのは、テキスト内で情報を扱うことが中心的なテーマであることを示していると考える。次に多いのが「」のかぎかっこであった。この二つは同じT*MIであり、これはたいていはセットで使われる記号であるためである。かぎかっこが高い共起を示しているのは、おそらく「情報」に関する言葉を強調するために用いられるのだと考えられる。</p>
+<p>基礎演習Dでは「04」、「整理」、「1」のどれもがT*MIの値が6.731557と等しくなった。このことからこの三つの語が「情報」とセットで出現しているのだと考えられる。</p>
+<h2 id="s206">タスク4</h2>
+<h3 id="s207">概要</h3>
+<p>タスク1で作成したフォルダsylにある２つの基礎演習の講義内容ファイルを対象に、共起ネットワークを作成する。</p>
+<h3 id="s209">アプローチ</h3>
+<p>1.コード例を実行し、何をしているのかを確認する。</p>
+<h3 id="s211">プログラム</h3>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 11 行</small></summary><pre tabindex="0"><code>install.packages(&#x27;igraph&#x27;, dependencies = TRUE)
+library(igraph)
+pos = c(&quot;名詞&quot;, &quot;動詞&quot;, &quot;形容詞&quot;)
+res &lt;- NgramDF(fn, type=1, N=2, pos=pos) %&gt;% subset(Freq&gt;=2) #fnかfn2
+graph &lt;- graph_from_data_frame(res)
+
+plot(graph, vertex.label=V(graph)$name, vertex.size=18, 
+     vertex.label.cex = 0.8, vertex.label.dist = 0,
+     vertex.color = &quot;SkyBlue&quot;, edge.arrow.size = 0.25,
+     edge.width = 0.5, layout=layout.fruchterman.reingold,
+     family = &quot;HiraKakuProN-W3&quot;)</code></pre></details>
+<h3 id="s214">実行結果</h3>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>基礎演習S</td><td>基礎演習D</td></tr><tr><td><button class="zoom" aria-label="図26を拡大"><img alt="第9回 図26" width="1384" height="1308" loading="lazy" src="/figures/d5659ba5c906ce75.webp"></button></td><td><button class="zoom" aria-label="図27を拡大"><img alt="第9回 図27" width="1488" height="1356" loading="lazy" src="/figures/0a53315d86cdc74c.webp"></button></td></tr></table></div>
+<h3 id="s217">確認</h3>
+<p>NgramDF関数を使って、指定された品詞（名詞、動詞、形容詞）のバイグラム（2-gram）を抽している。subset(Freq&gt;=2)で出現頻度が2以上の場合にフィルタリングする。<br></p>
+<p>引数が示していることは以下が挙げられる。</p>
+<p>・vertex.label=V(graph)$name: ノードのラベルをノード名に設定。<br>・vertex.size=18: ノードのサイズを設定。<br>・vertex.label.cex=0.8: ノードラベルの文字サイズを設定。<br>・vertex.label.dist=0: ノードラベルの距離を設定。<br>・vertex.color=&quot;SkyBlue&quot;: ノードの色を設定。<br>・edge.arrow.size=0.25: エッジの矢印サイズを設定。<br>・edge.width=0.5: エッジの幅を設定。<br>・layout=layout.fruchterman.reingold: グラフのレイアウトを設定。<br>・vertex.label.family=&quot;HiraKakuProN-W3&quot;: ノードラベルのフォントファミリーを設定。<br><br>実行結果からノードに対してエッジは一緒に出現したものを繋げ、矢印の向きは、文中でその単語が出てくる順番によって矢印の方向に進んでいくことが確認できる。</p>
+<h4 id="s221">週次課題において追加で実行・確認・考察する内容</h4>
+<p><b>1. </b>他の多くの語と関係する（車輪の「ハブ」のような）中心語としてどのようなものがあったか確認しなさい。</p>
+<p><b>2. </b>「情報」の語の周辺の関連がタスク３との結果と比較しなさい。</p>
+<p><b>3. </b>KHCoderで作成できた共起ネットワークと比較しなさい。</p>
+<h5 id="s225">1</h5>
+<p>他の多くの語と関係する（車輪の「ハブ」のような）中心語として基礎演習Sでは、「データ」と「分析」、基礎演習Dでは「する」と「できる」と「思考」が確認できた。基礎演習Sでは語の繋がりが多いが、基礎演習Dでは、語の繋がりが少ないことがわかった。</p>
+<h5 id="s227">2</h5>
+<p>タスク3では、基礎演習SのT*MI値が高い単語は「取り扱う」とかぎかっこであり、基礎演習DのT*MI値が高い単語は「04」、「整理」、「1」であった</p>
+<p>。</p>
+<p>基礎演習Sの共起ネットワークでは、「情報」と繋がっている語は「分析」「する」「取り扱う」であった。タスク3の結果と比較して、「取り扱う」は関連していたが、かぎかっこは共起ネットワークでは関連していなかった。</p>
+<p>基礎演習Sの共起ネットワークでは、「情報」と繋がっている語は「設計」「.」であった。タスク3の結果と比較して、共通した語は見られなかった。</p>
+<p>比較結果からcollScores関数の結果と共起ネットワークの結果が異なるのは、T*MI値は、単語の重要性を数値として示して、共起ネットワークでは、単語間の関連性や相互作用を可視化したものであるため、この違いが原因であると考える。</p>
+<h5 id="s233">3</h5>
+<p>KHCoderで作成できた共起ネットワークと比較する。</p>
+<p>KHCoderで作成できた共起ネットワークは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>基礎演習S</td><td>基礎演習D</td></tr><tr><td><button class="zoom" aria-label="図28を拡大"><img alt="第9回 図28" width="2048" height="1410" loading="lazy" src="/figures/d8aff03ce7843958.webp"></button></td><td><button class="zoom" aria-label="図29を拡大"><img alt="第9回 図29" width="2048" height="1385" loading="lazy" src="/figures/536c247143edf43b.webp"></button></td></tr></table></div>
+<p>R言語で作成した共起ネットワークとKHCoderで作成した共起ネットワークを比較すると以下のことが確認できる。</p>
+<p>・R言語では、多くのノードとエッジを含んでおり、密度が高いことから、より多くの単語間の関係を示している。KHCoderは、よりシンプルで、特定の単語群に焦点を当てていることが確認できる。</p>
+<p>・KHCoderでは、単語群ごとに色分けされていて特定の単語間の関係を区別しやすくしている。</p>
+<p>・KHCoderでは、ノードの大きさが出現頻度を示していて、より頻繁に共起する単語ほど大きく表示される。これにより、テキスト内で特に重要なテーマや単語が視覚的に理解できる。</p>
+<p>R言語での共起ネットワークでは、内容が詳細であるのに対して、KHCoderでの共起ネットワークでは、重要な単語やトピックを素早く把握するのに優れていることがわかった。</p>
+<h2 id="s242">タスク5</h2>
+<h3 id="s243">概要</h3>
+<p>ネットワーク情報学部の専門科目シラバス全体を対象とした分析に進むための準備をする。シラバス検索から、ネットワーク情報学部の専門科目一覧リストを表示し、そのWebページを元に、XPathによって必要なデータを取り出し、ベクトルに入れていく、という手順で進めていく。</p>
+<h4 id="s245">タスク5-1</h4>
+<p>ここでは、ネットワーク情報学部専門科目シラバスの一覧リストとなるHTMLファイルをダウンロードする。</p>
+<h4 id="s247">タスク5-2</h4>
+<p>「ITスキル実習1」のXPathは以下の通りである。</p>
+<p>ITスキル実習1 : /html/body/div/div[2]/table/tbody/tr/td[1]/form/div[4]/table/tbody/tr[3]/td[2]/a</p>
+<p>別の科目名のXPathは以下の通りである。</p>
+<p>アルゴリズムとデータ構造２</p>
+<p>/html/body/div/div[2]/table/tbody/tr/td[1]/form/div[4]/table/tbody/tr[10]/td[2]/a</p>
+<p>Webプログラミング</p>
+<p>/html/body/div/div[2]/table/tbody/tr/td[1]/form/div[4]/table/tbody/tr[14]/td[2]/a</p>
+<p>情報数学２</p>
+<p>/html/body/div/div[2]/table/tbody/tr/td[1]/form/div[4]/table/tbody/tr[102]/td[2]/a</p>
+<p>会計システム（財務会計）/html/body/div/div[2]/table/tbody/tr/td[1]/form/div[4]/table/tbody/tr[35]/td[2]/a</p>
+<p>すべてのXPathは、/html/body/div/div[2]/table/tbody/tr/td[1]/form/div[4]/table/tbody/から始まっている。各XPathの違いはtr[]である。</p>
+<h4 id="s259">タスク5-3　タスク5-4　タスク5-5　タスク5-6</h4>
+<h5 id="s260">アプローチ</h5>
+<p>1.科目名とurlを取得する。</p>
+<p>2.科目コードを正規表現を用いて抽出する。</p>
+<p>3.担当教員名を取得し、整理する。</p>
+<p>4.抽出したデータをもとにデータフレームを作成する。</p>
+<h5 id="s265">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 35 行</small></summary><pre tabindex="0"><code>#5-3
+url &lt;- &quot;subject1.html&quot;
+url
+dom &lt;- read_html(url)  #(1)HTMLファイルを読み込む
+
+# 科目名とシラバスURLのa要素を取得
+xpath &lt;- &#x27;//td[2]/a&#x27;
+nodes &lt;- html_elements(dom, xpath=xpath) 
+head (nodes, n=10) # 確認
+# シラバスURL（href属性）
+subj_urls &lt;- html_attr(nodes, &quot;href&quot;) 
+head(subj_urls, n=10) #確認
+# 科目名
+subj_names &lt;- html_text(nodes)
+head(subj_names, n=20) # 確認
+
+#5-4
+# kougicd（５桁の数字）
+subj_cds &lt;- sub(pattern = &quot;^.*(\\d{5})&amp;.*&quot;, replacement = &quot;\\1&quot;, subj_urls)
+head(subj_cds, n=20) # 確認
+
+#5-5
+xpath_teacher &lt;- &quot;//td[4]&quot;
+nodes_teacher &lt;- html_elements(dom, xpath = xpath_teacher)
+teacher_names &lt;- html_text(nodes_teacher)
+
+head(teacher_names, n=20) # 確認すると先頭に「担当教員」が入っている
+teacher_names &lt;- teacher_names[-1] # 先頭行を取り除く
+head(teacher_names, n=20) # 確認
+
+#5-6
+# ３つのベクトルをデータフレームにまとめる
+subj_table &lt;- data.frame(subj_cds, subj_names, teacher_names)  
+# データフレームの内容をcsvファイルとして保存
+write.csv(subj_table, file=&quot;sub_table1.csv&quot;, row.names=F)</code></pre></details>
+<h5 id="s268">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p>シラバスurlを取得</p>
+<p><button class="zoom" aria-label="図30を拡大"><img alt="第9回 図30" width="1290" height="736" loading="lazy" src="/figures/dfd4785100a866b5.webp"></button></p>
+<p>科目名を取得</p>
+<p><button class="zoom" aria-label="図31を拡大"><img alt="第9回 図31" width="1288" height="730" loading="lazy" src="/figures/9270cbfe46960a1d.webp"></button></p>
+<p>担当教員名を取得</p>
+<p><button class="zoom" aria-label="図32を拡大"><img alt="第9回 図32" width="1244" height="726" loading="lazy" src="/figures/b00ccab603fd037e.webp"></button></p>
+<p>作成したcsvファイル</p>
+<p><button class="zoom" aria-label="図33を拡大"><img alt="第9回 図33" width="1270" height="1294" loading="lazy" src="/figures/dfe8c4a0242d21c0.webp"></button></p>
+<h5 id="s278">解釈</h5>
+<p>・まず、HTMLファイルを読み込み変数domに代入する。</p>
+<p>・次に科目名とシラバスURLをXPath’//td[2]/a’を用いて求める。</p>
+<p>・html_attr関数を用いて&lt;a&gt;タグからシラバスのURLを取得する。</p>
+<p>・sub関数を用いて正規表現^.*(\\d{5})&amp;.*からURL内の5桁の数字を検索し、取り出す。</p>
+<p>・Xpath’//td[4]’を用いてHTMLから担当教員名を抽出する。</p>
+<p>・取得した担当教員名のリストの先頭には「担当教員」という不要な行が入っているため、これを除外する。</p>
+<p>・抽出した科目コード (subj_cds)、科目名 (subj_names)、担当教員名 (teacher_names) を組み合わせてデータフレームを作成する。</p>
+<p>・作成したデータフレームを &quot;sub_table1.csv&quot; というファイル名でCSV形式で保存する。</p>
+<h5 id="s287">確認</h5>
+<p>実行結果から、シラバスURL、科目名、担当教員の各要素が正確に抽出されていることが確認できた。これらの三つの要素が適切に抽出できたため、それぞれのベクトルの長さが一致し、問題なくデータフレームにまとめることができたと考える。</p>
+<h4 id="s289">タスク5-7</h4>
+<h5 id="s290">アプローチ</h5>
+<p>1.subject2.htmlに対して同様に上と同じ作業を行う。</p>
+<h5 id="s292">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<h5 id="s294">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p>シラバスurlを取得</p>
+<p><button class="zoom" aria-label="図34を拡大"><img alt="第9回 図34" width="1294" height="704" loading="lazy" src="/figures/8a7df631b326509c.webp"></button></p>
+<p>科目名を取得</p>
+<p><button class="zoom" aria-label="図35を拡大"><img alt="第9回 図35" width="1022" height="146" loading="lazy" src="/figures/6e686bfe69695cea.webp"></button></p>
+<p>担当教員名を取得</p>
+<p><button class="zoom" aria-label="図36を拡大"><img alt="第9回 図36" width="1026" height="146" loading="lazy" src="/figures/2119655eccee6ed6.webp"></button></p>
+<p>作成したcsvファイルの一部</p>
+<p><button class="zoom" aria-label="図37を拡大"><img alt="第9回 図37" width="1180" height="1198" loading="lazy" src="/figures/90c0ae651ba5aaf4.webp"></button></p>
+<h5 id="s304">解釈・確認</h5>
+<p>内容はタスク5-3~タスク5-6と同じである。</p>
+<h4 id="s306">タスク5-8</h4>
+<h5 id="s307">アプローチ</h5>
+<p>1.subjct1.htmlとsubject2.htmlから作成したデータフレームを結合した、１つのデータフレームを作成し、別のcsvファイルとして保存する。</p>
+<h5 id="s309">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code># 2つのデータフレームを結合
+subj_table3 &lt;- rbind(subj_table, subj_table2)
+# データフレームの内容をcsvファイルとして保存
+write.csv(subj_table3, file=&quot;sub_table1&amp;2.csv&quot;, row.names=F)</code></pre>
+<h5 id="s312">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p>csvファイルの上の部分</p>
+<p><button class="zoom" aria-label="図38を拡大"><img alt="第9回 図38" width="1282" height="1190" loading="lazy" src="/figures/4ef6769ec50ed15e.webp"></button></p>
+<p>csvファイルの下の部分</p>
+<p><button class="zoom" aria-label="図39を拡大"><img alt="第9回 図39" width="1298" height="608" loading="lazy" src="/figures/5c821a84ff8444ae.webp"></button></p>
+<h5 id="s318">確認</h5>
+<p>実行結果から行数が355であるため1行目を除くと354個の授業全てを抽出することができたことが確認できる。</p>
+<h4 id="s320">週次課題において追加で実施・確認・考察する内容</h4>
+<p><b>1. </b>すべてのシラバスURLに対して、実際にスクレイピングを行い、講義内容を取得しなさい。このタスクで作っていた、データフレームの列に格納し、csvに保存しなさい。</p>
+<p><b>2. </b>前回は、余計な空白類を取り除くために正規表現を使うことを指示したが、今回は、stringr::str_trim​​関数を使用してよい</p>
+<p><b>3. </b>次回は、このcsvファイルを元に分析を進めていくので、必ず授業開始前に行うように。スクレイピングは、サーバの負荷を考えて、ファイル毎に1秒間隔を開けるようにすること。すべて取得するためには数分かかることに注意。（次回の授業直前に、受講生の多くが実行することがないようにして欲しい、という意味）</p>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 17 行</small></summary><pre tabindex="0"><code>table_csv &lt;- read_csv(&quot;sub_table1&amp;2.csv&quot;)
+xpath = &#x27;//*[@id=&quot;form&quot;]/div[3]/table/tr[1]/td[3]/table/tr/td&#x27;
+library(stringr)
+content &lt;- c()
+# 基礎演習、応用演習のkougicdを使って関数を実行
+# 科目名を取得できたか確認
+for(id in table_csv$subj_cds[1:354]) {
+  result &lt;- get_text_from_kougicd_xpath(id, xpath)
+  print (result)
+  content &lt;- c(content,result)
+  Sys.sleep(1) # 1秒間隔をあける
+}
+
+subj_table3$講義内容 &lt;- content
+
+# データフレームの内容をcsvファイルとして保存
+write.csv(subj_table3, file=&quot;sub_table1&amp;2.csv&quot;, row.names=F)</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図40を拡大"><img alt="第9回 図40" width="2024" height="1312" loading="lazy" src="/figures/f5741195fbc6e5d8.webp"></button></p>
+<p>新しく講義内容列が表示されているため正しくスクレイピングが実行できたと考えられる。</p><div class="pager"><a href="/week-08/">← 第8回</a><a href="/week-10/">→ 第10回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

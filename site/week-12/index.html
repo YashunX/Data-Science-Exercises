@@ -1,0 +1,305 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>重回帰・ラッソ・リッジの比較 | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>重回帰・ラッソ・リッジの比較</h1><div>基礎演習S　第12回週次課題レポート</div><div class="meta">2024-07-24　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s2">週次課題の要点</a><a href="#s4">タスク3</a><a href="#s28">タスク4</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-12">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p><b>1. </b>回帰問題に対して、より良い回帰モデルを作成するために試行錯誤する方法について学び、体脂肪率のデータやプロ野球選手のデータに対して実践する。</p>
+<h2 id="s2">週次課題の要点</h2>
+<p>今回の課題で重要なことは、線形回帰、ラッソ回帰、リッジ回帰の三つのモデルを各分析において適切なモデルを評価し、選択することだと考える。</p>
+<h2 id="s4">タスク3</h2>
+<h3 id="s5">導入</h3>
+<p>タスク1,2で用いた第11回課題のタスク５のコードは以下のコードである。このコードを用いてこのタスクを進める。</p>
+<details class="code"><summary><span></span><small>R · 136 行</small></summary><pre tabindex="0"><code># データの読み込み (区切り文字はタブ)####
+bodyfat &lt;- read.delim(&quot;bodyfat.txt&quot;, sep = &quot;\t&quot;, header = TRUE)
+# データの概要を表示
+str(bodyfat)
+summary(bodyfat)
+
+# 5-2
+cor_matrix &lt;- cor(bodyfat)
+print(cor_matrix[&quot;Pct.BF&quot;, ])
+
+# Density列とAbdomen列を除外
+bodyfat_reduced &lt;- subset(bodyfat, select = -c(Density,Abdomen))
+cor_matrix &lt;- cor(bodyfat_reduced)
+print(cor_matrix[&quot;Pct.BF&quot;, ])
+
+#5-add
+library(tidymodels)
+library(tidyverse)
+
+# 訓練データとテストデータの分割
+set.seed(1) # 再現性のための乱数シード
+bodyfat_split &lt;- initial_split(bodyfat_reduced, prop = 0.75)
+train_data &lt;- training(bodyfat_split)
+test_data &lt;- testing(bodyfat_split)
+
+# レシピの作成
+rec &lt;- recipe(Pct.BF ~ ., data = train_data)
+
+#全説明変数を使用した重回帰モデル############
+lm_model &lt;- linear_reg() %&gt;%
+  set_engine(&quot;lm&quot;)
+
+lm_wf &lt;- workflow() %&gt;%
+  add_recipe(rec) %&gt;%
+  add_model(lm_model)
+
+lm_fit &lt;- lm_wf %&gt;%
+  fit(data = train_data)
+
+lm_pred &lt;- predict(lm_fit, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+#残差評価
+rsq_trad(lm_pred, truth = Pct.BF, estimate = .pred)
+metrics(lm_pred, truth = Pct.BF, estimate = .pred)
+
+#残差プロット　重回帰モデル
+lm_pred &lt;- lm_pred %&gt;%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(lm_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf(&quot;重回帰（全部を説明変数にする）seed=%d&quot;,seed), x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)
+
+#ラッソ回帰モデル###########################
+lasso_model &lt;- linear_reg(penalty = tune(), mixture = 1) %&gt;%
+  set_engine(&quot;glmnet&quot;)
+
+grid &lt;- grid_regular(penalty(), levels = 50)
+cv_folds &lt;- vfold_cv(train_data, v = 10)
+
+lasso_wf &lt;- workflow() %&gt;%
+  add_recipe(rec) %&gt;%
+  add_model(lasso_model)
+
+tuned_lasso &lt;- tune_grid(
+  lasso_wf,
+  resamples = cv_folds,
+  grid = grid,
+  control = control_grid(save_pred = TRUE)
+)
+
+best_lambda_lasso &lt;- select_best(tuned_lasso, metric = &quot;rmse&quot;)
+
+final_lasso &lt;- finalize_workflow(lasso_wf, best_lambda_lasso) %&gt;%
+  fit(data = train_data)
+
+lasso_pred &lt;- predict(final_lasso, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+#残差評価
+rsq_trad(lasso_pred, truth = Pct.BF, estimate = .pred)
+metrics(lasso_pred, truth = Pct.BF, estimate = .pred)
+
+#残差プロット　ラッソ回帰モデル
+lasso_pred &lt;- lasso_pred %&gt;%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(lasso_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf(&quot;ラッソ回帰seed=%d&quot;,seed), x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)
+
+#リッジ回帰モデル#####################
+ridge_model &lt;- linear_reg(penalty = tune(), mixture = 0) %&gt;%
+  set_engine(&quot;glmnet&quot;)
+
+ridge_wf &lt;- workflow() %&gt;%
+  add_recipe(rec) %&gt;%
+  add_model(ridge_model)
+
+tuned_ridge &lt;- tune_grid(
+  ridge_wf,
+  resamples = cv_folds,
+  grid = grid,
+  control = control_grid(save_pred = TRUE)
+)
+
+best_lambda_ridge &lt;- select_best(tuned_ridge, metric = &quot;rmse&quot;)
+
+final_ridge &lt;- finalize_workflow(ridge_wf, best_lambda_ridge) %&gt;%
+  fit(data = train_data)
+
+ridge_pred &lt;- predict(final_ridge, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+#残差評価
+rsq_trad(ridge_pred, truth = Pct.BF, estimate = .pred)
+metrics(ridge_pred, truth = Pct.BF, estimate = .pred)
+
+
+#残差プロット リッジ回帰モデル
+ridge_pred &lt;- ridge_pred %&gt;%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(ridge_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf(&quot;リッジ回帰seed=%d&quot;,seed), x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)</code></pre></details>
+<h3 id="s8">アプローチ</h3>
+<p>1.コードの冒頭にBMI列を作成し、Weight列とHeight列を除く。</p>
+<p>2.変数を正規化し、重回帰回帰、ラッソ回帰、リッジ回帰を実施する。</p>
+<h3 id="s11">プログラム</h3>
+<p>変更したコードは冒頭の以下のコードである。</p>
+<p>BMI列の追加コードは以下の通りである。</p>
+<pre tabindex="0"><code>library(dplyr)
+#BMI列の追加#1ポンドは約0.454kg、1インチは2.54cm、BMIは体重/身長の二乗 cmをmにして計算する
+new_bodyfat &lt;- bodyfat_reduced %&gt;%
+  mutate(BMI = Weight * 0.454 / (Height * 2.54 / 100)^2) %&gt;%
+  select(-Weight, -Height)</code></pre>
+<p>正規化のコードは以下の通りである。</p>
+<pre tabindex="0"><code>rec &lt;- recipe(Pct.BF ~ . , data = train_data) %&gt;%
+  # 正規化の対象として、すべての数値説明変数を指定
+  step_normalize(all_numeric_predictors())</code></pre>
+<h3 id="s17">実行結果</h3>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>正規化重回帰モデル</td><td>正規化ラッソ回帰モデル</td><td>正規化リッジ回帰モデル</td></tr><tr><td><button class="zoom" aria-label="図1を拡大"><img alt="第12回 図1" width="460" height="392" loading="lazy" src="/figures/4518b3a60b26d125.webp"></button></td><td><button class="zoom" aria-label="図2を拡大"><img alt="第12回 図2" width="474" height="384" loading="lazy" src="/figures/633d46a632712874.webp"></button></td><td><button class="zoom" aria-label="図3を拡大"><img alt="第12回 図3" width="486" height="382" loading="lazy" src="/figures/45df5936e86290a6.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図4を拡大"><img alt="第12回 図4" width="1368" height="972" loading="lazy" src="/figures/9dbefe78538d6909.webp"></button></td><td><button class="zoom" aria-label="図5を拡大"><img alt="第12回 図5" width="1346" height="976" loading="lazy" src="/figures/ee6d0b2689732149.webp"></button></td><td><button class="zoom" aria-label="図6を拡大"><img alt="第12回 図6" width="1354" height="976" loading="lazy" src="/figures/311f6299c25cee8e.webp"></button></td></tr><tr><td></td><td><button class="zoom" aria-label="図7を拡大"><img alt="第12回 図7" width="1320" height="986" loading="lazy" src="/figures/a9f2b9d98d9e935d.webp"></button></td><td><button class="zoom" aria-label="図8を拡大"><img alt="第12回 図8" width="1332" height="982" loading="lazy" src="/figures/75dfe9e5265212f2.webp"></button></td></tr></table></div>
+<h3 id="s20">解釈</h3>
+<p>・まず、BMI列を作成する。元のデータの身長と体重列はインチとポンドの単位であるため、mとkgに直してからBMIを計算する。1ポンドは約0.454kg、1インチは0.0254mであるので、それぞれの値にかければmとkgに変換できる。</p>
+<p>・BMIの計算方法は体重/身長の二乗であり、およそ18〜25の値を取れば正常な数値となる。</p>
+<p>・変数を正規化するために、レシピを作成した後にstep_normalize関数を用いて全ての説明変数を正規化する。</p>
+<h3 id="s24">確認</h3>
+<p>以下は、正規化する前の重回帰モデル、ラッソ回帰モデル、リッジ回帰モデルは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>重回帰モデル</td><td>ラッソ回帰モデル</td><td>リッジ回帰モデル</td></tr><tr><td><button class="zoom" aria-label="図9を拡大"><img alt="第12回 図9" width="460" height="388" loading="lazy" src="/figures/e7f5af4ac5a2cbe6.webp"></button></td><td><button class="zoom" aria-label="図10を拡大"><img alt="第12回 図10" width="460" height="384" loading="lazy" src="/figures/701c48373b0868d2.webp"></button></td><td><button class="zoom" aria-label="図11を拡大"><img alt="第12回 図11" width="478" height="390" loading="lazy" src="/figures/00a124fb523d8df5.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図12を拡大"><img alt="第12回 図12" width="1360" height="976" loading="lazy" src="/figures/22e6c227c548128f.webp"></button></td><td><button class="zoom" aria-label="図13を拡大"><img alt="第12回 図13" width="1364" height="978" loading="lazy" src="/figures/b6be0d9462f02b8a.webp"></button></td><td><button class="zoom" aria-label="図14を拡大"><img alt="第12回 図14" width="1374" height="978" loading="lazy" src="/figures/47c7f32e7287ac29.webp"></button></td></tr><tr><td></td><td><button class="zoom" aria-label="図15を拡大"><img alt="第12回 図15" width="1342" height="978" loading="lazy" src="/figures/bf59057a7e0e0a5c.webp"></button></td><td><button class="zoom" aria-label="図16を拡大"><img alt="第12回 図16" width="1328" height="976" loading="lazy" src="/figures/32736c801976e132.webp"></button></td></tr></table></div>
+<p>正規化したモデルとする前のモデルの結果を比較すると、正規化することによって重回帰モデルでは、予測性能が少し向上し、ラッソ回帰では、予測性能が少し、減少し、リッジ回帰では、予測性能が少し向上したことが確認できる。正規化することによる変化は、ごくわずかであるため、正規化することによってよりよい結果が出せる可能性は低いことが考えられる。正規化と正則化を組み合わせることで、より性能の高いモデルを構築することができるとは必ずしも言えないことがわかった。</p>
+<h2 id="s28">タスク4</h2>
+<h3 id="s29">概要</h3>
+<p>プロ野球選手データのモデルを作成する。</p>
+<h3 id="s31">アプローチ</h3>
+<p>1.プロ野球選手データを読み込み、生年月日列をDate型に変換する。</p>
+<p>2.ダミー関数を用いて、質的変数、ポジション、チーム、投、打を説明変数数とする。</p>
+<p>3.重回帰回帰、ラッソ回帰、リッジ回帰を実施する。</p>
+<h3 id="s35">プログラム</h3>
+<p>コードは、以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 114 行</small></summary><pre tabindex="0"><code>library(tidymodels)
+library(tidyverse)
+library(rsample)
+
+# データの読み込みと前処理
+baseball &lt;- read_csv(&quot;CL.csv&quot;) %&gt;%
+  mutate(生年月日 = parse_date(生年月日, format = &quot;%Y.%m.%d&quot;))  # 生年月日をDate型に変換
+
+# データ分割 (訓練データ 75%, テストデータ 25%)
+seed &lt;- 1
+set.seed(seed)
+data_split &lt;- initial_split(baseball, prop = 0.75)
+train_data &lt;- training(data_split)
+test_data &lt;- testing(data_split)
+grid &lt;- grid_regular(penalty(), levels = 50)
+# クロスバリデーションのデータセット分割 (k=10)
+cv_splits &lt;- vfold_cv(train_data, v = 10)
+
+# レシピ定義 (質的変数をダミー変数に変換, No. と name 列を除外, 生年月日から年を抽出)
+recipe &lt;- recipe(体重 ~ ., data = train_data) %&gt;%
+  step_dummy(チーム, ポジション, 投, 打, one_hot = FALSE) %&gt;%
+  step_rm(No., 選手名) %&gt;%
+  step_date(生年月日, features = c(&quot;year&quot;), keep_original_cols = FALSE)  # birthから年を抽出
+# モデル定義
+lm_mod &lt;- linear_reg() %&gt;%
+  set_mode(&quot;regression&quot;) %&gt;%
+  set_engine(&quot;lm&quot;)
+
+lasso_mod &lt;- linear_reg(penalty = tune(), mixture = 1) %&gt;%
+  set_mode(&quot;regression&quot;) %&gt;%
+  set_engine(&quot;glmnet&quot;)
+
+ridge_mod &lt;- linear_reg(penalty = tune(), mixture = 0) %&gt;%
+  set_mode(&quot;regression&quot;) %&gt;%
+  set_engine(&quot;glmnet&quot;)
+
+# ワークフロー定義
+lm_wf &lt;- workflow() %&gt;%
+  add_model(lm_mod) %&gt;%
+  add_recipe(recipe)
+
+lasso_wf &lt;- workflow() %&gt;%
+  add_model(lasso_mod) %&gt;%
+  add_recipe(recipe)
+
+ridge_wf &lt;- workflow() %&gt;%
+  add_model(ridge_mod) %&gt;%
+  add_recipe(recipe)
+
+# ラッソ回帰とリッジ回帰のパラメータチューニング
+tune_lasso &lt;- tune_grid(lasso_wf, resamples = cv_splits, grid = grid)
+tune_ridge &lt;- tune_grid(ridge_wf, resamples = cv_splits, grid = grid)
+
+# 最適パラメータの選択 (RMSE最小)
+best_lasso &lt;- select_best(tune_lasso, metric = &quot;rmse&quot;)
+best_ridge &lt;- select_best(tune_ridge, metric = &quot;rmse&quot;)
+
+# 最終モデルの定義
+lasso_final &lt;- finalize_workflow(lasso_wf, best_lasso)
+ridge_final &lt;- finalize_workflow(ridge_wf, best_ridge)
+
+# モデルの学習 (訓練データのみ)
+lm_fit &lt;- lm_wf %&gt;% fit(data = train_data)
+lasso_fit &lt;- lasso_final %&gt;% fit(data = train_data)
+ridge_fit &lt;- ridge_final %&gt;% fit(data = train_data)
+
+# テストデータでの予測
+lm_pred &lt;- predict(lm_fit, new_data = test_data) %&gt;% bind_cols(test_data)
+lasso_pred &lt;- predict(lasso_fit, new_data = test_data) %&gt;% bind_cols(test_data)
+ridge_pred &lt;- predict(ridge_fit, new_data = test_data) %&gt;% bind_cols(test_data)
+
+# モデルの評価
+rsq_trad(lm_pred, truth = 体重, estimate = .pred)
+metrics(lm_pred, truth = 体重, estimate = .pred)
+
+rsq_trad(lasso_pred, truth = 体重, estimate = .pred)
+metrics(lasso_pred, truth = 体重, estimate = .pred)
+
+rsq_trad(ridge_pred, truth = 体重, estimate = .pred)
+metrics(ridge_pred, truth = 体重, estimate = .pred)
+
+#残差プロット　
+#重回帰モデル
+lm_pred &lt;- lm_pred %&gt;%
+  mutate(residuals = 体重 - .pred)
+
+ggplot(lm_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf(&quot;重回帰（全部を説明変数にする）seed=%d&quot;,seed), x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)
+
+#ラッソ回帰モデル
+lasso_pred &lt;- lasso_pred %&gt;%
+  mutate(residuals = 体重 - .pred)
+
+ggplot(lasso_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf(&quot;ラッソ回帰seed=%d&quot;,seed), x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)
+
+#リッジ回帰モデル
+ridge_pred &lt;- ridge_pred %&gt;%
+  mutate(residuals = 体重 - .pred)
+
+ggplot(ridge_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf(&quot;リッジ回帰seed=%d&quot;,seed), x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)</code></pre></details>
+<h3 id="s38">実行結果</h3>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>重回帰モデル</td><td>ラッソ回帰モデル</td><td>リッジ回帰モデル</td></tr><tr><td><button class="zoom" aria-label="図17を拡大"><img alt="第12回 図17" width="436" height="348" loading="lazy" src="/figures/f2bc059a97e1f8e6.webp"></button></td><td><button class="zoom" aria-label="図18を拡大"><img alt="第12回 図18" width="436" height="340" loading="lazy" src="/figures/4637fb6bcc25f134.webp"></button></td><td><button class="zoom" aria-label="図19を拡大"><img alt="第12回 図19" width="418" height="348" loading="lazy" src="/figures/4d0c41366031310c.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図20を拡大"><img alt="第12回 図20" width="1150" height="816" loading="lazy" src="/figures/d39954ffda128f98.webp"></button></td><td><button class="zoom" aria-label="図21を拡大"><img alt="第12回 図21" width="1150" height="822" loading="lazy" src="/figures/065b0a51f2926cc6.webp"></button></td><td><button class="zoom" aria-label="図22を拡大"><img alt="第12回 図22" width="1146" height="820" loading="lazy" src="/figures/d1e626203e8ad83b.webp"></button></td></tr></table></div>
+<h3 id="s41">解釈</h3>
+<p>・データの前処理として生年月日列をDAte型に変換する。これにより年のみを抽出することができる。</p>
+<p>・シード値1に基づいてデータを訓練データ（75%）とテストデータ（25%）に分割する。</p>
+<p>・レシピを作成する際に、質的変数をダミー変数に変換し、不要な列を除去し、生年月日から年を抽出して説明変数にする。</p>
+<p>・レシピを元に重回帰、ラッソ回帰、リッジ回帰の3つのモデルを作成する。</p>
+<h3 id="s46">確認</h3>
+<p>実行結果から、決定係数が高く誤差も低いリッジ結果が最も良いモデルであることが確認できた。</p>
+<p>重回帰モデルとラッソ回帰モデルの結果は非常に近い結果であった。ラッソ回帰は重要ではない係数を０として扱うため、今回の分析では、重要ではない係数がほとんどないということが考えられる。</p>
+<p>決定係数は、全てのモデルにおいて約0.4程度であり、モデルの説明度はそこまで高くないということがわかる。</p><div class="pager"><a href="/week-11/">← 第11回</a><a href="/week-13/">→ 第13回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

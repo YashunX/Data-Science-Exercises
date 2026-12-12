@@ -1,0 +1,410 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>身長予測と変数選択 | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>身長予測と変数選択</h1><div>基礎演習S　第11回週次課題レポート</div><div class="meta">2024-06-27　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s3">週次課題の要点</a><a href="#s5">タスク1</a><a href="#s151">タスク2</a><a href="#s211">タスク5</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-11">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p><b>1. </b>回帰問題に対して、回帰モデルを作成するときの変数選択の問題と、解決する方法について理解し、実践し、評価できるようにすること。</p>
+<p><b>2. </b>tidymodelsフレームワークを用いて、1のことをシステマティックに実施する方法を理解し修得すること。</p>
+<h2 id="s3">週次課題の要点</h2>
+<p>今週の課題で重要な点は、正則化によるラッソ回帰とリッジ回帰による分析方法を理解し、それぞれのメリットとデメリットを把握してモデルを評価することである。</p>
+<h2 id="s5">タスク1</h2>
+<h3 id="s6">概要</h3>
+<p>目的変数（被説明変数）と関連するであろう様々なデータから、目的変数を説明する回帰モデルを複数作成し、それらを比較をしていく。</p>
+<h3 id="s8">タスク1-1</h3>
+<h4 id="s9">アプローチ</h4>
+<p>1.BGSgirlsのデータを変数dfに格納する。</p>
+<p>2.BGSgirlsのデータは何を示しているのか確認する。</p>
+<p>3.「GGallyによる散布図行列」と「相関行列」を用いて変数間の関係を把握する。</p>
+<h4 id="s13">BGSgirlsのデータ列の確認</h4>
+<p>str関数でデータ列を確認した結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第11回 図1" width="1014" height="486" loading="lazy" src="/figures/9e3387e6221e2708.webp"></button></p>
+<p>実行結果からそれぞれの列が何を示しているのかわからないので、alrパッケージのデータに関する説明( https://cran.r-project.org/web/packages/alr4/alr4.pdf)を参照する。</p>
+<p>それぞれの列は以下のことを示す。</p>
+<div class="scroll" tabindex="0"><table><tr><td>WT2</td><td>2歳時の体重 (kg)</td></tr><tr><td>HT2</td><td>2歳時の身長 (cm)</td></tr><tr><td>WT9</td><td>9歳時の体重 (kg)</td></tr><tr><td>HT9</td><td>9歳時の身長 (cm)</td></tr><tr><td>LG9</td><td>9歳時の脚の周囲長 (cm)</td></tr><tr><td>ST9</td><td>9歳時の筋力 (kg)</td></tr><tr><td>WT18</td><td>18歳時の体重 (kg)</td></tr><tr><td>HT18</td><td>18歳時の身長 (cm)</td></tr><tr><td>LG18</td><td>18歳時の脚の周囲長 (cm)</td></tr><tr><td>ST18</td><td>18歳時の筋力 (kg)</td></tr><tr><td>BMI18</td><td>18歳時のボディマス指数（BMI）、WT18/(HT18/100)^2、小数点以下1位に丸める。</td></tr><tr><td>Soma</td><td>身体の特徴を1から7のスケールで数値化した体型。</td></tr></table></div>
+<p>このデータは、成長による身体の発育を測定したデータであることがわかる。</p>
+<p>読み込んだデータはBGSgirlsであるた女の子達の成長のパターンを示すデータであることが考えられる。</p>
+<h4 id="s21">変数の特徴と変数間の関連</h4>
+<p>相関行列と散布図行列を比較したものは以下の通りである。</p>
+<p>相関図行列</p>
+<p><button class="zoom" aria-label="図2を拡大"><img alt="第11回 図2" width="2048" height="492" loading="lazy" src="/figures/1b1c2b1309dbe53b.webp"></button></p>
+<p>散布図行列</p>
+<p><button class="zoom" aria-label="図3を拡大"><img alt="第11回 図3" width="2048" height="1254" loading="lazy" src="/figures/a9912c62291d3af2.webp"></button></p>
+<p>変数間の関連について以下のことが確認できる。</p>
+<p>・LG9とWT9の相関係数が0.904443と非常に高い正の相関がある。これは、９歳時の足の長さと９歳時の体重に大きな正の相関があるということである。</p>
+<p>・ST18とSomaの相関係数が-0.001516799と負の相関がある。これは、18歳時の筋力は体型の評価に全く影響がないことがわかる。</p>
+<p>・ST18とSoma以外の変数には正の相関がある。</p>
+<p>・ST18のヒストグラムは二項分布に近い形状である。18歳時に筋力が高い人と筋力が低い人が一定数いることを示している。</p>
+<h3 id="s32">タスク1-2</h3>
+<h4 id="s33">アプローチ</h4>
+<p>1.目的変数をHT18（18歳時の身長）とし、2歳、9歳のときのデータすべてを説明変数とする回帰モデルを作成するために、それ以外の列を除く。</p>
+<h4 id="s35">実行結果</h4>
+<p>不要な列を除いたデータフレームは以下の通りである。</p>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第11回 図4" width="592" height="470" loading="lazy" src="/figures/913fc83ec17d4f9c.webp"></button></p>
+<h3 id="s38">タスク1-3</h3>
+<h4 id="s39">アプローチ</h4>
+<p>1.目的変数に対して、最も相関係数の絶対値が大きいHT9をlm関数の引数とし、回帰モデルを作成する。</p>
+<p>2.summary関数を用いて回帰モデルを解釈する。</p>
+<p>3.summary関数に示されない、別の誤差指標として、RMSE, MAEを計算する。</p>
+<p>4.グラフを用いて分析を行う。</p>
+<h4 id="s44">実行結果と確認</h4>
+<p>実行結果は以下の通りである。</p>
+<h5 id="s46">(1-3-2)回帰モデルの要約結果</h5>
+<p><button class="zoom" aria-label="図5を拡大"><img alt="第11回 図5" width="976" height="622" loading="lazy" src="/figures/eec0d85f5e180862.webp"></button></p>
+<p>この回帰モデルは、変数HT18を目的変数、変数HT9を説明変数とした回帰モデルである。要約統計量は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>最小値</td><td>第1四分位数</td><td>中央値</td><td>第3四分位数</td><td>最大値</td></tr><tr><td>-9.9224</td><td>-1.8818</td><td>-0.1795</td><td>1.6605</td><td>10.8136</td></tr></table></div>
+<p>切片のp値は、1.72e-05で有意である。HT9のp値は2e-16以下で有意である。このことから説明変数HT9が目的変数HT18に対して有意な影響を持っていることがわかる。</p>
+<p>決定係数0.6526は、HT9がHT18の変動を約65.26%説明していることを示している。</p>
+<h5 id="s52">(1-3-3)RMSE, MAEの計算<button class="zoom" aria-label="図6を拡大"><img alt="第11回 図6" width="888" height="248" loading="lazy" src="/figures/7bfa4448af4caf38.webp"></button></h5>
+<p>RMSEとは、予測値と観測値の差の二乗の平均をとり、それを平方根した値である。この値が小さいほど誤差が小さいモデルであることがいえる。RMSE値は3.5551であった。</p>
+<p>MAEとは、予測値と観測値の誤差の絶対値の平均である。この値も同様に小さいほど誤差が小さいモデルであることを示す。MAE値は2.5580であった。</p>
+<p>以上のRMSEとMAEの値の計算が正しいか確認するためにR2_Score関数を用いる。R2_Score関数は、予測モデルの決定係数を求める関数である。決定係数は0.6526であり、summary関数で表示される決定係数と同じになった。このことから同じデータモデルを使って計算された誤差指標(RMSEとMAE)であるので計算方法は正しいといえる。</p>
+<h5 id="s56">(1-3-4)グラフによる確認</h5>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第11回 図7" width="1060" height="758" loading="lazy" src="/figures/34e7d867c74cce86.webp"></button></p>
+<p>残差プロットから、残差がランダムに散らばっているため線形回帰モデルがデータに適していることがわかる。</p>
+<h3 id="s59">タスク1-4</h3>
+<h4 id="s60">アプローチ</h4>
+<p>1.目的変数の変数以外をすべて説明変数にして、重回帰モデルを作成する。</p>
+<p>2.summary関数を用いて回帰モデルを解釈する。</p>
+<p>3.summary関数に示されない、別の誤差指標として、RMSE、 MAEを計算する。</p>
+<p>4.グラフを用いて分析を行う。</p>
+<h4 id="s65">実行結果と確認</h4>
+<h5 id="s66">(1-4-2)重回帰モデルの要約結果</h5>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第11回 図8" width="1176" height="772" loading="lazy" src="/figures/0f14f9db49e6f3ba.webp"></button></p>
+<p>この重回帰モデルは、変数HT18を目的変数、変数,WT2,HT2,WT9,HT9,LG9,ST9を説明変数とした重回帰モデルである。</p>
+<p>要約統計量は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>最小値</td><td>第1四分位数</td><td>中央値</td><td>第3四分位数</td><td>最大値</td></tr><tr><td>-7.3235</td><td>-1.9640</td><td>-0.0314</td><td>2.0069</td><td>8.2956</td></tr></table></div>
+<p>有意なp値を持つ係数はHT9が9.25e-11、WT9が0.0219、ST9が0.0451である。</p>
+<p>決定係数0.7348は、モデル全体がHT18の変動を約73.48%説明していることを示していてタスク1-3の回帰モデルよりも説明力が高いことがわかる。</p>
+<h5 id="s73">(1-4-3)RMSE, MAEの計算</h5>
+<p><button class="zoom" aria-label="図9を拡大"><img alt="第11回 図9" width="952" height="246" loading="lazy" src="/figures/9508d390059927cd.webp"></button></p>
+<p>RMSE値は3.5551であった。</p>
+<p>MAE値は2.5580であった。</p>
+<p>R2_Score関数で求めた決定係数は0.6526であり、summary関数で表示される決定係数と同じになった。このことから同じデータモデルを使って計算された誤差指標(RMSEとMAE)であるので計算方法は正しいといえる。</p>
+<h5 id="s78">(1-4-4)グラフによる確認</h5>
+<p><button class="zoom" aria-label="図10を拡大"><img alt="第11回 図10" width="1038" height="752" loading="lazy" src="/figures/0103c4fce8148abd.webp"></button></p>
+<p>残差プロットから、残差がランダムに散らばっているため線形回帰モデルがデータに適していることがわかる。</p>
+<h3 id="s81">タスク1-5</h3>
+<h4 id="s82">アプローチ</h4>
+<p>1.最小モデル(切片のモデル)を作成する。</p>
+<p>2.summary関数を用いて回帰モデルを解釈する。</p>
+<p>3.summary関数に示されない、別の誤差指標として、RMSE、 MAEを計算する。</p>
+<p>4.グラフを用いて分析を行う。</p>
+<h4 id="s87">実行結果と確認</h4>
+<h5 id="s88">(1-5-1)最小モデルの作成</h5>
+<div class="scroll" tabindex="0"><table><tr><td>要約</td><td>残差プロット</td></tr><tr><td><button class="zoom" aria-label="図11を拡大"><img alt="第11回 図11" width="920" height="500" loading="lazy" src="/figures/80208418069f06a8.webp"></button></td><td><button class="zoom" aria-label="図12を拡大"><img alt="第11回 図12" width="1062" height="742" loading="lazy" src="/figures/78fda392ee10fad7.webp"></button></td></tr></table></div>
+<p>このモデルはstep関数で用いる最小モデルである。</p>
+<h5 id="s91">(1-5-2)step関数による変数を減らすステップの確認</h5>
+<div class="scroll" tabindex="0"><table><tr><td>1番目</td><td>2番目</td></tr><tr><td><button class="zoom" aria-label="図13を拡大"><img alt="第11回 図13" width="630" height="410" loading="lazy" src="/figures/80e434841ed3f894.webp"></button></td><td><button class="zoom" aria-label="図14を拡大"><img alt="第11回 図14" width="528" height="404" loading="lazy" src="/figures/8df67aa1940397a4.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>3番目</td><td>4番目</td></tr><tr><td><button class="zoom" aria-label="図15を拡大"><img alt="第11回 図15" width="532" height="402" loading="lazy" src="/figures/417e92d4c9dddcf5.webp"></button></td><td><button class="zoom" aria-label="図16を拡大"><img alt="第11回 図16" width="544" height="392" loading="lazy" src="/figures/68de3a3a1ae5a2a0.webp"></button></td></tr></table></div>
+<p>ここでは、step関数によって複雑なデータの変数を減らして予測精度を高める。</p>
+<p>どのようなステップで減らしているのか</p>
+<p>・それぞれのステップで一つ変数が除外されている。</p>
+<p>・除外される変数は、それぞれのステップで新たに計算されたAICの値に基づき、その値が一番小さい変数が除外されている。</p>
+<p>・ステップ毎のモデルのAICより、計算されたAICの値が小さい変数が無い場合ステップが終了している。</p>
+<p>残った変数はST9,WT9,HT9である。このことから18歳時の身長をより正確に予測するには、９歳時の身長、体重、筋力が重要な要素であることがわかる。</p>
+<h5 id="s100">(1-5-3)回帰モデルの解釈</h5>
+<p><button class="zoom" aria-label="図17を拡大"><img alt="第11回 図17" width="930" height="744" loading="lazy" src="/figures/c855348b8aaca672.webp"></button></p>
+<p>決定係数0.726は、モデル全体がHT18の変動を72.6%説明していることを示していることがわかる。</p>
+<p>切片は12.82162となり、p値は0.316625となり有意とはいえない。</p>
+<p>WT9のp値は、0.000601となり有意である。</p>
+<p>HT9のp値は、2e-16以下となり有意である。</p>
+<p>ST9のp値は、0.042086となり有意である。</p>
+<p>9歳時の体重、身長、筋力はそれぞれ18歳時の身長に有意な影響を与えていることがわかる。</p>
+<p>中でも、９歳時の身長が１８歳時の身長に最も影響を与えていることが確認できる。</p>
+<h5 id="s109">(1-5-4)RMSE, MAEの計算</h5>
+<p><button class="zoom" aria-label="図18を拡大"><img alt="第11回 図18" width="1058" height="204" loading="lazy" src="/figures/692adf059834efc6.webp"></button></p>
+<p>RMSE値は3.1573であった。</p>
+<p>MAE値は2.4712であった。</p>
+<p>R2_Score関数で求めた決定係数は0.7260であり、summary関数で表示される決定係数と同じになった。このことから同じデータモデルを使って計算された誤差指標(RMSEとMAE)であるので計算方法は正しいといえる。</p>
+<h5 id="s114">(1-5-5)グラフによる確認</h5>
+<p><button class="zoom" aria-label="図19を拡大"><img alt="第11回 図19" width="1050" height="746" loading="lazy" src="/figures/2c536b02fa5d8d69.webp"></button></p>
+<p>残差プロットから、残差がランダムに散らばっているため線形回帰モデルがデータに適していることがわかる。</p>
+<h3 id="s117">タスク1-6</h3>
+<h4 id="s118">アプローチ</h4>
+<p>1.出発点を最小モデルとしてステップワイズ法を行う。</p>
+<p>2.summary関数を用いて回帰モデルを解釈する。</p>
+<p>3.summary関数に示されない、別の誤差指標として、RMSE、 MAEを計算する。</p>
+<p>4.グラフを用いて分析を行う。</p>
+<h4 id="s123">実行結果と確認</h4>
+<h5 id="s124">(1-6-1)AICに基づく変数選択（ 最小からスタート）</h5>
+<div class="scroll" tabindex="0"><table><tr><td>1番目</td><td>2番目</td></tr><tr><td><button class="zoom" aria-label="図20を拡大"><img alt="第11回 図20" width="520" height="392" loading="lazy" src="/figures/1f32afeeb5b3aba7.webp"></button></td><td><button class="zoom" aria-label="図21を拡大"><img alt="第11回 図21" width="520" height="392" loading="lazy" src="/figures/875aedde3cf90f8b.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>3番目</td><td>4番目</td></tr><tr><td><button class="zoom" aria-label="図22を拡大"><img alt="第11回 図22" width="530" height="400" loading="lazy" src="/figures/fd26d93168196842.webp"></button></td><td><button class="zoom" aria-label="図23を拡大"><img alt="第11回 図23" width="532" height="394" loading="lazy" src="/figures/569d3336b87732d2.webp"></button></td></tr></table></div>
+<p>ステップワイズ法により、残った変数はST9,WT9,HT9である。</p>
+<p>最小モデルからスタートしても選択される変数は変わらず、最適なモデルHT18〜HT9+WT9+ST9になること確認できる。</p>
+<h5 id="s129">(1-6-3)回帰モデルの解釈</h5>
+<p><button class="zoom" aria-label="図24を拡大"><img alt="第11回 図24" width="950" height="682" loading="lazy" src="/figures/4e7d298d06e7d801.webp"></button></p>
+<p>この回帰モデルはタスク1-5と同じ回帰モデルHT18〜HT9+WT9+ST9であるため、同じ要約結果になることが確認できる。</p>
+<h5 id="s132">(1-6-4)RMSE, MAEの計算</h5>
+<p><button class="zoom" aria-label="図25を拡大"><img alt="第11回 図25" width="1058" height="204" loading="lazy" src="/figures/692adf059834efc6.webp"></button></p>
+<p>RMSE値は3.1573であった。</p>
+<p>MAE値は2.4712であった。</p>
+<p>R2_Score関数で求めた決定係数は0.7260であり、summary関数で表示される決定係数と同じになった。このことから同じデータモデルを使って計算された誤差指標(RMSEとMAE)であるので計算方法は正しいといえる。</p>
+<h5 id="s137">(1-6-4)グラフによる確認</h5>
+<p><button class="zoom" aria-label="図26を拡大"><img alt="第11回 図26" width="1050" height="746" loading="lazy" src="/figures/2c536b02fa5d8d69.webp"></button></p>
+<p>理論値と観測値との散布図</p>
+<p><button class="zoom" aria-label="図27を拡大"><img alt="第11回 図27" width="1134" height="1026" loading="lazy" src="/figures/50dfffc7c616a096.webp"></button></p>
+<p>データが直線的に分布しているため、予測が正確であることが確認できる。</p>
+<h3 id="s142">タスク1-7</h3>
+<h4 id="s143">アプローチ</h4>
+<p>1.これまでに作成した4つのモデルを比較する。</p>
+<h4 id="s145">比較表</h4>
+<p>残差プロット</p>
+<div class="scroll" tabindex="0"><table><tr><td>sreg</td><td>mreg_all</td><td>mreg_from_upper</td><td>mreg_from_lower</td></tr><tr><td><button class="zoom" aria-label="図28を拡大"><img alt="第11回 図28" width="1134" height="1026" loading="lazy" src="/figures/00fce9e3c5376d39.webp"></button></td><td><button class="zoom" aria-label="図29を拡大"><img alt="第11回 図29" width="1134" height="1026" loading="lazy" src="/figures/a481b3a6356cf263.webp"></button></td><td><button class="zoom" aria-label="図30を拡大"><img alt="第11回 図30" width="942" height="768" loading="lazy" src="/figures/02d6bd5ed2caf32c.webp"></button></td><td><button class="zoom" aria-label="図31を拡大"><img alt="第11回 図31" width="1134" height="1026" loading="lazy" src="/figures/e2801817e32e9d68.webp"></button></td></tr></table></div>
+<p>RMSE,MAE,R^2値</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>R2</td><td>RMSE</td><td>MAE</td></tr><tr><td>sreg</td><td>0.6526</td><td>3.5551</td><td>2.5580</td></tr><tr><td>mreg_all</td><td>0.7348</td><td>3.1061</td><td>2.4215</td></tr><tr><td>mreg_from_upper</td><td>0.7260</td><td>3.1573</td><td>2.4712</td></tr><tr><td>mreg_from_lower</td><td>0.7260</td><td>3.1573</td><td>2.4712</td></tr></table></div>
+<p>４つのモデルを比較して、最も適切なモデルは、目的変数以外のすべての変数を説明変数とする重回帰分析のモデルであると考える。決定係数が最も大きく、RMSEとMAEが最も低いという結果から、データを最もよく説明していると考えることができる。</p>
+<h2 id="s151">タスク2</h2>
+<h3 id="s152">概要</h3>
+<p>正則化の代表的な方法であるリッジ回帰とラッソ回帰を使用した分析を行う。リッジ回帰とラッソ回帰では、正則化パラメータと呼ばれるλ（ラムダ）の値によって推定値が変わる。適切なラムダを見つけるために、クロスバリデーション（交差検証）を実施する。</p>
+<h3 id="s154">タスク2-1</h3>
+<p>ここでは、目的変数をyに、説明変数を行列Xに入れる。</p>
+<h3 id="s156">タスク2-2　正則化によるラッソ回帰</h3>
+<h4 id="s157">アプローチ</h4>
+<p>1.glmnet関数を引数alpha=1とし、ラッソ回帰を行う。</p>
+<p>2.解パスのグラフを出力し、どのような形状になっているか確認する。</p>
+<p>3.cv.glmnet関数を用いて、「k-分割交差検証(k=10)」による交差検証を行い、λの値によって、MSEの値がどのように変化するのか確認する。</p>
+<p>4.predict関数を用いて、すべてのデータに対する、lambda=lambda.minのときの理論値を求め、理論値と観測値との残差を求めて、残差評価を行う。</p>
+<h4 id="s162">実行結果と確認</h4>
+<h5 id="s163">(2-2-1)ラッソ回帰</h5>
+<p><button class="zoom" aria-label="図32を拡大"><img alt="第11回 図32" width="700" height="498" loading="lazy" src="/figures/b7b70c1a04552121.webp"></button></p>
+<h5 id="s165">(2-2-2)解パスのグラフ</h5>
+<p><button class="zoom" aria-label="図33を拡大"><img alt="第11回 図33" width="1038" height="754" loading="lazy" src="/figures/40ec0b331f5ed63e.webp"></button></p>
+<p>λが大きくなると全ての係数が0に収束している。これは、正則化による影響が強く働いてモデルが0に収束したのだと考えられる。また、モデルが0になることで、不要な変数を除いていることも考えられる。</p>
+<p>λが小さくなると係数が大きくなったり小さくなったりしている。これは、正則化の効果が弱くなり、過剰適合が発生しているためであると考えられる。</p>
+<h5 id="s169">(2-2-3)「k-分割交差検証」による交差検証</h5>
+<p><button class="zoom" aria-label="図34を拡大"><img alt="第11回 図34" width="590" height="556" loading="lazy" src="/figures/ec27eeaa36b9dff3.webp"></button></p>
+<p><button class="zoom" aria-label="図35を拡大"><img alt="第11回 図35" width="1018" height="734" loading="lazy" src="/figures/3c9d134cffde2c23.webp"></button></p>
+<p>作成したグラフの横軸はλの対数値を示しており、縦軸は、平均二乗誤差(MSE)を示していることがわかる。</p>
+<p>λが大きいとMSEの範囲が大きくなり、λが0より大きくなると急激にMSEの範囲が大きくなる。</p>
+<p>λが小さい時、最適な予測モデルに近づくと考えられる。</p>
+<p>lamda.minは最適なモデルとなるλの値である。log(0.06747395)が最適なモデルとなる。</p>
+<h5 id="s176">(2-2-4)lambda=lambda.minのときの理論値を求めて残差評価</h5>
+<p><button class="zoom" aria-label="図36を拡大"><img alt="第11回 図36" width="612" height="242" loading="lazy" src="/figures/038395be2f83a089.webp"></button></p>
+<p><button class="zoom" aria-label="図37を拡大"><img alt="第11回 図37" width="1046" height="702" loading="lazy" src="/figures/bd37c4ae0d48aaa3.webp"></button></p>
+<p>決定係数は0.7315となり、モデルがデータの73.15%説明できていることがわかる。RMSE値は3.1254となり、MAE値は2.4236となった。平均的な予測誤差は約3.1254単位で、平均的な絶対誤差は約2.4236単位である。</p>
+<h3 id="s180">タスク2-3　正則化によるリッジ回帰</h3>
+<h4 id="s181">アプローチ</h4>
+<p>1.glmnet関数を引数alpha=0とし、リッジ回帰を行う。</p>
+<p>2.解パスのグラフを出力し、どのような形状になっているか確認する。</p>
+<p>3.cv.glmnet関数を用いて、「k-分割交差検証(k=10)」による交差検証を行い、λの値によって、MSEの値がどのように変化するのか確認する。</p>
+<p>4.predict関数を用いて、すべてのデータに対する、lambda=lambda.minのときの理論値を求め、理論値と観測値との残差を求めて、残差評価を行う。</p>
+<h5 id="s186">(2-3-1)リッジ回帰</h5>
+<p><button class="zoom" aria-label="図38を拡大"><img alt="第11回 図38" width="566" height="492" loading="lazy" src="/figures/a5edb6e93294d842.webp"></button></p>
+<h5 id="s188">(2-2-2)解パスのグラフ</h5>
+<p><button class="zoom" aria-label="図39を拡大"><img alt="第11回 図39" width="1044" height="740" loading="lazy" src="/figures/89e6c3b3d3d2b823.webp"></button></p>
+<p>λが大きくなると全ての係数が限りなく0に近づく。これは、リッジ回帰はパラメータの二乗和が正則化項として使われるためであり、変数選択には使われない。</p>
+<p>λが小さくなると係数が大きくなったり小さくなったりしている。これは、正則化の効果が弱くなり、過剰適合が発生しているためであると考えられる。</p>
+<p>ラッソ回帰のグラフと比べて、形状が滑らかになっていることが確認できる。</p>
+<h5 id="s193">(2-3-3)「k-分割交差検証」による交差検証</h5>
+<p><button class="zoom" aria-label="図40を拡大"><img alt="第11回 図40" width="1036" height="740" loading="lazy" src="/figures/38714303ca95bed2.webp"></button></p>
+<p><button class="zoom" aria-label="図41を拡大"><img alt="第11回 図41" width="224" height="138" loading="lazy" src="/figures/bc720c8a15e6b22c.webp"></button></p>
+<p>作成したグラフの横軸はλの対数値を示しており、縦軸は、平均二乗誤差(MSE)を示していることがわかる。</p>
+<p>λが大きいとMSEの範囲が大きくなっている。</p>
+<p>λが小さい時、最適な予測モデルに近づくと考えられる。</p>
+<p>lambda_1seの値は2.600128でlambda_minの値は0.4872165であった。点線と比較し、おそらくそれぞれのlamda_1se,lamda_minの対数を取った値が点線として表示されているのだと考えられる。</p>
+<p>lamda_minは、最適なモデルをとるλの値である。log(0.4872165)が最適なモデルをとる点である。</p>
+<h5 id="s201">(2-3-4)lambda=lambda.minのときの理論値を求めて残差評価</h5>
+<p><button class="zoom" aria-label="図42を拡大"><img alt="第11回 図42" width="588" height="238" loading="lazy" src="/figures/7cae829ae523fc8a.webp"></button></p>
+<p>決定係数は0.7125となり、モデルがデータの71.25%説明できていることがわかる。RMSE値は3.2340となり、MAE値は2.4995となった。平均的な予測誤差は約3.2340単位で、平均的な絶対誤差は約2.4995単位である。</p>
+<h3 id="s204">タスク2-4</h3>
+<h4 id="s205">アプローチ</h4>
+<p>1.タスク1，2によって得られた回帰式を、MRSE, MSEを指標に比較する。</p>
+<h4 id="s207">比較表</h4>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>RMSE</td><td>MAE</td></tr><tr><td>sreg</td><td>3.5551</td><td>2.5580</td></tr><tr><td>mreg_all</td><td>3.1061</td><td>2.4215</td></tr><tr><td>mreg_from_upper</td><td>3.1573</td><td>2.4712</td></tr><tr><td>mreg_from_lower</td><td>3.1573</td><td>2.4712</td></tr><tr><td>lasso</td><td>3.1254</td><td>2.4236</td></tr><tr><td>ridge</td><td>3.2340</td><td>2.4995</td></tr></table></div>
+<p>ラッソ回帰とリッジ回帰を比較して、ラッソ回帰の方が、MRSE、 MSE共に低く適切なモデルであることがわかった。</p>
+<p>タスク1とタスク2の6つのモデルをMRSE、 MSEを指標に比較して、最も適切なモデルは、目的変数以外のすべての変数を説明変数とする重回帰分析のモデルであることが確認できる。RMSEとMAEが最も低いという結果から、データを最もよく説明していると考えることができる。このことから不要な変数は無いと考えるのが妥当である。</p>
+<h2 id="s211">タスク5</h2>
+<h3 id="s212">概要</h3>
+<p>タスク3, 4で行ったtidymodelsによる分析を、別のデータで行う。</p>
+<h3 id="s214">タスク5-1</h3>
+<h4 id="s215">アプローチ</h4>
+<p>1.データ(BodyFat.txt)を読み込んで、データの概要を理解する。</p>
+<h4 id="s217">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 6 行</small></summary><pre tabindex="0"><code># データの読み込み (区切り文字はタブ)
+bodyfat &lt;- read.delim(&quot;bodyfat.txt&quot;, sep = &quot;\t&quot;, header = TRUE)
+bodyfat
+# データの概要を表示
+str(bodyfat)
+summary(bodyfat)</code></pre></details>
+<h4 id="s220">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>各列の確認</p>
+<p><button class="zoom" aria-label="図43を拡大"><img alt="第11回 図43" width="1074" height="632" loading="lazy" src="/figures/3bd214351aebd939.webp"></button></p>
+<p>要約</p>
+<p><button class="zoom" aria-label="図44を拡大"><img alt="第11回 図44" width="1860" height="524" loading="lazy" src="/figures/198a48c2a1d0e71b.webp"></button></p>
+<h4 id="s226">解釈</h4>
+<p>・bodyfat.txtを読み込む際に、区切り文字がカンマではなく空白で区切っているため、sep = &quot;\t&quot;でタブで区切られたデータを正しく読み込むことができる。</p>
+<p>・データ概要を把握するために、str関数とsummary関数で概要を把握する。</p>
+<h4 id="s229">確認</h4>
+<p>実行結果から読み込んだデータフレームは250行の観測値、16行の変数列であることがわかった。変数の内容は以下が考えられる。</p>
+<p>Density: 密度（単位はおそらくg/cm³）</p>
+<p>Pct.BF: 体脂肪率（パーセンテージ）</p>
+<p>Age: 年齢（整数）</p>
+<p>Weight: 体重（単位はおそらくポンド）</p>
+<p>Height: 身長（インチ）</p>
+<p>Neck: 首周り（インチ）</p>
+<p>Chest: 胸囲（インチ）</p>
+<p>Abdomen: 腹囲（インチ）</p>
+<p>Waist: ウエスト（インチ）</p>
+<p>Hip: ヒップ（インチ）</p>
+<p>Thigh: 太もも（インチ）</p>
+<p>Knee: 膝周り（インチ）</p>
+<p>Ankle: 足首（インチ）</p>
+<p>Bicep: 上腕（インチ）</p>
+<p>Forearm: 前腕（インチ）</p>
+<p>Wrist: 手首（インチ）</p>
+<p>このデータは身体のあらゆる箇所のデータを測定したものであり、中には体脂肪率のデータがある。体脂肪率と他の測定値との関連を分析し、体脂肪率を予測するモデルを作成する。</p>
+<p>summary関数の結果から各変数の要約統計量を確認できる。</p>
+<h3 id="s249">タスク5-2　タスク5-3</h3>
+<h4 id="s250">アプローチ</h4>
+<p>1.目的変数（Pct.BF）と相関が強い変数を除く。</p>
+<h4 id="s252">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 7 行</small></summary><pre tabindex="0"><code>cor_matrix &lt;- cor(bodyfat)
+print(cor_matrix[&quot;Pct.BF&quot;, ])
+
+# Density列とAbdomen列を除外
+bodyfat_reduced &lt;- subset(bodyfat, select = -c(Density,Abdomen))
+cor_matrix &lt;- cor(bodyfat_reduced)
+print(cor_matrix[&quot;Pct.BF&quot;, ])</code></pre></details>
+<h4 id="s255">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>体脂肪率と相関が高い変数の確認</p>
+<p><button class="zoom" aria-label="図45を拡大"><img alt="第11回 図45" width="1392" height="178" loading="lazy" src="/figures/e88e2668667ce011.webp"></button></p>
+<p>Density列とAbdomen列を除いた後の体脂肪率との相関行列</p>
+<p><button class="zoom" aria-label="図46を拡大"><img alt="第11回 図46" width="1228" height="176" loading="lazy" src="/figures/479cf329543cfb8a.webp"></button></p>
+<h4 id="s261">解釈</h4>
+<p>・まず、cor関数でbodyfatの全変数間の相関関係を計算する。Ptc.BFを指定して、体脂肪率と他の変数とのそうかん相関係数を表示し、相関が高い変数を確認する。</p>
+<p>・目的変数（Pct.BF）と相関が最も強い変数と二番目に強い変数を除く。Density列とAbdomen列を除外する。</p>
+<h4 id="s264">確認</h4>
+<p>実行結果からDensity列とAbdomen列を除いた後の体脂肪率との相関行列では、二つの変数が除かれていて、除かれた変数はDensityとAbdomenであることが確認できる。</p>
+<h3 id="s266">週次課題において追加で実施・確認・考察する内容</h3>
+<p><b>1. </b>タスク３、４で行った方法を元に、下に示す回帰モデルを作り、結果を評価し、どのモデルが良いのかについて考察する。</p>
+<p><b>2. </b>訓練データに基づき回帰モデルを作成し、テストデータだけで評価する。特に、過学習を起こしていないかどうかについて確認すること。</p>
+<p><b>3. </b>１．すべての説明変数を使用した重回帰モデル</p>
+<p><b>4. </b>２．ラッソ回帰モデル（λ(penalty)の値を交差検証を用いて最適化したもの）</p>
+<p><b>5. </b>３．リッジ回帰モデル（λ(penalty)の値を交差検証を用いて最適化したもの）</p>
+<h4 id="s272">すべての説明変数を使用した重回帰モデル</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 36 行</small></summary><pre tabindex="0"><code># 訓練データとテストデータの分割
+set.seed(1) # 再現性のための乱数シード
+bodyfat_split &lt;- initial_split(bodyfat, prop = 0.75)
+train_data &lt;- training(bodyfat_split)
+test_data &lt;- testing(bodyfat_split)
+
+# レシピの作成
+rec &lt;- recipe(Pct.BF ~ ., data = train_data)
+
+#全説明変数を使用した重回帰モデル
+lm_model &lt;- linear_reg() %&gt;%
+  set_engine(&quot;lm&quot;)
+
+lm_wf &lt;- workflow() %&gt;%
+  add_recipe(rec) %&gt;%
+  add_model(lm_model)
+
+lm_fit &lt;- lm_wf %&gt;%
+  fit(data = train_data)
+
+lm_pred &lt;- predict(lm_fit, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+lm_metrics &lt;- metrics(lm_pred, truth = Pct.BF, estimate = .pred)
+lm_metrics
+
+#残差プロット　重回帰モデル
+lm_pred &lt;- lm_pred %&gt;%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(lm_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = &quot;重回帰（全部を説明変数にする）&quot;, x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)</code></pre></details>
+<h4 id="s275">ラッソ回帰モデル</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 39 行</small></summary><pre tabindex="0"><code>#ラッソ回帰モデル###########################
+lasso_model &lt;- linear_reg(penalty = tune(), mixture = 1) %&gt;%
+  set_engine(&quot;glmnet&quot;)
+
+grid &lt;- grid_regular(penalty(), levels = 50)
+cv_folds &lt;- vfold_cv(train_data, v = 10)
+
+lasso_wf &lt;- workflow() %&gt;%
+  add_recipe(rec) %&gt;%
+  add_model(lasso_model)
+
+tuned_lasso &lt;- tune_grid(
+  lasso_wf,
+  resamples = cv_folds,
+  grid = grid,
+  control = control_grid(save_pred = TRUE)
+)
+
+best_lambda_lasso &lt;- select_best(tuned_lasso, metric = &quot;rmse&quot;)
+
+final_lasso &lt;- finalize_workflow(lasso_wf, best_lambda_lasso) %&gt;%
+  fit(data = train_data)
+
+lasso_pred &lt;- predict(final_lasso, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+lasso_metrics &lt;- metrics(lasso_pred, truth = Pct.BF, estimate = .pred)
+lasso_metrics
+
+#残差プロット　ラッソ回帰モデル
+lasso_pred &lt;- lasso_pred %&gt;%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(lasso_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = &quot;ラッソ回帰&quot;, x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)</code></pre></details>
+<h4 id="s278">リッジ回帰モデル</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 36 行</small></summary><pre tabindex="0"><code>#リッジ回帰モデル#####################
+ridge_model &lt;- linear_reg(penalty = tune(), mixture = 0) %&gt;%
+  set_engine(&quot;glmnet&quot;)
+
+ridge_wf &lt;- workflow() %&gt;%
+  add_recipe(rec) %&gt;%
+  add_model(ridge_model)
+
+tuned_ridge &lt;- tune_grid(
+  ridge_wf,
+  resamples = cv_folds,
+  grid = grid,
+  control = control_grid(save_pred = TRUE)
+)
+
+best_lambda_ridge &lt;- select_best(tuned_ridge, metric = &quot;rmse&quot;)
+
+final_ridge &lt;- finalize_workflow(ridge_wf, best_lambda_ridge) %&gt;%
+  fit(data = train_data)
+
+ridge_pred &lt;- predict(final_ridge, new_data = test_data) %&gt;%
+  bind_cols(test_data)
+
+ridge_metrics &lt;- metrics(ridge_pred, truth = Pct.BF, estimate = .pred)
+ridge_metrics
+
+#残差プロット リッジ回帰モデル
+ridge_pred &lt;- ridge_pred %&gt;%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(ridge_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = &quot;リッジ回帰&quot;, x = &quot;理論値&quot;, y = &quot;残差&quot;) +
+  theme_gray(base_family = &quot;HiraKakuPro-W3&quot;)</code></pre></details>
+<p>三つの回帰モデルの比較</p>
+<p>残差評価</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>重回帰モデル</td><td>ラッソ回帰モデル</td><td>リッジ回帰モデル</td></tr><tr><td>rsq_trad</td><td><button class="zoom" aria-label="図47を拡大"><img alt="第11回 図47" width="472" height="140" loading="lazy" src="/figures/4f73bd3fc03b2ba7.webp"></button></td><td><button class="zoom" aria-label="図48を拡大"><img alt="第11回 図48" width="474" height="140" loading="lazy" src="/figures/4c2cd5f3276cacd9.webp"></button></td><td><button class="zoom" aria-label="図49を拡大"><img alt="第11回 図49" width="472" height="138" loading="lazy" src="/figures/703a90afe4202452.webp"></button></td></tr><tr><td>metrics</td><td><button class="zoom" aria-label="図50を拡大"><img alt="第11回 図50" width="466" height="210" loading="lazy" src="/figures/188b93af9c1d376e.webp"></button></td><td><button class="zoom" aria-label="図51を拡大"><img alt="第11回 図51" width="462" height="208" loading="lazy" src="/figures/6ceaf91e4e37f21e.webp"></button></td><td><button class="zoom" aria-label="図52を拡大"><img alt="第11回 図52" width="452" height="208" loading="lazy" src="/figures/9018ab9413df1bc9.webp"></button></td></tr></table></div>
+<p>残差プロット</p>
+<div class="scroll" tabindex="0"><table><tr><td>重回帰モデル</td><td><button class="zoom" aria-label="図53を拡大"><img alt="第11回 図53" width="1366" height="978" loading="lazy" src="/figures/f60a9dd7a6af2b5b.webp"></button></td></tr><tr><td>ラッソ回帰モデル</td><td><button class="zoom" aria-label="図54を拡大"><img alt="第11回 図54" width="1362" height="970" loading="lazy" src="/figures/1a3af153bd181152.webp"></button></td></tr><tr><td>リッジ回帰モデル</td><td><button class="zoom" aria-label="図55を拡大"><img alt="第11回 図55" width="1364" height="978" loading="lazy" src="/figures/f0c1724a5b24aeca.webp"></button></td></tr></table></div>
+<p>三つの回帰モデルを比較してリッジ回帰モデルが最も適しているモデルであることが考えられる。RMSEと決定係数が最も良い値を示しており、全体的な予測性能が最も高いことを示している。ただ、MAEが他と比較し高いことから、一部のデータポイントで予測誤差が大きいことが考えられる。</p>
+<p>正則化しない重回帰モデルと正則化したラッソ回帰モデルとリッジ回帰モデルを比較し、残差評価に大きな違いが見られないので、過学習を起こしている可能性は低いと考えられる。</p>
+<p>残差プロットを比較してラッソ回帰モデルが最も優れていると考えられる。他と比べて、残差の範囲が狭いので、高い予測性能を示していることがわかる。リッジ回帰モデルの残差プロットは予測誤差が大きく、可学習の可能性があると考えられる。</p>
+<p>従って、ラッソ回帰モデルが最も安定した予測性能があるモデルであることが確認できる。</p><div class="pager"><a href="/week-10/">← 第10回</a><a href="/week-12/">→ 第12回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

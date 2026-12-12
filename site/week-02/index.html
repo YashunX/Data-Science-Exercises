@@ -1,0 +1,380 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>プロ野球選手のデータを整える | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>プロ野球選手のデータを整える</h1><div>基礎演習S　第2回週次課題レポート</div><div class="meta">2024-04-18　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s2">週次課題の要点</a><a href="#s4">タスク1</a><a href="#s24">タスク2</a><a href="#s113">タスク3</a><a href="#s175">タスク4</a><a href="#s197">タスク5</a><a href="#s272">タスク6</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-02">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p>データをWebから取得し、表計算ソフトで整理し、CSVファイルとして保存し、その後R言語でデータフレームとして読み込む。そして、春休みの課題で学んだ記述統計の手法を使って、より馴染みのある対象領域のデータを解析し、その内容を説明する。</p>
+<h2 id="s2">週次課題の要点</h2>
+<p>今週の週次課題で重要なことは、対象領域の知識を活かして分析を行うことである。野球のデータを扱うため、野球に関する知識からデータを理解し、分析を行うことが重要であると考える。</p>
+<h3 id="s4">タスク1</h3>
+<h4 id="s5">概要</h4>
+<p>スプレッドシートに阪神タイガースの支配下選手のデータを整然データとしてまとめる。</p>
+<h4 id="s7">アプローチ</h4>
+<p>1.Googleスプレッドシートを作成する。</p>
+<p>2.阪神タイガースの支配下選手のデータを表にする。</p>
+<h4 id="s10">作成したスプレッドシート</h4>
+<p>作成した表は以下のリンクからCSV形式で閲覧できる。</p>
+<a class="data" href="/data-1/">阪神タイガース 65人 の選手表を開く →</a>
+<h4 id="s13">解釈</h4>
+<p>・この問題では、阪神タイガースの支配下選手のデータを整然データとして表に写すことが求められる。</p>
+<p>・ここで、HTMLデータ内の備考列は整然データにする上で不要なので備考列は取り除く。</p>
+<p>・他にも、支配下選手の中に監督が含まれているが、監督は選手ではないので監督のデータは取り除く。</p>
+<p>・HTMLデータの中で、コピーをするのは支配下選手の、投手、捕手、内野手、外野手のNo.列、選手名列、生年月日列、身長列、体重列、投列、打列である。</p>
+<p>・貼り付ける際にスプレッドシート1Aのセルに特殊貼り付けで値のみを貼り付ける。</p>
+<p>・HTMLデータの中で、支配下選手ごとに区切られているため、新たにポジション列を作成し、ポジションの判定をこの後のタスクでここで行えるようにする。区切られていた行は削除する。</p>
+<p>・ポジション名がかかれた列の名前は選手名という名前の列にする。</p>
+<p>・投手の「ゲラ」はNo.が00である。この解釈として、文字列0と文字列00は違うので、本来ならNo.列は文字列として扱う必要があるが、この課題では、背番号に関した分析を行わないので数値00として扱い、数値00は0として扱われることになる。</p>
+<p>新たに作成したポジション列</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第2回 図1" width="1852" height="580" loading="lazy" src="/figures/4c75e0ec6299ce5d.webp"></button></p>
+<h3 id="s24">タスク2</h3>
+<h4 id="s25">概要</h4>
+<p>スプレッドシートのデータをcsvファイルとして読み込み、阪神タイガーズの選手データに対して分析を行う。</p>
+<h4 id="s27">タスク2-1,タスク2-2</h4>
+<h5 id="s28">アプローチ</h5>
+<p>1.スプレッドシートをcsvファイルとしてダウンロードし、作業用フォルダに移動する。(タスク2-1)</p>
+<p>2.csvファイルをデータフレームとして読み込む。(タスク2-2)</p>
+<h5 id="s31">プログラム</h5>
+<pre tabindex="0"><code>hansin &lt;- read.csv(file = &quot;~/KisoenshuS/阪神選手データ.csv&quot;)
+class(hansin)</code></pre>
+<h5 id="s33">実行結果と解釈</h5>
+<p>・タスク2-1の解釈として、作成したスプレッドシートをcsvファイルとしてダウンロードし、基礎演習Sの作業用フォルダに移動させることが求められる。</p>
+<p>・タスク2-2の解釈として、タスク2-1で保存したcsvファイルをRstudio内で読み込み、読み込んだファイルが、データフレーム構造なのか確認する必要がある。</p>
+<p>実行結果</p>
+<pre tabindex="0"><code>hansin &lt;- read.csv(file = &quot;~/KisoenshuS/阪神選手データ.csv&quot;)の実行結果</code></pre>
+<p><button class="zoom" aria-label="図2を拡大"><img alt="第2回 図2" width="890" height="74" loading="lazy" src="/figures/e4a93d3809fce18f.webp"></button></p>
+<p>ここで、しっかりと読み込まれていることが分かる。</p>
+<pre tabindex="0"><code>class(hansin)の実行結果</code></pre>
+<p><button class="zoom" aria-label="図3を拡大"><img alt="第2回 図3" width="260" height="66" loading="lazy" src="/figures/7af2554e17426154.webp"></button></p>
+<p>ここで、データフレーム型であることが分かる。</p>
+<h4 id="s43">タスク2-3</h4>
+<h5 id="s44">アプローチ</h5>
+<p>1.阪神タイガースの身長と体重に対して、要約統計量を求める。(タスク2-3-a)</p>
+<p>2.阪神タイガースの身長と体重に対して、ggplot2を用いてヒストグラムを作成する。(タスク2-3-a)</p>
+<h5 id="s47">タスク2-3-a</h5>
+<h6 id="s48">プログラム</h6>
+<pre tabindex="0"><code>summary(hansin[-c(1, 2, 3,6,7,8)])
+sapply(hansin[-c(1, 2, 3,6,7,8)],table)#最頻値
+sapply(hansin[-c(1, 2, 3,6,7,8)],sd)#標準偏差
+sapply(hansin[-c(1, 2, 3,6,7,8)],var)#分散</code></pre>
+<h6 id="s50">実行結果と解釈</h6>
+<p>・この問題の解釈として要約統計量を求めるにはまず、summary関数を用いて、最小値、第一四分位数、中央値、平均値、第三四分位数、最大値を求める必要がある。身長と体重だけの要約統計量を求めたいので、[-c(1, 2, 3,6,7,8)]で第1列、第2列、第3列、第6列、第7列、第8列を除いた要約統計量が求められる。以下の要約統計量を求める場合にも体重と身長の列を指定して、要約統計量を求める。</p>
+<p>・次に最頻値を求める。sapply関数を用いて各列ごとに関数を適用させる。[-c(1, 2, 3,6,7,8)]で列を指定し、table関数で最頻値を求める。</p>
+<p>・次に標準偏差を求める。sapply関数を用いて各列ごとに関数を適用させる。[-c(1, 2, 3,6,7,8)]で列を指定し、sd関数で最頻値を求める。</p>
+<p>・次に分散を求める。sapply関数を用いて各列ごとに関数を適用させる。[-c(1, 2, 3,6,7,8)]で列を指定し、var関数で最頻値を求める。</p>
+<pre tabindex="0"><code>summary(hansin[-c(1, 2, 3,6,7,8)])の実行結果</code></pre>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第2回 図4" width="548" height="288" loading="lazy" src="/figures/7bc325af325fb401.webp"></button></p>
+<p>sapply(hansin[-c(1, 2, 3,6,7,8)],table)#最頻値の実行結果</p>
+<p><button class="zoom" aria-label="図5を拡大"><img alt="第2回 図5" width="1226" height="434" loading="lazy" src="/figures/9d5673838fb69678.webp"></button></p>
+<pre tabindex="0"><code>sapply(hansin[-c(1, 2, 3,6,7,8)],sd)#標準偏差の実行結果</code></pre>
+<p><button class="zoom" aria-label="図6を拡大"><img alt="第2回 図6" width="704" height="108" loading="lazy" src="/figures/a63b8adf80686071.webp"></button></p>
+<pre tabindex="0"><code>sapply(hansin[-c(1, 2, 3,6,7,8)],var)#分散の実行結果</code></pre>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第2回 図7" width="666" height="110" loading="lazy" src="/figures/de23721d2cf45a5b.webp"></button></p>
+<p>まとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>身長</td><td>体重</td></tr><tr><td>最小値</td><td>171.0</td><td>67.00</td></tr><tr><td>第一四分位数</td><td>176.0</td><td>79.00</td></tr><tr><td>中央値</td><td>180.0</td><td>84.00</td></tr><tr><td>平均値</td><td>179.9</td><td>84.58</td></tr><tr><td>第三四分位数</td><td>183.0</td><td>88.00</td></tr><tr><td>最大値</td><td>191.0</td><td>119.00</td></tr><tr><td>最頻値</td><td>178</td><td>83</td></tr><tr><td>標準偏差</td><td>4.706634</td><td>9.602884</td></tr><tr><td>分散</td><td>22.15240</td><td>92.21538</td></tr></table></div>
+<h6 id="s65">結果からわかること</h6>
+<p>・体重の第三四分位数から最大値までの範囲が広い。</p>
+<p>・分散から身長のばらつきよりも体重のばらつきが大きい。</p>
+<p>・中央値、平均値、最頻値が近いので、正規分布に近いデータであることが分かる。</p>
+<p>調べて、プロ野球選手の平均年齢は27.1歳であることがわかった。https://www.nikkansports.com/baseball/news/202404220000507.html</p>
+<p>さらに調べて、日本人男性26歳~29歳の平均身長は、171.8cm、平均体重は、70.4cmであることがわかった。</p>
+<p>https://www.rakuten-card.co.jp/minna-money/topic/article_2112_00001/</p>
+<p>・これからわかることは、阪神タイガースの身長の最小値は一般男性の平均身長と同じであることが読み取れる。</p>
+<p>・体重に関しては、一般男性の体重の平均値は、阪神タイガース選手の第一四分位数より小さいことが読み取れる。</p>
+<p>・以上のことからプロ野球選手になるためには、平均的な男性よりも身長や体重が大きいことが必要であることがわかる。</p>
+<h5 id="s75">タスク2-3-b</h5>
+<h6 id="s76">プログラム</h6>
+<details class="code"><summary><span></span><small>R · 17 行</small></summary><pre tabindex="0"><code>library(ggplot2)
+#身長
+ggplot(data = hansin) + 
+  geom_histogram(mapping = aes(x = 身長),
+                 bins = 7, alpha = 0.7, colour = &quot;black&quot;) +
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;hansin height Histgram&quot;) +
+  xlab(&quot;height&quot;) +
+  ylab(&quot;count&quot;)
+#体重
+ggplot(data = hansin) + 
+  geom_histogram(mapping = aes(x = 体重),
+                 bins = 7, alpha = 0.7, colour = &quot;black&quot;) +
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;hansin weight Histgram&quot;) +
+  xlab(&quot;weight&quot;) +
+  ylab(&quot;count&quot;)</code></pre></details>
+<h6 id="s78">実行結果と解釈</h6>
+<p>・この問題の解釈としてまず、ggplot2パッケージを読み込む必要がある。これにより、ggplot2の関数を使うことができる。</p>
+<p>・次にggplot関数のdata引数にhansinデータを指定する。これによりhansinデータを用いたグラフを書くことができる。</p>
+<p>・次にgeom_histgram関数を用いてヒストグラムを作成する。mapping引数にそれぞれの列である身長と体重をマッピングし、bins引数には階級の数を指定している。</p>
+<p>・階級の数はスタージェスの公式（=LOG(n,2)+1）で求めることができ、hansinの場合n=65なのでbinの数は7である。</p>
+<p>・alphaで透明度を指定し、colourでヒストグラムの境界線の色を指定することができる。</p>
+<p>・最後にタイトルとラベルを指定することでヒストグラムを作成することができる。</p>
+<p>身長のヒストグラムの実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第2回 図8" width="1474" height="982" loading="lazy" src="/figures/d4f5174e30e31fd7.webp"></button></p>
+<p>体重のヒストグラムの実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図9を拡大"><img alt="第2回 図9" width="1464" height="970" loading="lazy" src="/figures/48ec07ae5040492c.webp"></button></p>
+<h6 id="s89">結果から分かること</h6>
+<p>・体重は80kgから90kgあたりが突出して多い。</p>
+<p>・体重が120kg以上の選手は存在しない。</p>
+<p>・ヒストグラムだけ見ると体重の方がばらつきが小さいことが分かる。</p>
+<p>・身長が170cm以下の選手は存在しない。</p>
+<h4 id="s94">タスク2-4</h4>
+<h5 id="s95">アプローチ</h5>
+<p>1.投と打の頻度を調べる。</p>
+<p>2.prop.table関数を用いて、それぞれの相対度数を調べる。</p>
+<h5 id="s98">プログラム</h5>
+<details class="code"><summary><span></span><small>R · 6 行</small></summary><pre tabindex="0"><code>#投
+freq1 &lt;- table(hansin$投)
+prop.table(freq1)
+#打
+freq2 &lt;- table(hansin$打)
+prop.table(freq2)</code></pre></details>
+<h5 id="s100">実行結果と解釈</h5>
+<p>・この問題の解釈として、table関数で各要素の出現回数を変数に保存し、保存したものをprop.table関数で相対度数を求める必要がある。</p>
+<p>・まず、table関数を用いて投と打の各列の出現回数をfreq変数に保存する。</p>
+<p>・次に、prop.table関数を用いて保存したfreq変数を引数として相対度数を求める。</p>
+<pre tabindex="0"><code>#投
+freq1 &lt;- table(hansin$投)
+prop.table(freq1)の実行結果</code></pre>
+<p><button class="zoom" aria-label="図10を拡大"><img alt="第2回 図10" width="504" height="206" loading="lazy" src="/figures/fe23fa608fa45600.webp"></button></p>
+<pre tabindex="0"><code>#打
+freq2 &lt;- table(hansin$打)
+prop.table(freq2)の実行結果</code></pre>
+<p><button class="zoom" aria-label="図11を拡大"><img alt="第2回 図11" width="476" height="208" loading="lazy" src="/figures/85aaca4dcfc3e860.webp"></button></p>
+<p>まとめると以下のようになる。</p>
+<pre tabindex="0"><code>投の相対度数</code></pre>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>右投げ</td><td>左投げ</td></tr><tr><td>相対度数</td><td>0.8</td><td>0.2</td></tr></table></div>
+<pre tabindex="0"><code>打の相対度数</code></pre>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>右打ち</td><td>左打ち</td><td>左右打ち</td></tr><tr><td>相対度数</td><td>0.58461538</td><td>0.40000000</td><td>0.01538462</td></tr></table></div>
+<h3 id="s113">タスク3</h3>
+<h4 id="s114">概要</h4>
+<p>阪神タイガースの選手データに対してポジション別の身長と体重に対して分析を行う。</p>
+<h4 id="s116">タスク3-1</h4>
+<h5 id="s117">アプローチ</h5>
+<p>1.阪神タイガースのポジション別の身長と体重に対して、要約統計量を求める。(タスク3-1-a)</p>
+<p>2.阪神タイガースのポジション別の身長と体重に対して、ggplot2を用いて箱ひげ図を作成する。(タスク3-2-a)</p>
+<h5 id="s120">タスク3-1-a</h5>
+<h6 id="s121">プログラム</h6>
+<details class="code"><summary><span></span><small>R · 19 行</small></summary><pre tabindex="0"><code>#身長の要約統計量
+tapply(hansin$身長,hansin$ポジション,summary)
+#最頻値
+freq_table &lt;- tapply(hansin$身長, hansin$ポジション, table)
+sapply(freq_table, function(x) names(x[x == max(x)]))
+#標準偏差
+tapply(hansin$身長,hansin$ポジション,sd)
+#分散
+tapply(hansin$身長,hansin$ポジション,var)
+
+#体重の要約統計量
+tapply(hansin$体重,hansin$ポジション,summary)
+#最頻値
+freq_table &lt;- tapply(hansin$体重, hansin$ポジション, table)
+sapply(freq_table, function(x) names(x[x == max(x)]))
+#標準偏差
+tapply(hansin$体重,hansin$ポジション,sd)
+#分散
+tapply(hansin$体重,hansin$ポジション,var)</code></pre></details>
+<h6 id="s123">実行結果と解釈</h6>
+<p>・この問題の解釈として要約統計量を求めるにはまず、summary関数を用いて、最小値、第一四分位数、中央値、平均値、第三四分位数、最大値を求める必要がある。ポジション別の身長と体重の要約統計量を求めたいので、tapply関数を用いる。tapply関数を用いて、hansinデータのポジション別でグループ分けし身長列(体重列)に対してsummary関数を用いることで要約統計量が求められる。</p>
+<p>・次に最頻値を求める。まず、summary関数のときと同じようにtapply関数を用いてポジション別にtable関数を適用したものをfreq_table変数に保存する。そして、保存したfreq_table変数に各要素に対して頻度が一番大きい要素を求める関数function(x) names(x[x == max(x)])をsapply関数を用いて適用させることで最頻値を求めることができる。</p>
+<p>・次に標準偏差を求める。tapply関数を用いて、hansinデータのポジション別でグループ分けし身長列(体重列)に対してsd関数を用いることで要約統計量が求められる。</p>
+<p>・次に分散を求める。tapply関数を用いて、hansinデータのポジション別でグループ分けし身長列(体重列)に対してvar関数を用いることで要約統計量が求められる。</p>
+<p>実行結果は以下の通りである。</p>
+<p>身長の要約統計量</p>
+<p><button class="zoom" aria-label="図12を拡大"><img alt="第2回 図12" width="736" height="604" loading="lazy" src="/figures/5ac2f69ff5e9fa36.webp"></button></p>
+<p><button class="zoom" aria-label="図13を拡大"><img alt="第2回 図13" width="856" height="502" loading="lazy" src="/figures/28080013f5e22b75.webp"></button></p>
+<p><button class="zoom" aria-label="図14を拡大"><img alt="第2回 図14" width="594" height="150" loading="lazy" src="/figures/210c7e6e8ce52d80.webp"></button></p>
+<p><button class="zoom" aria-label="図15を拡大"><img alt="第2回 図15" width="620" height="148" loading="lazy" src="/figures/498aa13e9191184f.webp"></button></p>
+<p>体重の要約統計量</p>
+<p><button class="zoom" aria-label="図16を拡大"><img alt="第2回 図16" width="708" height="598" loading="lazy" src="/figures/30ee1e6744945d9b.webp"></button></p>
+<p><button class="zoom" aria-label="図17を拡大"><img alt="第2回 図17" width="874" height="494" loading="lazy" src="/figures/001e9dd6839fe1db.webp"></button></p>
+<p><button class="zoom" aria-label="図18を拡大"><img alt="第2回 図18" width="596" height="146" loading="lazy" src="/figures/6af58ef20937b9f3.webp"></button></p>
+<p><button class="zoom" aria-label="図19を拡大"><img alt="第2回 図19" width="598" height="134" loading="lazy" src="/figures/524ac1823bca1c46.webp"></button></p>
+<h6 id="s139">結果のまとめ</h6>
+<p>結果をまとめると以下のようになる。</p>
+<p>身長の要約統計量</p>
+<div class="scroll" tabindex="0"><table><tr><td>身長</td><td>内野手</td><td>外野手</td><td>投手</td><td>捕手</td></tr><tr><td>最小値</td><td>171.0</td><td>171.0</td><td>174.0</td><td>172.0</td></tr><tr><td>第一四分位数</td><td>176.0</td><td>176.8</td><td>178.0</td><td>173.0</td></tr><tr><td>中央値</td><td>178.0</td><td>181.0</td><td>182.0</td><td>173.0</td></tr><tr><td>平均値</td><td>178.6</td><td>180.4</td><td>181.4</td><td>174.9</td></tr><tr><td>第三四分位数</td><td>181.0</td><td>183.5</td><td>184.0</td><td>176.5</td></tr><tr><td>最大値</td><td>187.0</td><td>189.0</td><td>191.0</td><td>180.0</td></tr><tr><td>最頻値</td><td>178</td><td>176,183,185</td><td>183</td><td>173</td></tr><tr><td>標準偏差</td><td>3.996427</td><td>5.017394</td><td>4.439800 </td><td>2.911390</td></tr><tr><td>分散</td><td>15.97143</td><td>25.17424</td><td>19.71183</td><td>8.47619</td></tr></table></div>
+<p>体重の要約統計量</p>
+<div class="scroll" tabindex="0"><table><tr><td>体重</td><td>内野手</td><td>外野手</td><td>投手</td><td>捕手</td></tr><tr><td>最小値</td><td>67.00</td><td>69.00</td><td>71.00</td><td>75.00</td></tr><tr><td>第一四分位数</td><td>73.50</td><td>83.00</td><td>82.00</td><td>79.50</td></tr><tr><td>中央値</td><td>78.00</td><td>88.00</td><td>86.00</td><td>80.00</td></tr><tr><td>平均値</td><td>79.67</td><td>88.67</td><td>86.32</td><td>80.43</td></tr><tr><td>第三四分位数</td><td>84.00</td><td>91.75</td><td>90.50 </td><td>82.00</td></tr><tr><td>最大値</td><td>96.00</td><td>119.00</td><td>109.00</td><td>85.00</td></tr><tr><td>最頻値</td><td>76,78</td><td>88</td><td>87</td><td>80</td></tr><tr><td>標準偏差</td><td>9.551863</td><td>13.309828</td><td>7.816167</td><td>3.309438</td></tr><tr><td>分散</td><td>91.23810</td><td>177.15152</td><td>61.09247</td><td>10.95238</td></tr></table></div>
+<h5 id="s145">タスク3-1-b</h5>
+<h6 id="s146">プログラム</h6>
+<details class="code"><summary><span></span><small>R · 9 行</small></summary><pre tabindex="0"><code>#箱ひげ図
+ggplot(data = hansin) + 
+  geom_boxplot(aes(x = ポジション, fill = ポジション, y = 身長)) +
+  labs(title = &quot;NE23-1144A&quot;) +
+  theme_bw(base_family = &quot;HiraKakuProN-W3&quot;)
+ggplot(data = hansin) + 
+  geom_boxplot(aes(x = ポジション, fill = ポジション, y = 体重)) +
+  labs(title = &quot;NE23-1144A&quot;) +
+  theme_bw(base_family = &quot;HiraKakuProN-W3&quot;)</code></pre></details>
+<h6 id="s148">実行結果と解釈</h6>
+<p>・この問題の解釈としてまず、ggplot関数のdata引数にhansinデータを指定する。これによりhansinデータを用いたグラフを書くことができる。</p>
+<p>・次にgeom_boxplot関数を用いて箱ひげ図を作成する。x軸にはポジションを指定し、fillの引数をポジションにすることでポジションごとに色をつける。</p>
+<p>・y軸には身長(体重)を指定することで身長(体重)に基づいた箱ひげ図を作成することができる。</p>
+<p>・次にタイトルを指定することで学籍番号をタイトルにつけることができる。</p>
+<p>・この際にグラフ内の日本語が四角で表示されるため、theme_bw関数を用いて、プロットのテーマを白黒にし、base_familyの引数をHiraKakuProN-W3とし、HiraKakuProN-W3フォントを指定することで、日本語に対応させることができる。</p>
+<p>実行結果は以下の通りである。</p>
+<p>身長の箱ひげ図</p>
+<p><button class="zoom" aria-label="図20を拡大"><img alt="第2回 図20" width="1448" height="978" loading="lazy" src="/figures/45a2460a4a5bb9a0.webp"></button></p>
+<p>体重の箱ひげ図</p>
+<p><button class="zoom" aria-label="図21を拡大"><img alt="第2回 図21" width="1440" height="984" loading="lazy" src="/figures/83abe96c12dee38d.webp"></button></p>
+<h4 id="s159">タスク3-2</h4>
+<h5 id="s160">アプローチ</h5>
+<p>1.subset関数を用いて、ポジションが投手の行を抽出する。</p>
+<p>2抽出したものを用いて、ヒストグラムを作成する。</p>
+<h5 id="s163">プログラム</h5>
+<details class="code"><summary><span></span><small>R · 7 行</small></summary><pre tabindex="0"><code>toshu &lt;- subset(hansin,ポジション == &quot;投手&quot;)
+ggplot(data = toshu) + 
+  geom_histogram(mapping = aes(x = 身長),
+                 bins = 5, alpha = 0.7, colour = &quot;black&quot;) +
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;Hansin Pitcher Height Histgram&quot;) +
+  theme_bw(base_family = &quot;HiraKakuProN-W3&quot;)</code></pre></details>
+<h5 id="s165">実行結果と解釈</h5>
+<p>・この問題の解釈としてまず、subset関数を用いてhansinデータのポジションが投手の行を抽出し、変数toshuに代入する。</p>
+<p>・次にヒストグラムを作成する。ggplot関数のdata引数に抽出したtoshuを指定する。これによりtoshuを用いたグラフを書くことができる。</p>
+<p>・次にgeom_histgram関数を用いてヒストグラムを作成する。mapping引数にx軸は身長をマッピングし、bins引数には階級の数を指定する。</p>
+<p>・階級の数はスタージェスの公式（=LOG(n,2)+1）で求めることができ、hansinの場合n=31なのでbinの数は5である。</p>
+<p>・alphaで透明度を指定し、colourでヒストグラムの境界線の色を指定することができる。</p>
+<p>・次にタイトルを指定することで学籍番号をタイトルにしたヒストグラムを作成することができる。</p>
+<p>・この際にグラフ内の日本語が四角で表示されるため、theme_bw関数を用いて、プロットのテーマを白黒にし、base_familyの引数をHiraKakuProN-W3とし、HiraKakuProN-W3フォントを指定することで、日本語に対応させることができる。</p>
+<p>実行結果は以下の通りになる。</p>
+<p><button class="zoom" aria-label="図22を拡大"><img alt="第2回 図22" width="1464" height="972" loading="lazy" src="/figures/59a19761d18fef98.webp"></button></p>
+<h3 id="s175">タスク4</h3>
+<h4 id="s176">概要</h4>
+<p>スプレッドシートにセリーグの６球団の支配下選手のデータを整然データとしてまとめる。</p>
+<h4 id="s178">アプローチ</h4>
+<p>1.Googleスプレッドシートを作成する。</p>
+<p>2.セリーグの６球団の支配下選手データを表にする。</p>
+<p>3.csvファイルとして読み込み、</p>
+<h4 id="s182">作成したスプレッドシート</h4>
+<p>作成した表は以下のリンクからCSV形式で閲覧できる。</p>
+<a class="data" href="/data-2/">セ・リーグ6球団 398人 の選手表を開く →</a>
+<h4 id="s185">解釈</h4>
+<p>・この問題では、セリーグ全球団の選手データを整然データとして一つのスプレッドシートにまとめることが求められる。</p>
+<p>・整然データとしてまとめるには、タスク１で行ったようにポジション列はそのままで、球団を判定するための「チーム列」を新たに作成し、その列にはそれぞれの所属球団を指定する。</p>
+<p>・各球団の選手データを順番に貼り付けていくことで、すべての球団のデータをまとめる。まず、阪神の選手データを貼り付け、その下にカープの選手データを続け、巨人の選手データを貼り付ける。このような手順を全球団分行う。</p>
+<p>新たに作成したチーム列</p>
+<p><button class="zoom" aria-label="図23を拡大"><img alt="第2回 図23" width="1980" height="572" loading="lazy" src="/figures/3c638fe03cb199ba.webp"></button></p>
+<h4 id="s191">csvファイルとしての読み込み</h4>
+<p>データフレームとして読み込んだコードは以下の通りである。</p>
+<pre tabindex="0"><code>cl &lt;- read.csv(file = &quot;~/KisoenshuS/CL.csv&quot;)
+class(cl)</code></pre>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図24を拡大"><img alt="第2回 図24" width="676" height="104" loading="lazy" src="/figures/9a8be3e9d3459b8c.webp"></button></p>
+<p>実行結果から読み込んだデータはデータフレームとして読み込むことができたことがわかる。</p>
+<h3 id="s197">タスク5</h3>
+<h4 id="s198">概要</h4>
+<p>セリーグの支配下選手のデータフレームを用いて、分析を行う。</p>
+<h4 id="s200">タスク5-1</h4>
+<h5 id="s201">アプローチ</h5>
+<p>1.クロス集計(table関数)を用いて球団とポジションの組み合わせごとの人数を求める。</p>
+<p>2.クロス集計(table関数)を用いて投打の左右の組み合わせごとの人数と割合を求める。</p>
+<h5 id="s204">タスク5-1-1</h5>
+<h6 id="s205">プログラム</h6>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>table(cl$チーム,cl$ポジション)</code></pre>
+<h6 id="s208">実行結果と解釈</h6>
+<p>・この問題の解釈として、table関数を用いてクロス集計を行うことが求められる。</p>
+<p>・table関数の引数にデータフレームclのチーム列とポジション列を指定することで各チームとポジションの組み合わせに関するクロス集計表を作成することができる。</p>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図25を拡大"><img alt="第2回 図25" width="764" height="310" loading="lazy" src="/figures/6654c2e828c90db1.webp"></button></p>
+<p>読み取りづらいのでまとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>内野手</td><td>外野手</td><td>投手</td><td>捕手</td></tr><tr><td>カープ</td><td>15</td><td>11</td><td>35</td><td>7</td></tr><tr><td>ヤクルト</td><td>16</td><td>10</td><td>35</td><td>6</td></tr><tr><td>中日ドラゴンズ</td><td>16</td><td>13</td><td>32</td><td>6</td></tr><tr><td>巨人</td><td>13</td><td>11</td><td>36</td><td>6</td></tr><tr><td>横浜DeNAベイスターズ</td><td>13</td><td>11</td><td>34</td><td>7</td></tr><tr><td>阪神</td><td>15</td><td>12</td><td>31</td><td>7</td></tr></table></div>
+<h5 id="s215">タスク5-1-2</h5>
+<h6 id="s216">プログラム</h6>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>table(cl$投,cl$打)#行が投、列が打
+freq &lt;- table(cl$投,cl$打)
+prop.table(freq)#行が投、列が打</code></pre>
+<h6 id="s219">実行結果と解釈</h6>
+<p>・この問題の解釈として、投打の左右の組み合わせごとの人数は、タスク5-1-1と同じようにtable関数を用いてクロス集計を行うことが求められる。</p>
+<p>・table関数の引数にデータフレームclの投列と打列を指定することで投と打の組み合わせに関するクロス集計表を作成することができる。</p>
+<p>・次に割合を求めるには、それぞれの組み合わせの相対度数を求めることで投打の組み合わせごとの割合を求めることができる。</p>
+<p>・table関数で各要素の出現回数をfreq変数に保存し、保存したものをprop.table関数の引数にすることで相対度数を求めることができる。</p>
+<p>実行結果は以下の通りである。</p>
+<p>投打の左右の組み合わせごとの人数</p>
+<p><button class="zoom" aria-label="図26を拡大"><img alt="第2回 図26" width="488" height="182" loading="lazy" src="/figures/c8dba829e4f09588.webp"></button></p>
+<p>投打の左右の組み合わせごとの割合</p>
+<p><button class="zoom" aria-label="図27を拡大"><img alt="第2回 図27" width="600" height="212" loading="lazy" src="/figures/5144fa5e8186c3ef.webp"></button></p>
+<h4 id="s229">タスク5-2</h4>
+<h5 id="s230">アプローチ</h5>
+<p>1.tapply関数を用いて球団・ポジションごとの平均身長と平均体重を求める。</p>
+<p>2.tapply関数を用いて球団・ポジションごとの身長の中央値と体重の中央値を求める。</p>
+<h5 id="s233">タスク5-2-1</h5>
+<h6 id="s234">プログラム</h6>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 6 行</small></summary><pre tabindex="0"><code>#平均身長
+tapply(cl$身長,
+       list(cl$チーム,cl$ポジション),mean)
+#平均体重
+tapply(cl$体重,
+       list(cl$チーム,cl$ポジション),mean)</code></pre></details>
+<h6 id="s237">実行結果と解釈</h6>
+<p>・この問題の解釈として二つ以上のカテゴリに分けて集計値を得ることが必要である。</p>
+<p>・一つ目の引数にtapply関数を用いて、身長（もしくは体重）を指定し、身長を集計対象とする。</p>
+<p>・二つ目の引数にlist関数を用いて、チームのカテゴリとポジションのカテゴリに分けて集計値を得ることができる。</p>
+<p>・三つ目の引数にmeanを指定することで、mean関数を適用させ、平均値の集計値を得ることができる。</p>
+<p>実行結果は以下の通りである。</p>
+<p>球団・ポジションごとの平均身長</p>
+<p><button class="zoom" aria-label="図28を拡大"><img alt="第2回 図28" width="828" height="348" loading="lazy" src="/figures/925191d4282e26d1.webp"></button></p>
+<p>球団・ポジションごとの平均身長</p>
+<p><button class="zoom" aria-label="図29を拡大"><img alt="第2回 図29" width="822" height="342" loading="lazy" src="/figures/e038c49afafceab9.webp"></button></p>
+<p>読み取りづらいのでまとめると以下のようになる。</p>
+<p>球団・ポジションごとの平均身長</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>内野手</td><td>外野手</td><td>投手</td><td>捕手</td></tr><tr><td>カープ</td><td>177.6000</td><td>181.2727</td><td>182.3429</td><td>177.7143</td></tr><tr><td>ヤクルト</td><td>180.6250</td><td>178.1000</td><td>181.2857</td><td>176.8333</td></tr><tr><td>中日ドラゴンズ</td><td>178.9375</td><td>180.2308</td><td>182.0938</td><td>179.1667</td></tr><tr><td>巨人</td><td>179.7692</td><td>177.8182</td><td>183.8611</td><td>179.3333</td></tr><tr><td>横浜DeNAベイスターズ</td><td>176.4615</td><td>180.1818</td><td>180.8824</td><td>178.7143</td></tr><tr><td>阪神</td><td>178.6000 </td><td>180.4167</td><td>181.3871</td><td>174.8571</td></tr></table></div>
+<p>球団・ポジションごとの平均体重</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>内野手</td><td>外野手</td><td>投手</td><td>捕手</td></tr><tr><td>カープ</td><td>85.46667</td><td>90.09091</td><td>89.74286</td><td>90.57143</td></tr><tr><td>ヤクルト</td><td>85.93750</td><td>82.70000</td><td>86.77143</td><td>83.16667</td></tr><tr><td>中日ドラゴンズ</td><td>85.37500</td><td>86.38462</td><td>88.34375</td><td>87.83333</td></tr><tr><td>巨人</td><td>83.38462 </td><td>84.72727</td><td>88.36111 </td><td>87.33333</td></tr><tr><td>横浜DeNAベイスターズ</td><td>82.76923</td><td>84.54545</td><td>85.11765</td><td>86.57143</td></tr><tr><td>阪神</td><td>79.66667</td><td>88.66667</td><td>86.32258</td><td>80.42857</td></tr></table></div>
+<h5 id="s252">タスク5-2-2</h5>
+<h6 id="s253">プログラム</h6>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 6 行</small></summary><pre tabindex="0"><code>#身長の中央値
+tapply(cl$身長,
+       list(cl$チーム,cl$ポジション),median)
+#体重の中央値
+tapply(cl$体重,
+       list(cl$チーム,cl$ポジション),median)</code></pre></details>
+<h6 id="s256">実行結果と解釈</h6>
+<p>・球団・ポジションごとの身長（もしくは体重）の中央値と体重の中央値を求める手順はタスク5-2-1とほとんど同じである。</p>
+<p>・この問題の解釈として二つ以上のカテゴリに分けて集計値を得ることが必要である。</p>
+<p>・一つ目の引数にtapply関数を用いて、身長（もしくは体重）を指定し、身長を集計対象とする。</p>
+<p>・二つ目の引数にlist関数を用いて、チームのカテゴリとポジションのカテゴリに分けて集計値を得ることができる。</p>
+<p>・三つ目の引数にmeanを指定することで、median関数を適用させ、中央値の集計値を得ることができる。</p>
+<p>実行結果は以下の通りである。</p>
+<p>球団・ポジションごとの身長の中央値</p>
+<p><button class="zoom" aria-label="図30を拡大"><img alt="第2回 図30" width="670" height="352" loading="lazy" src="/figures/5386c81429a0b47c.webp"></button></p>
+<p>球団・ポジションごとの体重の中央値</p>
+<p><button class="zoom" aria-label="図31を拡大"><img alt="第2回 図31" width="658" height="354" loading="lazy" src="/figures/6fe794074a60f2bb.webp"></button></p>
+<p>読み取りづらいのでまとめると以下のようになる。</p>
+<p>球団・ポジションごとの身長の中央値</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>内野手</td><td>外野手</td><td>投手</td><td>捕手</td></tr><tr><td>カープ</td><td>178.0</td><td>181</td><td>180</td><td>177.0</td></tr><tr><td>ヤクルト</td><td>180.5</td><td>176</td><td>182</td><td>177.0</td></tr><tr><td>中日ドラゴンズ</td><td>180.0</td><td>180</td><td>181</td><td>180.5</td></tr><tr><td>巨人</td><td>179.0</td><td>180</td><td>185</td><td>178.5</td></tr><tr><td>横浜DeNAベイスターズ</td><td>177.0</td><td>180</td><td>181</td><td>179.0</td></tr><tr><td>阪神</td><td>178.0</td><td>181</td><td>182</td><td>173.0</td></tr></table></div>
+<p>球団・ポジションごとの体重の中央値</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>内野手</td><td>外野手</td><td>投手</td><td>捕手</td></tr><tr><td>カープ</td><td>85</td><td>86.0</td><td>88.0</td><td>91.0</td></tr><tr><td>ヤクルト</td><td>84</td><td>80.5</td><td>86.0</td><td>81.5</td></tr><tr><td>中日ドラゴンズ</td><td>86</td><td>85.0</td><td>86.5</td><td>86.5</td></tr><tr><td>巨人</td><td>82</td><td>85.0</td><td>86.5</td><td>88.0</td></tr><tr><td>横浜DeNAベイスターズ</td><td>83</td><td>85.0</td><td>83.5</td><td>87.0</td></tr><tr><td>阪神</td><td>78</td><td>88.0</td><td>86.0</td><td>80.0</td></tr></table></div>
+<h3 id="s272">タスク6</h3>
+<h4 id="s273">概要</h4>
+<p>セリーグの支配下選手のデータフレームを用いて、身長と体重の関係に関する分析を行う。</p>
+<h4 id="s275">タスク6-1</h4>
+<h5 id="s276">アプローチ</h5>
+<p>1.ggplot関数を用いて身長と体重との関係を表す散布図を作成する。</p>
+<h5 id="s278">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 6 行</small></summary><pre tabindex="0"><code>#散布図
+ggplot(data = cl) +
+  geom_point(aes(x = 身長, y = 体重)) + 
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;身長と体重の散布図&quot;) +
+  theme_bw(base_family = &quot;HiraKakuProN-W3&quot;)</code></pre></details>
+<h5 id="s281">実行結果と解釈</h5>
+<p>・この問題の解釈としてまず、ggplot関数のdata引数にclを指定する。これによりclを用いたグラフを書くことができる。</p>
+<p>・次にgeom_point関数を用いて散布図を作成する。x軸には身長を指定し、y軸には体重を指定する。</p>
+<p>・次にタイトルを指定することで学籍番号をタイトルにしたヒストグラムを作成することができる。</p>
+<p>・この際にグラフ内の日本語が四角で表示されるため、theme_bw関数を用いて、プロットのテーマを白黒にし、base_familyの引数をHiraKakuProN-W3とし、HiraKakuProN-W3フォントを指定することで、日本語に対応させることができる。</p>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図32を拡大"><img alt="第2回 図32" width="1468" height="980" loading="lazy" src="/figures/58b3a0b62e89414d.webp"></button></p>
+<h4 id="s288">タスク6-2</h4>
+<h5 id="s289">アプローチ</h5>
+<p>1.cor関数を用いて身長と体重との相関係数を求める。</p>
+<h5 id="s291">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>#身長と体重の相関係数</code></pre>
+<p>cor(x = cl$身長, y = cl$体重)</p>
+<h5 id="s295">実行結果と解釈</h5>
+<p>・この問題の解釈として、相関係数を求めるにはcor関数を用いることが考えられる。</p>
+<p>・cor関数の第一引数をclデータの身長列とし、第二引数をclデータの体重列とすることで相関係数を求めることができる。</p>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図33を拡大"><img alt="第2回 図33" width="450" height="102" loading="lazy" src="/figures/309d3ac214a075fb.webp"></button></p><div class="pager"><a href="/week-01/">← 第1回</a><a href="/week-03/">→ 第3回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

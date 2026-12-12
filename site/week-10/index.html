@@ -1,0 +1,449 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>シラバスから似た科目を探す | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>シラバスから似た科目を探す</h1><div>基礎演習S　第10回週次課題レポート</div><div class="meta">2024-06-20　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s3">週次課題の要点</a><a href="#s5">タスク0</a><a href="#s14">タスク1</a><a href="#s86">タスク2</a><a href="#s222">タスク3</a><a href="#s237">タスク4</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-10">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p><b>1. </b>テキスト解析をする上で必要となる前処理について理解し、実践できるようにする。</p>
+<p><b>2. </b>テキスト文書間の関連を推測する方法を理解し、実践できるようにする。</p>
+<h2 id="s3">週次課題の要点</h2>
+<p>週次課題で重要なことは、「ストップワード」という概念を理解し、ストップワードを除去することで、単語の重要度を高くしてより正確な分析を行えるようにすることであると考える。</p>
+<h2 id="s5">タスク0</h2>
+<p>ここでは、前回作成したcsvファイルをデータフレームとして読み込む。</p>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>library(readr)
+df_subtable &lt;- read_csv(&quot;sub_table1&amp;2.csv&quot;)</code></pre>
+<p>df_subtable</p>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第10回 図1" width="1612" height="558" loading="lazy" src="/figures/623565953dddd7f6.webp"></button></p>
+<p>実行結果からtibble型のデータフレームが作成されていることが確認でき、354行*4列のため、しっかりデータフレームとして読み込まれていることが確認できる。</p>
+<p>また、このcsvファイルは自分のものである。</p>
+<h2 id="s14">タスク1</h2>
+<h3 id="s15">概要</h3>
+<p>ここでは、テキスト解析の前処理として「同じ講義内容を持つ」シラバスページを削除する。</p>
+<h3 id="s17">タスク1-1</h3>
+<h4 id="s18">アプローチ</h4>
+<p>1.「2018年以前入学者用の科目名一覧データ」のスプレッドシートを、csvファイルとしてダウンロードする。</p>
+<p>2.ダウンロードしたcsvファイルをRで読み込む。</p>
+<h4 id="s21">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>old_subj &lt;- read.csv(file=&quot;2018_Curriculum_name.csv&quot;, header=F)
+old_subj</code></pre>
+<h4 id="s24">実行結果</h4>
+<p>実行結果は以下の通りである。(左が読み込んだcsv、右がもとのスプレットシート)</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図2を拡大"><img alt="第10回 図2" width="790" height="834" loading="lazy" src="/figures/c8d1aaacdbdbeabb.webp"></button></td><td><button class="zoom" aria-label="図3を拡大"><img alt="第10回 図3" width="946" height="980" loading="lazy" src="/figures/ca1745e855f2e2f2.webp"></button></td></tr></table></div>
+<h4 id="s27">解釈</h4>
+<p>・このタスクでは、2018年の授業が書かれたデータをcsvファイルとして読み込んでold_subjというに格納する。</p>
+<h4 id="s29">確認</h4>
+<p>実行結果から読み込んだcsvファイルは、スプレットシートのデータと同じ行と列の内容であるため、正しく実行できたと確認できる。</p>
+<h3 id="s31">タスク1-2</h3>
+<h4 id="s32">アプローチ</h4>
+<p>1.講義内容データフレームの科目名列に、タスク1-1で読み込んだ科目名が含まれている行番号をwhich関数を使って、ベクトルに格納する。</p>
+<p>2.作成したベクトルを使って、講義内容データフレームから該当科目を取り除く。</p>
+<h4 id="s35">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 14 行</small></summary><pre tabindex="0"><code># (2a)
+old_subj_rows &lt;- which(df_subtable$subj_names %in% old_subj$V1)
+old_subj_rows #確認用
+print(df_subtable$subj_names[old_subj_rows])
+
+# (2b)
+# 古い科目名の行だけを取り出せるか確認
+tmp &lt;- df_subtable[old_subj_rows,]
+tmp
+# 古い科目名の行を消去
+tmp &lt;- df_subtable[- old_subj_rows,]
+tmp
+# 古い科目名がないか確認
+print(which(tmp$subj_names %in% old_subj$V1))</code></pre></details>
+<h4 id="s38">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>(2a)</p>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第10回 図4" width="1382" height="446" loading="lazy" src="/figures/43eff6ecdcd0e57f.webp"></button></p>
+<p>(2b)</p>
+<p>古い科目名の行だけを取り出した講義内容データフレーム</p>
+<p><button class="zoom" aria-label="図5を拡大"><img alt="第10回 図5" width="1880" height="520" loading="lazy" src="/figures/294ecdb8b47fce64.webp"></button></p>
+<p>古い科目名の行を削除した講義内容データフレーム</p>
+<p><button class="zoom" aria-label="図6を拡大"><img alt="第10回 図6" width="1792" height="528" loading="lazy" src="/figures/88405530eeadb0cd.webp"></button></p>
+<p>古い科目がないかの確認</p>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第10回 図7" width="688" height="66" loading="lazy" src="/figures/b1b8f5930d7ff882.webp"></button></p>
+<h4 id="s49">解釈</h4>
+<p>・2aでは、重複した科目の行番号を抽出して、抽出した行番号を用いて、講義内容データフレームから重複した科目名を出力している。</p>
+<p>・2bでは、古い科目名の行だけを取り出し、取り出した行を用いて、行を削除している。</p>
+<h4 id="s52">確認</h4>
+<p>実行結果から2aでは、old_subj_rowsに重複した行番号をベクトルとして格納されていることが確認できる。</p>
+<p>print(df_subtable$subj_names[old_subj_rows])で重複した行番号の科目名を表示できていることが確認できる。</p>
+<p>2bでは、古い科目名の行だけを取り出した講義内容データフレームは行数が22で、古い科目名の行を削除した講義内容データフレームは行数が332である。したがって、抽出前のデータフレームの総行数は354行（332 + 22 = 354）であり、古い科目名の行を正確に取り出すことができたと考えられる。</p>
+<h3 id="s56">タスク1-3</h3>
+<h4 id="s57">アプローチ</h4>
+<p>1.ハッシュ関数を使って文字列を識別しやすい形式に変換する。</p>
+<p>2.同じハッシュ値がないかを調べて、あったら行番号を保存する。</p>
+<p>3.講義内容データフレームからその行番号の行を削除する。</p>
+<h4 id="s61">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 23 行</small></summary><pre tabindex="0"><code># (3a) 講義内容をsha1でハッシュ化
+install.packages(&quot;openssl&quot;, dependencies = T)
+library(openssl)
+hash_content &lt;- sha1(tmp$講義内容)
+hash_content
+
+# (3b) 同じ内容のものをリスト化
+same_subj_row = c()
+for(i in 2:length(hash_content)) {
+  for(j in 1:(i-1)) {
+    if(hash_content[i] == hash_content[j]) {
+      print (paste0(i , &quot;:&quot; , tmp$subj_names[i],  &quot; &quot;, j, &quot;:&quot;, tmp$subj_names[j]))
+      same_subj_row[length(same_subj_row)+1] = i
+      break
+    }
+  }
+}
+# 重複した番号を除く
+same_subj_row &lt;- unique(same_subj_row)
+
+# (3c) 講義内容が重複している科目名の行を消去
+result1013 &lt;- tmp[- same_subj_row,]
+print(result1013,n=400)</code></pre></details>
+<h4 id="s64">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>3a</p>
+<p>講義内容をハッシュ化したものの一部</p>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第10回 図8" width="1970" height="906" loading="lazy" src="/figures/ea19c7b2e0d4575b.webp"></button></p>
+<p>3b</p>
+<p>同じ講義内容の組み合わせの一部</p>
+<p><button class="zoom" aria-label="図9を拡大"><img alt="第10回 図9" width="1248" height="884" loading="lazy" src="/figures/ed6f6430c7ba0282.webp"></button></p>
+<p>重複した行番号</p>
+<p><button class="zoom" aria-label="図10を拡大"><img alt="第10回 図10" width="1936" height="172" loading="lazy" src="/figures/09b65ca776480c42.webp"></button></p>
+<p>3c</p>
+<p>講義内容が重複した行を削除した講義内容データフレームの一部</p>
+<p><button class="zoom" aria-label="図11を拡大"><img alt="第10回 図11" width="2022" height="948" loading="lazy" src="/figures/c4dd658c4897c549.webp"></button></p>
+<h4 id="s77">解釈</h4>
+<p>・このタスクでは文字数が多いデータをハッシュ値にすることで短くして簡単に比較できるようにすることを目的としている。データをハッシュ値にすることで固定長の値を生成することができるため大きなデータでも同じ内容のデータかどうかを識別することが容易となる。また、別々のデータから同じハッシュ値になることは天文学的な確率であるため誤った比較をする可能性は極めて低いといえる。</p>
+<p>・まず、ハッシュ化するためにsha1関数を用いてsha1アルゴリズムからハッシュ値を計算する。(sha1は衝突の可能性があり、安全性が低いが、それでも衝突の可能性は極めて低いのでここでは度外視する。)</p>
+<p>・次にハッシュ化した講義内容を二重for構文を用いて同じハッシュ値の講義内容がないかを確認し、あったらベクトルsame_subj_rowに行番号を格納する。重複した行番号があった場合、その行番号をunique関数を用いて除く。</p>
+<p>・次に重複した行を講義内容データフレームから削除することで「同じ講義内容を持つ」シラバスページをデータから削除することができる。</p>
+<h4 id="s82">確認</h4>
+<p>実行結果から3aは、タスク1-2で得られた行数の332行分の講義内容のハッシュ値が求められていることが確認できる。</p>
+<p>3bは、同じ講義内容の行番号との組み合わせを求められていることと重複した行番号をベクトルに格納した結果が確認できる。重複した行番号の総数は102である</p>
+<p>3cは、講義内容が重複した行を削除した講義内容のデータフレームで230行であることが確認できる。したがって、抽出前のデータフレームの総行数は332行（230 + 102 = 332）であり、同じ講義内容の科目名行を正確に取り出すことができたと考えられる。</p>
+<h2 id="s86">タスク2</h2>
+<h3 id="s87">概要</h3>
+<p>正規表現(POSIX文字クラスを含む）や、docDF関数の出力から判断できるタームを取り除き、その結果に対して、ワードクラウドや棒グラフを使って視覚化する。　</p>
+<h3 id="s89">タスク2-1</h3>
+<h4 id="s90">アプローチ</h4>
+<p>1.重複を除いた講義内容データフレームに対してdocDF関数を用いてターム文書行列を作成する。</p>
+<h4 id="s92">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>result1021 &lt;- docDF(result1013, column=4, minFreq = 3, type=1, pos=c(&quot;名詞&quot;, &quot;動詞&quot;, &quot;形容詞&quot;))
+result1021</code></pre>
+<h4 id="s95">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>docDF関数の結果の一部</p>
+<p><button class="zoom" aria-label="図12を拡大"><img alt="第10回 図12" width="1984" height="900" loading="lazy" src="/figures/1bd12f84d61544df.webp"></button></p>
+<h4 id="s99">解釈</h4>
+<p>・docDF関数を用いて単語文書行列を作成する。単語文書行列を作成することで次に行うストップワードを除くときにこの結果を活用できる。</p>
+<p>・タームの数があまり多くならないようにするため、minFreqオプション3を指定する。これによりデータセット内で3回以上出現する単語だけが分析対象とする。</p>
+<h4 id="s102">確認</h4>
+<p>実行結果から行が各テキスト、列が単語を示しているこの構造は単語文書行列であることが確認できた。</p>
+<h3 id="s104">タスク2-2</h3>
+<h4 id="s105">アプローチ</h4>
+<p>1.ストップワードリストを作成する。</p>
+<p>2.タスク2-1で作成したターム文書行列からストップワードを除く。</p>
+<h4 id="s108">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 16 行</small></summary><pre tabindex="0"><code>tmp3 &lt;- result1021
+# 除く形態素を選ぶ
+# パンクチュエーションを含む形態素を選ぶ
+sw1 &lt;- grep(&quot;[[:punct:]]&quot;, tmp3$TERM, perl=T)  #  [:punct:] でパンクチュエーションを指定
+print(tmp3$TERM[sw1])
+# アルファベット一文字を選ぶ
+sw2 &lt;- grep(&quot;^[[:alpha:]]$&quot;, tmp3$TERM, perl=T)  #  [:alpha:] でアルファベットを指定
+print(tmp3$TERM[sw2])
+# POS2に「数」「接尾」「非自立」とあるものを選ぶ
+sw3 &lt;- which(tmp3$POS2 %in% c(&quot;数&quot;,&quot;接尾&quot;,&quot;非自立&quot;))
+print(tmp3$TERM[sw3])
+
+sw &lt;- unique(c(sw1, sw2, sw3)) # 不要だが念のため
+print(tmp3$TERM[sw])
+
+result1022 &lt;- tmp3[-sw, ]</code></pre></details>
+<h4 id="s111">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>パンクチュエーションを含む形態素</p>
+<p><button class="zoom" aria-label="図13を拡大"><img alt="第10回 図13" width="1682" height="526" loading="lazy" src="/figures/5eb87f8b5e95418a.webp"></button></p>
+<p>アルファベット1文字で独立している形態素</p>
+<p><button class="zoom" aria-label="図14を拡大"><img alt="第10回 図14" width="766" height="72" loading="lazy" src="/figures/12754568d7a7efe8.webp"></button></p>
+<p>「数」、「接尾」、「非自立」を含む形態素</p>
+<p><button class="zoom" aria-label="図15を拡大"><img alt="第10回 図15" width="1780" height="764" loading="lazy" src="/figures/796908e2d74eb150.webp"></button></p>
+<p>選択した形態素を結合したストップワードリスト</p>
+<p><button class="zoom" aria-label="図16を拡大"><img alt="第10回 図16" width="1714" height="1250" loading="lazy" src="/figures/3ccf6d4f5ec46994.webp"></button></p>
+<h4 id="s121">解釈</h4>
+<p>・ここでは特定の文字を指定するために正規表現(POSIX文字クラス)を指定してストップワードを特定し、リスト化する。</p>
+<p>・まず、パンクチュエーションを特定するために正規表現で[:punct:]クラスを用いて特定する。</p>
+<p>・次に、アルファベット1文字を特定するために正規表現で^[[:alpha:]]$を用いて特定する。</p>
+<p>・次に、「数」、「接尾」、「非自立」を含む形態素を特定するためにwhich関数で2個目の品詞が&quot;数&quot;,&quot;接尾&quot;,&quot;非自立&quot;のどれかにあてはまるタームを特定し、抜き出す。</p>
+<h4 id="s126">確認</h4>
+<p>パンクチュエーションとは、句点のことでテキスト内で意味上の区切りを行う際に用いる記号のことである。パンクチュエーションは頻繁に使われる可能性が高いため、ストップワードとされている。アルファベット1文字がストップワードとされるのは、アルファベット1文字がテキストの理解にほとんど影響しないためであると考えられる。「数」、「接尾」、「非自立」を含む形態素がストップワードとされるのは、それらが単体では完全な意味を持たないためであると考えられる。</p>
+<p>以上を踏まえて実行結果からパンクチュエーションを含む形態素、アルファベット1文字の形態素、「数」、「接尾」、「非自立」を含む形態素は正しく特定できていることが確認できる。</p>
+<h3 id="s129">タスク2-3</h3>
+<h4 id="s130">アプローチ</h4>
+<p>1.これまでのデータフレームの4行目より右側の値の総和を求めて、ベクトルに入れる。</p>
+<h4 id="s132">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>freq &lt;- apply(result1022[, 4:ncol(result1022)], 1, sum)
+View(freq)</code></pre>
+<h4 id="s135">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図17を拡大"><img alt="第10回 図17" width="1308" height="712" loading="lazy" src="/figures/fa7a90586f44bdc8.webp"></button></p>
+<h4 id="s138">解釈</h4>
+<p>・ここでは、ストップワードを除いた講義内容データフレームの4行目以降の行の総和を求める。4列目以降の総和を求めるのは1行目は単語列で二、三行目は品詞の列であるためである。</p>
+<h4 id="s140">確認</h4>
+<p>実行結果は、タスク2-２の実行結果の4列目以降の総和を行ごとに求めたものであることが以下のresult1022をView関数で可視化したものから確認できる。</p>
+<p><button class="zoom" aria-label="図18を拡大"><img alt="第10回 図18" width="1670" height="704" loading="lazy" src="/figures/2636b1a9e12e3686.webp"></button></p>
+<h3 id="s143">タスク2-4</h3>
+<h4 id="s144">アプローチ</h4>
+<p>1.タームと、タスク2-3で作成したターム毎の総和からなるデータフレームを作成する。</p>
+<h4 id="s146">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>result1023 &lt;- cbind(result1022[,1:3], freq)
+View(result1023)</code></pre>
+<h4 id="s149">実行結果</h4>
+<p>実行結果の一部は以下である。</p>
+<p><button class="zoom" aria-label="図19を拡大"><img alt="第10回 図19" width="692" height="662" loading="lazy" src="/figures/56c2d39ba7bbbfa9.webp"></button></p>
+<h4 id="s152">解釈</h4>
+<p>・タームと、タスク2-3で作成したターム毎の総和からなるデータフレームを作成するために、cbind関数を用いて、タスク2-2のストップワードを除いたデータフレームの単語と品詞列とタスク2-3の変数freqを結合する。</p>
+<h4 id="s154">確認</h4>
+<p>View関数の実行結果から一列目がターム列、二列目三列目が品詞列、四列目がfreq列のデータフレームであることが確認できる。これは、出現回数が3回以上の単語の総数を単語ごとに表示したものである。</p>
+<h3 id="s156">タスク2-5</h3>
+<h4 id="s157">アプローチ</h4>
+<p>1.ワードクラウドと、出現頻度が多い順にn個のタームの棒グラフを作成する。</p>
+<h4 id="s159">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<p>棒グラフ</p>
+<details class="code"><summary><span></span><small>R · 24 行</small></summary><pre tabindex="0"><code>library(tidyverse)
+n &lt;- 15
+result1024 &lt;- result1023 %&gt;%
+  arrange(desc(freq)) %&gt;%
+  head(n)  # 上位20行を抽出
+result1024a &lt;- result1024[order(result1024$freq,decreasing = F), ]
+
+# barplotを使って棒グラフを作成
+barplot(result1024a$freq,
+        names.arg = result1024a$TERM,
+        cex.names = 0.42,  # ラベルの文字サイズを縮小
+        horiz = TRUE,  # 横向き棒グラフを指定
+        las = 1,       # 軸ラベルを水平表示
+        main = sprintf(&quot;NE23-1144A freq値 (n=%d)&quot;,n),
+        xlab = &quot;freq値&quot;,
+        ylab = &quot;単語&quot;,
+        family = &quot;HiraKakuProN-W3&quot;)
+
+ワードクラウド
+install.packages(c(&quot;wordcloud&quot;), dependencies=TRUE)
+library(&quot;wordcloud&quot;)
+par(family= &quot;HiraKakuProN-W3&quot;) # 日本語フォント
+wordcloud(words = result1023$TERM, freq = result1023$freq)
+title(main  = &quot;NE23-1144A&quot;)</code></pre></details>
+<h4 id="s163">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>棒グラフ</p>
+<p><button class="zoom" aria-label="図20を拡大"><img alt="第10回 図20" width="676" height="602" loading="lazy" src="/figures/f6ca148ba0cc8c0e.webp"></button></p>
+<p>ワードクラウド</p>
+<p><button class="zoom" aria-label="図21を拡大"><img alt="第10回 図21" width="1464" height="1368" loading="lazy" src="/figures/9428e7606f023f87.webp"></button></p>
+<h4 id="s169">解釈</h4>
+<p>棒グラフ</p>
+<p>・nを15に指定し、出現頻度が多い上位15を選択する。</p>
+<p>・タスク2-3の結果からarrange関数を用いてfreq値を降順で並び替え、head関数で上位15個を抽出する。</p>
+<p>・barplot関数で棒グラフを作成する。</p>
+<p>ワードクラウド</p>
+<p>・wordcloud関数を用いてワードクラウドを作成する。ワードパラメータにはresult1023$TERMを指定し、freqパラメータにはresult1023$freqを指定して単語の出現頻度をワードクラウドで表示する。</p>
+<h4 id="s176">確認</h4>
+<p>実行結果の棒グラフとワードクラウドを比較して棒グラフでは一番大きいデータが「する」であるが、ワードクラウドでは、「する」が表示されていないことが確認できた。おそらく、「する」があまりにも出現回数が多すぎて、ワードクラウドでは、他の単語と比較できないために、バランスをとるために省かれているのではないかと考察できる。</p>
+<p>棒グラフで「する」の次に出現頻度が多い「講義」、「授業」、「課題」などは、ワードクラウドでは比較的大きく表示されているので、棒グラフとワードクラウドの相互関係を確認できる。</p>
+<h4 id="s179">週次課題において追加で実施・確認・考察する内容</h4>
+<p><b>1. </b>出現頻度が上位と考えられる、正規表現で除去できないストップワードをリスト化し（タスク１の「2018年以前入学者用の科目名一覧データのように）、そのワードを除いたものに対して、同様に分析を行いなさい。</p>
+<p>タスク2-5で作成した棒グラフからストップワードと判断した単語をリスト化する。具体的に「する」、「できる」、「行う」がテキストの内容理解への影響が薄いため除去する。</p>
+<p>その後、新しくストップワードを除去したデータフレームに対して同様に分析を行う。</p>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>stop_word &lt;- c(&quot;する&quot;,&quot;できる&quot;,&quot;行う&quot;)</code></pre>
+<p>stop_word</p>
+<pre tabindex="0"><code>tmp3 &lt;- result1021
+sw4 &lt;- which(tmp3$TERM %in% stop_word)</code></pre>
+<p>print(tmp3$TERM[sw4])</p>
+<pre tabindex="0"><code>sw &lt;- unique(c(sw1, sw2, sw3, sw4))
+
+result1022a &lt;- tmp3[-sw, ]</code></pre>
+<p>View(result1022a)</p>
+<p>#出現頻度を求める</p>
+<pre tabindex="0"><code>freq &lt;- apply(result1022a[, 4:ncol(result1022a)], 1, sum)</code></pre>
+<p>#タームごとの総和からなるデータフレーム</p>
+<pre tabindex="0"><code>result1023a &lt;- cbind(result1022a[,1:3], freq)</code></pre>
+<p>#棒グラフ</p>
+<pre tabindex="0"><code>library(dplyr)
+n &lt;- 15
+result1024 &lt;- result1023a %&gt;%</code></pre>
+<p>  arrange(desc(freq)) %&gt;%</p>
+<p>  head(n)  # 上位15行を抽出</p>
+<pre tabindex="0"><code>result1024a &lt;- result1024[order(result1024$freq,decreasing = F), ]</code></pre>
+<p># barplotを使って棒グラフを作成</p>
+<p>barplot(result1024a$freq,</p>
+<p>        names.arg = result1024a$TERM,</p>
+<p>        cex.names = 0.42,  # ラベルの文字サイズを縮小</p>
+<p>        horiz = TRUE,  # 横向き棒グラフを指定</p>
+<p>        las = 1,       # 軸ラベルを水平表示</p>
+<p>        main = sprintf(&quot;NE23-1144A freq値 (n=%d)&quot;,n),</p>
+<p>        xlab = &quot;freq値&quot;,</p>
+<p>        ylab = &quot;単語&quot;,</p>
+<p>        family = &quot;HiraKakuProN-W3&quot;)</p>
+<p>#ワードクラウド</p>
+<p>install.packages(c(&quot;wordcloud&quot;), dependencies=TRUE)</p>
+<pre tabindex="0"><code>library(&quot;wordcloud&quot;)</code></pre>
+<p>par(family= &quot;HiraKakuProN-W3&quot;) # 日本語フォント</p>
+<p>wordcloud(words = result1023a$TERM, freq = result1023a$freq)</p>
+<p>title(main  = &quot;NE23-1144A&quot;)</p>
+<p>実行結果は以下の通りである。</p>
+<p>棒グラフ</p>
+<p><button class="zoom" aria-label="図22を拡大"><img alt="第10回 図22" width="1064" height="762" loading="lazy" src="/figures/34790ee16877ac5f.webp"></button></p>
+<p>ワードクラウド</p>
+<p><button class="zoom" aria-label="図23を拡大"><img alt="第10回 図23" width="1524" height="1306" loading="lazy" src="/figures/16fe546f9501f880.webp"></button></p>
+<p>実行結果から出現頻度が多かった「する」を除いたことにより、棒グラフでは、グラフ全体のスケールが均一的な範囲に調整され、データの出現回数の比較が容易になった。</p>
+<p>ワードクラウドでは、単語の分布が広がり、出現頻度の多い単語が比較的大きく表示されるようになったことが確認できる。ストップワードを抜いたため、相対的な単語の重要度が大きくなったためであると考えられる。</p>
+<h2 id="s222">タスク3</h2>
+<h3 id="s223">概要</h3>
+<p>コサイン類似度について、簡単な文章を使って学習する。</p>
+<h3 id="s225">プログラム</h3>
+<p>実行したコードは以下の通りである。</p>
+<pre tabindex="0"><code>install.packages(&#x27;lsa&#x27;, dependencies = TRUE)
+library(lsa)</code></pre>
+<p>text &lt;- c(&quot;今朝は早く起きた。&quot;, &quot;昨夜は遅く寝た。&quot;, &quot;今朝の食事は遅かった．&quot;) </p>
+<details class="code"><summary><span></span><small>R · 10 行</small></summary><pre tabindex="0"><code>df &lt;- data.frame(text = text)
+
+dtm1 &lt;- docDF(df, column=1, type=1); dtm1
+dtm2 &lt;- docDF(df, column=1, type=1, minFreq = 2); dtm2
+dtm3 &lt;- docDF(df, column=1, type=1, pos=c(&quot;名詞&quot;, &quot;動詞&quot;)); dtm3
+
+# コサイン類似度
+cosine(as.matrix(dtm1[,-c(1:3)])) 
+cosine(as.matrix(dtm2[,-c(1:3)])) 
+cosine(as.matrix(dtm3[,-c(1:3)]))</code></pre></details>
+<h3 id="s230">実行結果</h3>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>全ての単語</td><td>頻度2以上の単語</td><td>名詞と動詞についての類似度</td></tr><tr><td><button class="zoom" aria-label="図24を拡大"><img alt="第10回 図24" width="640" height="594" loading="lazy" src="/figures/9b077716494f5bb5.webp"></button></td><td><button class="zoom" aria-label="図25を拡大"><img alt="第10回 図25" width="810" height="386" loading="lazy" src="/figures/a80d68a12470c90d.webp"></button></td><td><button class="zoom" aria-label="図26を拡大"><img alt="第10回 図26" width="938" height="342" loading="lazy" src="/figures/8e448439287679c8.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図27を拡大"><img alt="第10回 図27" width="530" height="170" loading="lazy" src="/figures/c1ec73b63ea0c5ed.webp"></button></td><td><button class="zoom" aria-label="図28を拡大"><img alt="第10回 図28" width="514" height="172" loading="lazy" src="/figures/6331ed525de2cfba.webp"></button></td><td><button class="zoom" aria-label="図29を拡大"><img alt="第10回 図29" width="516" height="174" loading="lazy" src="/figures/220959c401d8a56c.webp"></button></td></tr></table></div>
+<h3 id="s233">解釈・確認</h3>
+<p>・コサイン類似度は、文書ベクトル間の角度のコサインを計算することで、文書間の類似性を測定する。この値は0から1の範囲を取り、1に近いほど文書間の類似性が高いことを示し、0に近いほど類似性が低いことを示している。</p>
+<p>・dtm1は全ての単語、dtm2は頻度が2以上の単語、dtm3は名詞と動詞についての類似度を示している。</p>
+<p>・docDF関数の結果でテキスト内の単語の出現回数を記した行列であるのに対してcosine関数の結果は各文書を文書間で単語がどの程度類似しているかを0~1の範囲で行列として表している。これにより文書同士の内容がどれくらい似ているのかを計算することができる。</p>
+<h2 id="s237">タスク4</h2>
+<h3 id="s238">概要</h3>
+<p>タスク2の内容2までのターム・文書行列の内容を使って、コサイン類似度を求める。そこからどういった科目間で関連がより高いのか分析する。</p>
+<h3 id="s240">タスク4-1</h3>
+<h4 id="s241">コード例の実行</h4>
+<p>コード例は以下の通りである。</p>
+<pre tabindex="0"><code>result1051 &lt;- result1022[,-c(1:3)] %&gt;% as.matrix() %&gt;% cosine()
+#View(result1051)</code></pre>
+<h4 id="s244">実行結果</h4>
+<p>View関数の結果の一部</p>
+<p><button class="zoom" aria-label="図30を拡大"><img alt="第10回 図30" width="1262" height="706" loading="lazy" src="/figures/5163b5c13be9dc6f.webp"></button></p>
+<h4 id="s247">解釈・確認</h4>
+<p>・最初にresult1022からTERM列、POS1列、POS2列を除いている。これによって数値データのみのデータフレームを作成することができる。</p>
+<p>・その後にas.matrix関数を用いて行列形式に変換している。</p>
+<p>・cosine関数を用いて行列内のすべての行の組み合わせからコサイン類似度を計算する。同じrow同士の組み合わせの内容は全く同じになるため、コサイン類似度は1となることが実行結果から確認できる。</p>
+<p>・行列の各行をベクトルとして扱い、ベクトル間の角度に基づいて類似度を求める。</p>
+<h3 id="s252">タスク4-2</h3>
+<h4 id="s253">アプローチ</h4>
+<p>1.基礎演習Sが入っている列番号を確認する。</p>
+<p>2.その列番号のデータを取り出して、ベクトルに入れる。</p>
+<p>3.科目名と担当教員名とをあわせてデータフレームにし、コサイン類似度が大きい順に並び替える。</p>
+<p>4.棒グラフにして基礎演習Sと関連が深い科目を確認する。</p>
+<h4 id="s258">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>library(readr)
+library(lsa)
+library(dplyr)</code></pre>
+<p>print(result1013,n=300)</p>
+<pre tabindex="0"><code>kisoS_row &lt;- which(result1013$subj_names == &quot;基礎演習Ｓ&quot;)#34</code></pre>
+<p># 基礎演習Sは34行2列目のデータであることがわかった</p>
+<p># 科目名と担当教員名のデータフレームを作成</p>
+<pre tabindex="0"><code>df &lt;- result1013[, c(&quot;subj_names&quot;, &quot;teacher_names&quot;)]
+df$cosine &lt;- result1051[, kisoS_row]#34</code></pre>
+<p>print(df,n=300)</p>
+<p># コサイン類似度が大きい順に並び替える</p>
+<pre tabindex="0"><code>library(dplyr)
+df_sorted &lt;- df %&gt;%</code></pre>
+<p>  arrange(desc(cosine))</p>
+<p>df_sorted</p>
+<pre tabindex="0"><code>top_10 &lt;- head(df_sorted, 10)</code></pre>
+<p>par(family= &quot;HiraKakuProN-W3&quot;) # 日本語フォント</p>
+<p>par(mar = c(4, 8, 4, 2))</p>
+<p>barplot(top_10$cosine, horiz = TRUE, las = 1,names.arg = top_10$subj_names, cex.names = 0.5,main = &quot;NE23-1144A&quot;)</p>
+<h4 id="s275">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>コサイン類似度が大き順に並べたデータフレーム<button class="zoom" aria-label="図31を拡大"><img alt="第10回 図31" width="1246" height="560" loading="lazy" src="/figures/c87e20ba88459651.webp"></button></p>
+<p>棒グラフ</p>
+<p><button class="zoom" aria-label="図32を拡大"><img alt="第10回 図32" width="1058" height="740" loading="lazy" src="/figures/8174c21296bb29eb.webp"></button></p>
+<h4 id="s280">解釈</h4>
+<p>・まず、which関数で基礎演習SのインデックスをベクトルkisoS_rowに格納する。</p>
+<p>・result1013からsubj_namesとteacher_namesの列のみを抽出し、新しいデータフレーム df を作成する。</p>
+<p>・タスク4-1のコサイン類似度から基礎演習Sのインデックスを指定し、dfにcosine列を追加する。</p>
+<p>・arrange関数を用いてdfをcosine列に基づいて降順に並び替える。</p>
+<p>・上位10行を指定し、barplot関数を用いて棒グラフを作成する。</p>
+<h4 id="s286">確認</h4>
+<p>基礎演習Sのコサイン類似度が1であるため、正しく基礎演習Sを指定できていることが確認できる。</p>
+<p>コサイン類似度が高くなればなるほど基礎演習Sとの関連が深くなるといえる。関連が深いといえるコサイン類似度の基準が曖昧であるため、ここでは、コサイン類似度が0.8以上の科目が関連が深い科目であるとみなす。（以下の分析でも同じようにコサイン類似度の基準を定める。）</p>
+<p>実行結果から、コサイン類似度が0.8以上の基礎演習と関連が深い科目は確認できなかった。</p>
+<p>応用演習(データサイエンス）、特殊演習（データ・AI活用）、情報分析演習などは比較的コサイン類似度が高いと確認できた。これらは名前からも情報分析に関係した科目であることが予測できる点でも類似していると考える。</p>
+<p>テキストマイニングなどで比較を行った「基礎演習D」とのコサイン類似度は0.440となり、41番目に高いコサイン類似度であった。関連は深いとはいえないので、SコースとDコースでは行っている基礎演習の内容は大きく異なることが考えられる。</p>
+<h3 id="s292">週次課題において追加で実施・確認・考察する内容</h3>
+<p><b>1. </b>各人が履修している応用演習に対してもタスク4の2番と同じことを実行してみなさい。</p>
+<p><b>2. </b>その他にも、自分で3つ科目を選んで、同じことをしなさい。</p>
+<h4 id="s295">応用演習(データサイエンス)</h4>
+<p>ここでは、応用演習(データサイエンス)に対して関連が深い科目を分析する。</p>
+<p>タスク4-2のコードを関数に変換して分析を行う。</p>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 19 行</small></summary><pre tabindex="0"><code>cosine_subj_function &lt;- function(subj_name){
+  row &lt;- which(result1013$subj_names == subj_name)
+
+  # 科目名と担当教員名のデータフレームを作成
+  df &lt;- result1013[, c(&quot;subj_names&quot;, &quot;teacher_names&quot;)]
+  df$cosine &lt;- result1051[, row]
+  #print(df,n=300)
+  # コサイン類似度が大きい順に並び替える
+  df_sorted &lt;- df %&gt;%
+    arrange(desc(cosine))
+  df_sorted
+  top_10 &lt;- head(df_sorted, 10)
+  par(family= &quot;HiraKakuProN-W3&quot;) # 日本語フォント
+  par(mar = c(4, 8, 4, 2))
+  barplot(top_10$cosine, horiz = TRUE, las = 1,names.arg = top_10$subj_names, cex.names = 0.5,main = sprintf(&quot;NE23-1144A %s&quot;,df[row,1]))
+}
+
+subj_name &lt;- &quot;応用演習（データサイエンス）&quot;
+cosine_subj_function(subj_name)</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図33を拡大"><img alt="第10回 図33" width="1020" height="748" loading="lazy" src="/figures/7ab4a6feb251da5d.webp"></button></p>
+<p>応用演習（データサイエンス）のコサイン類似度が1であるため、正しく応用演習（データサイエンス）を指定できていることが確認できる。</p>
+<p>実行結果からコサイン類似度が0.8以上ではないが、0.8に非常に近い値となっている科目は、「データサイエンス演習1」、「情報分析演習」、「基礎演習S」であることが確認でき、関連が深いと考えられる。</p>
+<p>タスク4-2の結果と合わせて考えると、「基礎演習S」、「データサイエンス演習1」、「情報分析演習」、「応用演習(データサイエンス)」の四つの科目間には、内容の大きな類似性が確認できる。</p>
+<h4 id="s305">三つの科目を選択</h4>
+<p>他にも三つの科目を選択し、分析を行う。</p>
+<h5 id="s307">基礎演習D</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>subj_name &lt;- &quot;基礎演習Ｄ&quot;
+cosine_subj_function(subj_name)</code></pre>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図34を拡大"><img alt="第10回 図34" width="1066" height="732" loading="lazy" src="/figures/dda09a727bdd27c0.webp"></button></p>
+<p>基礎演習Dのコサイン類似度が1であるため、正しく基礎演習Dを指定できていることが確認できる。</p>
+<p>関連が深い科目は、コサイン類似度が0.8に接している応用演習（コンテンツデザイン）であることが確認できる。</p>
+<p>基礎演習Sと基礎演習Dの関連が深い科目を分析して、基礎演習Sは応用演習（データサイエンス）が関連が深く、基礎演習Dは応用演習（コンテンツデザイン）が関連深いことがわかった。基礎演習Sと基礎演習Dはそれぞれ、Sコース、Dコースのプログラムの内容を包括したものではなく、特定のプログラムの内容に偏っていることが考えられる。</p>
+<h5 id="s315">オブジェクト指向技術</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>subj_name &lt;- &quot;オブジェクト指向技術&quot;</code></pre>
+<p>cosine_subj_function(subj_name)</p>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図35を拡大"><img alt="第10回 図35" width="1066" height="724" loading="lazy" src="/figures/90e4bce3676d6364.webp"></button></p>
+<p>オブジェクト指向技術のコサイン類似度が1であるため、正しくオブジェクト指向技術を指定できていることが確認できる。</p>
+<p>コサイン類似度が0.8以上の科目は確認できないが、相対的に関連が深いといえる科目は「Webプログラミング」であることが確認できる。</p>
+<h5 id="s323">コンピュータとネットワーク</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>subj_name &lt;- &quot;コンピュータとネットワーク&quot;
+cosine_subj_function(subj_name)</code></pre>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図36を拡大"><img alt="第10回 図36" width="1060" height="736" loading="lazy" src="/figures/60e0c9f40fea5853.webp"></button></p>
+<p>コンピュータとネットワークのコサイン類似度が1であるため、正しくコンピュータとネットワークを指定できていることが確認できる。</p>
+<p>コサイン類似度が0.8以上の科目は確認できないが、相対的に関連が深いといえる科目は「データ通信」であることが確認できる。</p><div class="pager"><a href="/week-09/">← 第9回</a><a href="/week-11/">→ 第11回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

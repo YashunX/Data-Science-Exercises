@@ -1,0 +1,639 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>野球のデータで仮説を検定する | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>野球のデータで仮説を検定する</h1><div>基礎演習S　第5回週次課題レポート</div><div class="meta">2024-05-16　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s2">週次課題の要点</a><a href="#s4">タスク1</a><a href="#s94">タスク2</a><a href="#s248">タスク3</a><a href="#s396">タスク4</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-05">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p>帰無仮説と対立仮説を設定し、統計的仮説検定を実施する。</p>
+<h2 id="s2">週次課題の要点</h2>
+<p>今回の課題の要点は、統計的仮説検定に関する基本的な概念と用語を理解し、実際のプロ野球データを使用して仮説検定を行い、その結果を解釈し、報告することが重要であると考える。</p>
+<h2 id="s4">タスク1</h2>
+<h3 id="s5">概要</h3>
+<p>あるバッターが3割（30%）の確率でヒットを打てると仮定し、異なる打数に対するヒットの回数ごとの確率を計算してグラフにする。それぞれのnの値に対して、二項分布を使用して確率を求める。</p>
+<h3 id="s7">タスク1-1</h3>
+<h4 id="s8">アプローチ</h4>
+<p>1.パラメータを設定する。</p>
+<p>2.dbinom関数を用いて、二項分布の確率密度関数の値を求める。</p>
+<p>3.グラフを作成する。</p>
+<p>4.nを変えて比較する。</p>
+<h4 id="s13">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>n &lt;- 1000
+x &lt;- 0:n
+binom_probs &lt;- dbinom(x, size=n, prob = 0.3)
+plot(x,y=binom_probs, type = &quot;l&quot;, main = sprintf(&quot;NE23-1144A,n=%d&quot;,n))</code></pre>
+<h4 id="s16">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第5回 図1" width="994" height="750" loading="lazy" src="/figures/dac1db0aefadf671.webp"></button></p>
+<p>nを変えて実行したものは以下のものである。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図2を拡大"><img alt="第5回 図2" width="978" height="754" loading="lazy" src="/figures/9a27898c30a988a3.webp"></button></td><td><button class="zoom" aria-label="図3を拡大"><img alt="第5回 図3" width="1658" height="1746" loading="lazy" src="/figures/de23e54ba4d7bbb6.webp"></button></td><td><button class="zoom" aria-label="図4を拡大"><img alt="第5回 図4" width="1140" height="1108" loading="lazy" src="/figures/d1e6672b595a77de.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図5を拡大"><img alt="第5回 図5" width="1705" height="1192" loading="lazy" src="/figures/ae9618c48e954126.webp"></button></td><td><button class="zoom" aria-label="図6を拡大"><img alt="第5回 図6" width="722" height="758" loading="lazy" src="/figures/05e8ec7a653c5145.webp"></button></td><td><button class="zoom" aria-label="図7を拡大"><img alt="第5回 図7" width="992" height="768" loading="lazy" src="/figures/7027707d42527de1.webp"></button></td></tr></table></div>
+<h4 id="s21">解釈</h4>
+<p>・まず、nを指定し0からnまでの整数ベクトルを設定する。</p>
+<p>・次に、二項分布の確率の計算を行う。dbinom関数を使用して、各xでの成功回数の確率を計算する。ここでsize=nは試行回数、prob=0.3は各試行での成功確率を指定している。</p>
+<p>・次に、plot関数を使用して二項分布のグラフを作成する。</p>
+<h4 id="s25">確認</h4>
+<p>nが大きくなるにつれて、グラフの形はより正規分布に近い形になり、ピークがより鋭く中央に集中することが確認できる。これは、二項分布の平均はnpで、分散はnp(1-p)となり、nが増加すると平均が増加する。そして、試行回数が増えるにつれて、相対的な標準偏差が小さくなるため、個々の試行の結果が平均に強く引き寄せられるためである。</p>
+<h3 id="s27">タスク1-2</h3>
+<h4 id="s28">アプローチ</h4>
+<p>1.パラメータを設定する。</p>
+<p>2.pbinom関数を用いて、各xでの成功回数までの累積確率を計算する。</p>
+<p>3.グラフを作成する。</p>
+<p>4.nを変えて比較する。</p>
+<h4 id="s33">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>n &lt;- 1000
+x &lt;- 0:n
+binom_probs &lt;- pbinom(x, size=n, prob = 0.3)
+plot(x,y=binom_probs, type = &quot;l&quot;, main = sprintf(&quot;NE23-1144A,n=%d&quot;,n))</code></pre>
+<h4 id="s36">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第5回 図8" width="978" height="774" loading="lazy" src="/figures/44a126c2c4b1f5c2.webp"></button></p>
+<p>nを変えて実行したものは以下のものである。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図9を拡大"><img alt="第5回 図9" width="1202" height="846" loading="lazy" src="/figures/4e61c967ac994b19.webp"></button></td><td><button class="zoom" aria-label="図10を拡大"><img alt="第5回 図10" width="1746" height="1834" loading="lazy" src="/figures/75d2a72a2527e68d.webp"></button></td><td><button class="zoom" aria-label="図11を拡大"><img alt="第5回 図11" width="1140" height="1108" loading="lazy" src="/figures/d72cd04602757988.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図12を拡大"><img alt="第5回 図12" width="1705" height="1192" loading="lazy" src="/figures/ae6d707069e63241.webp"></button></td><td><button class="zoom" aria-label="図13を拡大"><img alt="第5回 図13" width="736" height="760" loading="lazy" src="/figures/65fe4e3ec489858a.webp"></button></td><td><button class="zoom" aria-label="図14を拡大"><img alt="第5回 図14" width="984" height="750" loading="lazy" src="/figures/80aaf591f5f2ee1e.webp"></button></td></tr></table></div>
+<h4 id="s41">解釈</h4>
+<p>・まず、nを指定し0からnまでの整数ベクトルを設定する。</p>
+<p>・次に、二項分布の確率の計算を行う。pbinom関数を使用して、各xでの成功回数までの累積確率を計算する。ここでsize=nは試行回数、prob=0.3は各試行での成功確率を指定している。</p>
+<p>・次に、plot関数を使用してそれぞれの成功回数までの累積分布のグラフを作成する。</p>
+<h4 id="s45">確認</h4>
+<p>nが増加すると、曲線はより滑らかで、より急なS字カーブを描いていることがわかる。これは大数の法則と中心極限定理の影響を受けており、大きなサンプルサイズでは成功回数が平均値（np）の周りに集中するためである。</p>
+<h3 id="s47">タスク1-3</h3>
+<h4 id="s48">アプローチ</h4>
+<p>1.パラメータを設定する。</p>
+<p>2.qbinom関数を用いて、パーセント点ごとのヒット数を求める。</p>
+<p>3.確認用のグラフを作成する。</p>
+<p>4.nを変えて比較する。</p>
+<h4 id="s53">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>n &lt;- 1000
+p &lt;- c(0.2,0.5,0.8)
+binom_probs &lt;- qbinom(p, size=n, prob = 0.3)
+binom_probs</code></pre>
+<h4 id="s56">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図15を拡大"><img alt="第5回 図15" width="698" height="168" loading="lazy" src="/figures/f944b3e972356950.webp"></button></p>
+<h4 id="s59">解釈</h4>
+<p>・まず、nを指定し、qbinom関数の引数であるpの値(パーセント点)を指定する。</p>
+<p>・次に、qbinom関数を使用して、指定したパーセント点となるヒット数を求める。ここでsize=nは試行回数、prob=0.3は各試行での成功確率を指定している。</p>
+<p>・確認するために求めたヒット数の点と累積分布の曲線を同じグラフ内で表示し、比較を行う。</p>
+<h4 id="s63">確認</h4>
+<p>2で作成したグラフとあっているか確認するために以下のプログラミングコードを実行する。このコードはパーセント点のヒット数だけをタスク1-2で作成したグラフにtype=”b”で点のみを表示するものである。その上に、タスク1-2の累積確率の曲線を追加することによって、確認しやすくした。</p>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 7 行</small></summary><pre tabindex="0"><code>n &lt;- 1000
+x &lt;- 0:n
+p &lt;- c(0.2,0.5,0.8)
+binom_probs &lt;- qbinom(p, size=n, prob = 0.3)
+probs_y &lt;- pbinom(binom_probs, size=n, prob=0.3)
+plot(binom_probs, y=probs_y, type=&quot;b&quot;, main=sprintf(&quot;NE23-1144A, n=%d&quot;, n),xlim=c(0,n),ylim=c(0,1))
+lines(x, y=pbinom(x, size=n, prob=0.3), col=&quot;red&quot;)</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図16を拡大"><img alt="第5回 図16" width="1170" height="930" loading="lazy" src="/figures/cb83cbafc48de488.webp"></button></p>
+<p>確認用に作成したグラフから288、300、312の点がy軸のパーセント点0.2、0.5、0.8に対応していることが目視でわかるため正しく動作しているといえる。</p>
+<p>nを変えたら以下のようになり、nが小さい場合実際の累積確率曲線上の点とy軸のパーセント点がずれてしまっている。これは、中心極限定理によりnが小さい場合二項分布が正規分布への近似が不十分であるために、曲線が実際のデータポイントからずれてしまうためであると考えられる。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図17を拡大"><img alt="第5回 図17" width="964" height="774" loading="lazy" src="/figures/96bef6341c6b08a3.webp"></button></td><td><button class="zoom" aria-label="図18を拡大"><img alt="第5回 図18" width="966" height="760" loading="lazy" src="/figures/6321e12240ce4fce.webp"></button></td><td><button class="zoom" aria-label="図19を拡大"><img alt="第5回 図19" width="962" height="766" loading="lazy" src="/figures/1f8becf6846f7721.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図20を拡大"><img alt="第5回 図20" width="950" height="752" loading="lazy" src="/figures/f32ae75de598f034.webp"></button></td><td><button class="zoom" aria-label="図21を拡大"><img alt="第5回 図21" width="960" height="760" loading="lazy" src="/figures/12291961db11ef15.webp"></button></td><td><button class="zoom" aria-label="図22を拡大"><img alt="第5回 図22" width="976" height="768" loading="lazy" src="/figures/135e3d70c8911635.webp"></button></td></tr></table></div>
+<h3 id="s72">タスク1-4</h3>
+<h4 id="s73">アプローチ</h4>
+<p>1.パラメータnとpを設定する。</p>
+<p>2.qbinom関数を用いて、パーセント点ごとのヒット数を求める。</p>
+<p>3.nを変えて実行し、比較する。</p>
+<h4 id="s77">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>n &lt;- 1000
+p &lt;- c(0.025,0.05,0.95,0.975)
+binom_probs &lt;- qbinom(p, size=n, prob = 0.3)
+sprintf(&quot;ヒット数は%d&quot;,binom_probs)
+sprintf(&quot;打率は%.3f&quot;,binom_probs/n)</code></pre>
+<h4 id="s80">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図23を拡大"><img alt="第5回 図23" width="882" height="238" loading="lazy" src="/figures/c801b07017d13e12.webp"></button></p>
+<p>ヒット数と打率をn毎に求めてまとめたものは以下のとおりである。</p>
+<p>[ヒット数]</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>n=10</td><td>n=50</td><td>n=100</td><td>n=300</td><td>n=500</td><td>n=1000</td></tr><tr><td>0.025</td><td>0</td><td>9</td><td>21</td><td>75</td><td>130</td><td>272</td></tr><tr><td>0.05</td><td>1</td><td>10</td><td>23</td><td>77</td><td>133</td><td>276</td></tr><tr><td>0.95</td><td>5</td><td>20</td><td>38</td><td>103</td><td>167</td><td>324</td></tr><tr><td>0.975</td><td>6</td><td>22</td><td>39</td><td>106</td><td>170</td><td>329</td></tr></table></div>
+<p>[打率]</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>n=10</td><td>n=50</td><td>n=100</td><td>n=300</td><td>n=500</td><td>n=1000</td></tr><tr><td>0.025</td><td>0割</td><td>1割8分</td><td>2割1分</td><td>2割5分</td><td>2割6分</td><td>2割7分2厘</td></tr><tr><td>0.05</td><td>1割</td><td>2割</td><td>2割3分</td><td>2割5分6厘</td><td>2割6分6厘</td><td>2割7分6厘</td></tr><tr><td>0.95</td><td>5割</td><td>4割</td><td>3割8分</td><td>3割4分3厘</td><td>3割3分4厘</td><td>3割2分4厘</td></tr><tr><td>0.975</td><td>6割</td><td>4割4分</td><td>3割9分</td><td>3割5分3厘</td><td>3割4分</td><td>3割2分9厘</td></tr></table></div>
+<h4 id="s88">解釈</h4>
+<p>・まず、nを指定し、qbinom関数の引数であるpの値(パーセント点)を指定する。</p>
+<p>・次に、qbinom関数を使用して、指定したパーセント点となるヒット数を求める。ここでsize=nは試行回数、prob=0.3は各試行での成功確率を指定している。</p>
+<p>・ヒット数/nで打率を求める。</p>
+<h4 id="s92">確認</h4>
+<p>実行結果からわかることはnが大きくなると、ヒット数は増加するが、打率はnが増えると一定の範囲で安定していることが読み取れる。これは、nが増加するとデータの値が平均に近似するからであると考えられる。</p>
+<h2 id="s94">タスク2</h2>
+<h3 id="s95">概要</h3>
+<p>3割バッターに対して二項検定を用いて検定統計量を求め、バッターの打率が統計的に平均から有意に異なるかどうかを導く。</p>
+<h3 id="s97">導入</h3>
+<p>この課題では、帰無仮説と対立仮説が重要である。</p>
+<p>帰無仮説は「バッターの打率は変化していない」</p>
+<p>対立仮説は「バッターの打率は変化いている」</p>
+<p>と言うことができる。</p>
+<p>binom.test関数を用いて「今シーズンの実力が変わったかどうかの検定」を行うが、帰無仮説が棄却されれば実力が上がった、帰無仮説が採択されれば実力が変わらないと解釈することができる。</p>
+<h3 id="s103">タスク2-1</h3>
+<h4 id="s104">アプローチ</h4>
+<p>1.タスク1でパーセント点が0.025、0.5、0.95、0.975となるヒット数付近に対して両側検定(有意水準5%)を行い棄却域を検証する。</p>
+<p>2帰無仮説が棄却される境界線のヒット数を確認する。</p>
+<h4 id="s107">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 13 行</small></summary><pre tabindex="0"><code>binom.test(19, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.01606
+#境界
+binom.test(20, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.02896
+binom.test(21, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.04982
+binom.test(22, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.08184
+binom.test(23, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.1554
+
+binom.test(37, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.1277
+binom.test(38, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.1009
+binom.test(39, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.06281
+binom.test(40, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.03745
+#境界
+binom.test(41, 100, p = 0.3, alternative = &quot;two.sided&quot;)#p-value0.02139</code></pre></details>
+<h4 id="s110">実行結果</h4>
+<p>実行結果のpの値をまとめたものは以下の通りである。</p>
+<p>カッコ内がp値の2倍である。</p>
+<div class="scroll" tabindex="0"><table><tr><td>x</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td></tr><tr><td>p</td><td>0.01606(0.03212)</td><td>0.02896(0.05792)</td><td>0.04982(0.09964)</td><td>0.08184(0.16368)</td><td>0.1554(0.3108)</td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>x</td><td>37</td><td>38</td><td>39</td><td>40</td><td>41</td></tr><tr><td>p</td><td>0.1277(0.2554)</td><td>0.1009(0.2018)</td><td>0.06281(0.12542)</td><td>0.03745(0.0749)</td><td>0.02139(0.04278)</td></tr></table></div>
+<h4 id="s115">解釈</h4>
+<p>・この問題の解釈としてまず、タスク1-4で求めたパーセント点に対するヒット数の値付近をbinom.test関数の引数として両側検定(引数alternative = &quot;two.sided&quot;)を行う。</p>
+<p>・両側検定を行い、pの値が0.025以下となるヒット数が棄却域となる。両側検定は有意水準5%を半分に分け、上位2.5%と下位2.5%を棄却域とするのでpの値を2倍してが0.05以下となるヒット数が棄却域となる。</p>
+<p>・pの値を2倍するのは、片側検定のp値はデータが特定の方向に極端に偏っている確率を示しているが、両側検定ではデータがどちらの方向にも極端に偏っている可能性を考慮するためである。</p>
+<h4 id="s119">確認</h4>
+<p>実行結果から、pの値の2倍が0.05以下となる境界線は、19と20の間と40と41の間である。</p>
+<p>帰無仮説が棄却されるのは、ヒット数が19以下と41以上であることが確認でき、3割バッターのヒット数が19以下と41以上であるとき今シーズンの実力が変わったといえる。ヒット数が20〜40だと実力が変わらないといえる。</p>
+<h3 id="s122">タスク2-2</h3>
+<h4 id="s123">確認</h4>
+<p>ここでは、境界線付近のヒット数(19,20,40,41)に対して検定結果を確認する。</p>
+<p>それぞれの実行結果は以下のようになった。</p>
+<div class="scroll" tabindex="0"><table><tr><td>x=19<br><button class="zoom" aria-label="図24を拡大"><img alt="第5回 図24" width="1052" height="420" loading="lazy" src="/figures/59afe5fc6ed98f09.webp"></button></td><td>x=20<br><button class="zoom" aria-label="図25を拡大"><img alt="第5回 図25" width="1056" height="426" loading="lazy" src="/figures/cd6fc6d4cf7df1bb.webp"></button></td></tr><tr><td>x=40<br><button class="zoom" aria-label="図26を拡大"><img alt="第5回 図26" width="1054" height="436" loading="lazy" src="/figures/3fb1673115fa680a.webp"></button></td><td>x=41<br><button class="zoom" aria-label="図27を拡大"><img alt="第5回 図27" width="1060" height="418" loading="lazy" src="/figures/a61dbcdab3be7912.webp"></button></td></tr></table></div>
+<h5 id="s127">a.number of successとnumber of trialsには何の値が示されたか</h5>
+<p>number of success : 成功回数(ヒット数)(第一引数)</p>
+<p>number of trials : 試行回数(打数)(第二引数)</p>
+<h5 id="s130">b.alternative hypothesis（対立仮説）に示された内容は、日本語で記述するとどういう内容か</h5>
+<p>alternative hypothesis：この対立仮説は「成功の真の確率は0.3と等しくない」である。これは、母比率0.3から有意に異なると言い換えることができる。帰無仮説が棄却されたときこれが当てはまる。</p>
+<h5 id="s132">c.p-value（p値）はいくつだったか。帰無仮説は棄却されたのか、されなかったのか？</h5>
+<p>両側検定は有意水準5%を半分に分け、上位2.5%と下位2.5%を棄却域とするのでpの値の2倍が0.05以下の時、帰無仮説が棄却されたといえる。</p>
+<p>x=19のときのp値の2倍は0.03212となり帰無仮説は棄却されたといえる。</p>
+<p>x=20のときのp値の2倍は0.05792となり帰無仮説は棄却されなかった(採択された)といえる。</p>
+<p>x=40のときのp値の2倍は0.0749となり帰無仮説は棄却されなかった(採択された)といえる。</p>
+<p>x=41のときのp値の2倍は0.04278となり帰無仮説は棄却されたといえる。</p>
+<p>3割バッターのヒット数が19以下と41以上であるとき、今シーズンの実力が変わったといえる。ヒット数が20〜40だと実力が変わらないといえる。</p>
+<h3 id="s139">タスク2-3</h3>
+<h4 id="s140">導入</h4>
+<p>ここでは、両側検定とは異なり、片側検定を行う。片側検定では、有意水準5%としたときに、上位5%(または下位5%)を棄却域とするため、成功回数(ヒット数)が母比率(0.3)より有意に小さくなったかを検定することができる。</p>
+<p>このため両側検定では、実力が変わっていないが、片側検定では実力が変わったとなる状況が生じてしまう。</p>
+<p>なので、分析の目的によって検定方法を選ぶことが重要になる。</p>
+<p>実力が下がったかを検定するには、片側検定を使用し、実力が変わったかを検定するには両側検定を使用することが重要となる。</p>
+<p>このタスクで帰無仮説は「バッターの実力は落ちていない」、対立仮説は「バッターの実力は落ちている」と言うことができる。</p>
+<h4 id="s146">アプローチ</h4>
+<p>1.binom.test関数の引数をalternative = &quot;less&quot;として片側検定を行う。</p>
+<p>2.実行結果から実力が落ちているかどうかの検定を確認する。</p>
+<h4 id="s149">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 6 行</small></summary><pre tabindex="0"><code>binom.test(19, 100, p = 0.3, alternative = &quot;less&quot;)
+binom.test(20, 100, p = 0.3, alternative = &quot;less&quot;)
+binom.test(21, 100, p = 0.3, alternative = &quot;less&quot;)
+binom.test(22, 100, p = 0.3, alternative = &quot;less&quot;)
+#境界
+binom.test(23, 100, p = 0.3, alternative = &quot;less&quot;)</code></pre></details>
+<h4 id="s152">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>x=19<br><button class="zoom" aria-label="図28を拡大"><img alt="第5回 図28" width="996" height="424" loading="lazy" src="/figures/f2ea258fc65fed9c.webp"></button></td><td>x=20<br><button class="zoom" aria-label="図29を拡大"><img alt="第5回 図29" width="998" height="424" loading="lazy" src="/figures/5ec5827660be30a9.webp"></button></td></tr><tr><td>x=21<br><button class="zoom" aria-label="図30を拡大"><img alt="第5回 図30" width="1000" height="434" loading="lazy" src="/figures/da67c115b4e37224.webp"></button></td><td>x=22<br><button class="zoom" aria-label="図31を拡大"><img alt="第5回 図31" width="1002" height="424" loading="lazy" src="/figures/651c612d23ce840b.webp"></button></td></tr><tr><td>x=23<br><button class="zoom" aria-label="図32を拡大"><img alt="第5回 図32" width="992" height="426" loading="lazy" src="/figures/0b0aaefe2584bb39.webp"></button></td><td></td></tr></table></div>
+<p>実行結果のpの値をまとめたものは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>x</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td></tr><tr><td>p</td><td>0.008887</td><td>0.01646</td><td>0.02883</td><td>0.04787</td><td>0.07553</td></tr></table></div>
+<h4 id="s157">解釈</h4>
+<p>・今シーズンの実力が落ちているかどうかの検定を有意水準5%行うとしたら、片側検定を行うことが重要である。</p>
+<p>・実力が落ちているかどうかの片側検定を行うには、binom.test関数の引数をalternative = &quot;less&quot;として検定を行い、下位5%の棄却域を確認することで判断できる。</p>
+<p>・xの値は、両側検定の下位の棄却域が19以下であったので、その付近の値をxとすることで、帰無仮説が棄却されるかの境目を確認できる。</p>
+<h4 id="s161">確認</h4>
+<p>a.number of successとnumber of trialsには何の値が示されたか</p>
+<p>number of success : 成功回数(ヒット数)(第一引数)</p>
+<p>number of trials : 試行回数(打数)(第二引数)</p>
+<p>b.alternative hypothesis（対立仮説）に示された内容は、日本語で記述するとどういう内容か</p>
+<p>alternative hypothesis：この対立仮説は「成功の真の確率は0.3未満である」である。これは、実際の確率が母比率0.3より小さいと言い換えることができる。</p>
+<p>c.p-value（p値）はいくつだったか。帰無仮説は棄却されたのか、されなかったのか？</p>
+<p>binom.test関数の引数をalternative = &quot;less&quot;とした有意水準5%の片側検定は、下位5%棄却域とするのでpの値が0.05以下の時、帰無仮説が棄却されたといえる。</p>
+<p>x=19のときのp値は0.008887となり帰無仮説は棄却されたといえる。</p>
+<p>x=20のときのp値は0.01646となり帰無仮説は棄却されたといえる。</p>
+<p>x=21のときのp値は0.02883となり帰無仮説は棄却されたといえる。</p>
+<p>x=22のときのp値は0.04787となり帰無仮説は棄却されたといえる。</p>
+<p>x=23のときのp値は0.07553となり帰無仮説は棄却されなかった(採択された)といえる。</p>
+<p>片側検定を行った際に、3割バッターのヒット数が22以下であるとき、今シーズンの実力が落ちたといえる。ヒット数が23以上だと実力が落ちてないといえる。</p>
+<h3 id="s175">タスク2-4</h3>
+<h4 id="s176">導入</h4>
+<p>ここでは、両側検定とは異なり、片側検定を行う。片側検定では、有意水準5%としたときに、上位5%(または下位5%)を棄却域とするため、成功回数(ヒット数)が母比率(0.3)より有意に大きくなったかを検定することができる。</p>
+<p>このため両側検定では、実力が変わっていないが、片側検定では実力が変わったとなる状況が生じてしまう。</p>
+<p>なので、分析の目的によって検定方法を選ぶことが重要になる。</p>
+<p>実力が上がったかを検定するには、片側検定を使用し、実力が変わったかを検定するには両側検定を使用することが重要となる。</p>
+<p>このタスクで帰無仮説は「バッターの実力は上がっていない」、対立仮説は「バッターの実力は上がっている」と言うことができる。</p>
+<h4 id="s182">アプローチ</h4>
+<p>1.binom.test関数の引数をalternative = &quot;greater&quot;として片側検定を行う。</p>
+<p>2.実行結果から実力が上がっているかどうかの検定を確認する。</p>
+<h4 id="s185">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>binom.test(38, 100, p = 0.3, alternative = &quot;greater&quot;)
+#境界
+binom.test(39, 100, p = 0.3, alternative = &quot;greater&quot;)
+binom.test(40, 100, p = 0.3, alternative = &quot;greater&quot;)
+binom.test(41, 100, p = 0.3, alternative = &quot;greater&quot;)</code></pre>
+<h4 id="s188">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>x=38<br><button class="zoom" aria-label="図33を拡大"><img alt="第5回 図33" width="1042" height="422" loading="lazy" src="/figures/88d9f37d9961bc15.webp"></button></td><td>x=39<br><button class="zoom" aria-label="図34を拡大"><img alt="第5回 図34" width="1036" height="432" loading="lazy" src="/figures/1929db923b6e030a.webp"></button></td></tr><tr><td>x=40<br><button class="zoom" aria-label="図35を拡大"><img alt="第5回 図35" width="1046" height="432" loading="lazy" src="/figures/58752425eddaa9f5.webp"></button></td><td>x=41<br><button class="zoom" aria-label="図36を拡大"><img alt="第5回 図36" width="1064" height="424" loading="lazy" src="/figures/ef71f76001445d27.webp"></button></td></tr></table></div>
+<p>実行結果のpの値をまとめたものは以下の通りである。</p>
+<div class="scroll" tabindex="0"><table><tr><td>x</td><td>38</td><td>39</td><td>40</td><td>41</td></tr><tr><td>p</td><td>0.05305</td><td>0.03398</td><td>0.02099</td><td>0.0125</td></tr></table></div>
+<h4 id="s193">解釈</h4>
+<p>・今シーズンの実力が上がっているかどうかの検定を有意水準5%行うとしたら、片側検定を行うことが重要である。</p>
+<p>・実力が上がっているかどうかの片側検定を行うには、binom.test関数の引数をalternative = &quot;greater&quot;として検定を行い、上位5%の棄却域を確認することで判断できる。</p>
+<p>・xの値は、両側検定の上位の棄却域が41以上であったので、その付近の値をxとすることで、帰無仮説が棄却されるかの境目を確認できる。</p>
+<h4 id="s197">確認</h4>
+<p>a.number of successとnumber of trialsには何の値が示されたか</p>
+<p>number of success : 成功回数(ヒット数)(第一引数)</p>
+<p>number of trials : 試行回数(打数)(第二引数)</p>
+<p>b.alternative hypothesis（対立仮説）に示された内容は、日本語で記述するとどういう内容か</p>
+<p>alternative hypothesis：この対立仮説は「成功の真の確率は0.3以上である」である。これは、実際の確率が母比率0.3より大きいと言い換えることができる。</p>
+<p>c.p-value（p値）はいくつだったか。帰無仮説は棄却されたのか、されなかったのか？</p>
+<p>binom.test関数の引数をalternative = &quot;greater&quot;とした有意水準5%の片側検定は、上位5%棄却域とするのでpの値が0.05以下の時、帰無仮説が棄却されたといえる。</p>
+<p>x=38のときのp値は0.05305となり帰無仮説は棄却されなかった(採択された)といえる。</p>
+<p>x=39のときのp値は0.03398となり帰無仮説は棄却されたといえる。</p>
+<p>x=40のときのp値は0.02099となり帰無仮説は棄却されたといえる。</p>
+<p>x=41のときのp値は0.0125となり帰無仮説は棄却されたといえる。</p>
+<p>片側検定を行った際に、3割バッターのヒット数が38以上であるとき、今シーズンの実力が上がったといえる。ヒット数が39以下だと実力が上がってないといえる。</p>
+<h3 id="s210">追加で確認・考察する内容</h3>
+<p>3割バッターの実績がある選手（母比率が0.3）が、「今シーズンの実力が落ちている」と有意水準5%で判断される打率の上限を、打数を10から1000まで変えて求め、その結果をグラフとして表示しなさい。</p>
+<p>そのグラフから分かることを説明しなさい。</p>
+<h4 id="s213">導入</h4>
+<p>タスク2-3とタスク2-4の実行結果から片側検定の帰無仮説が棄却される上限はタスク1-4でも止めたパーセント点のヒット数に±1した値になることが考察できる。具体的には、実力が落ちているかの検定では、下位5%が棄却域となるのでパーセント点が0.05のヒット数(23)に-1した値になる。実力が上がっているかの検定では、上位5%が棄却域となるのでパーセント点が0.975のヒット数(38)に+1した値になる。</p>
+<p>この考察を確認するためにnを10、50、300、500、1000で試してみる。</p>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>n=10
+binom.test(qbinom(0.025, size=n, prob = 0.3), n, p = 0.3, alternative = &quot;less&quot;)
+binom.test(qbinom(0.05, size=n, prob = 0.3), n, p = 0.3, alternative = &quot;less&quot;)</code></pre>
+<p>これにより、nの値を変更することで、パーセント点0.025と0,05のヒット数が帰無仮説が棄却されるかどうかの境目であるかを確認することができる。</p>
+<p>実行結果は以下の通りである。</p>
+<p>n=10</p>
+<div class="scroll" tabindex="0"><table><tr><td>p=0.025<br><button class="zoom" aria-label="図37を拡大"><img alt="第5回 図37" width="1182" height="412" loading="lazy" src="/figures/71992ba03d376e96.webp"></button></td><td>p=0.05<button class="zoom" aria-label="図38を拡大"><img alt="第5回 図38" width="1180" height="422" loading="lazy" src="/figures/ae8e5c12333b1740.webp"></button></td></tr></table></div>
+<p>n=50</p>
+<div class="scroll" tabindex="0"><table><tr><td>p=0.025<br><button class="zoom" aria-label="図39を拡大"><img alt="第5回 図39" width="1186" height="430" loading="lazy" src="/figures/544d1ece71606882.webp"></button></td><td>p=0.05<button class="zoom" aria-label="図40を拡大"><img alt="第5回 図40" width="1172" height="418" loading="lazy" src="/figures/b551aaa6fe21f0f2.webp"></button></td></tr></table></div>
+<p>n=300</p>
+<div class="scroll" tabindex="0"><table><tr><td>p=0.025<br><button class="zoom" aria-label="図41を拡大"><img alt="第5回 図41" width="1182" height="424" loading="lazy" src="/figures/65e35bce717678bb.webp"></button></td><td>p=0.05<button class="zoom" aria-label="図42を拡大"><img alt="第5回 図42" width="1176" height="428" loading="lazy" src="/figures/56abbc19863cfac7.webp"></button></td></tr></table></div>
+<p>n=500</p>
+<div class="scroll" tabindex="0"><table><tr><td>p=0.025<br><button class="zoom" aria-label="図43を拡大"><img alt="第5回 図43" width="1178" height="418" loading="lazy" src="/figures/20247af9008a2f6e.webp"></button></td><td>p=0.05<button class="zoom" aria-label="図44を拡大"><img alt="第5回 図44" width="1182" height="432" loading="lazy" src="/figures/e05a776d4f419ffb.webp"></button></td></tr></table></div>
+<p>n=1000</p>
+<div class="scroll" tabindex="0"><table><tr><td>p=0.025<br><button class="zoom" aria-label="図45を拡大"><img alt="第5回 図45" width="1176" height="408" loading="lazy" src="/figures/494030c8b91cdd9c.webp"></button></td><td>p=0.05<button class="zoom" aria-label="図46を拡大"><img alt="第5回 図46" width="1172" height="430" loading="lazy" src="/figures/78fe0f8dc75a5238.webp"></button></td></tr></table></div>
+<p>実行結果からパーセント点が0.025と0.05のヒット数の間が、帰無仮説が棄却される境目であることが確認できる。</p>
+<p>有意水準5%の検定結果はパーセント点のヒット数の検定結果に対応していることが考えられる。</p>
+<p>また、パーセント点が0.05のヒット数による検定では、pの値が0.05以上となり棄却されないので、パーセント点が0.05のヒット数の値の一つ前の値が帰無仮説が棄却される上限になることがわかる。</p>
+<p>以上を踏まえて「今シーズンの実力が落ちている」と有意水準5%で判断される打率の上限を、打数を10から1000まで変えて求め、その結果をグラフとして表示する。</p>
+<h4 id="s234">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>n &lt;- 10:1000
+rejection_max &lt;- (qbinom(0.05, size=n, prob = 0.3) - 1 )/n #棄却される打率の上限
+plot(x = n, y = rejection_max, type = &quot;l&quot;, main=&quot;NE23-1144A&quot;,xlim=c(0,1000),ylim=c(0,1))</code></pre>
+<h4 id="s237">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図47を拡大"><img alt="第5回 図47" width="960" height="766" loading="lazy" src="/figures/f0deb263c80d1653.webp"></button></p>
+<h4 id="s240">解釈</h4>
+<p>・有意水準5%で判断される打率の上限を、打数を10から1000まで変えて求めたいのでnを10から1000に指定する。</p>
+<p>・パーセント点が0.05のヒット数から1を引くことで、帰無仮説が棄却される上限を求めることができる。さらにnで割ることによって帰無仮説が棄却される上限の打率を求めることができる。</p>
+<p>・plot関数を使用しグラフを作成する。引数xをnとし引数yを帰無仮説が棄却される上限の打率とすることで求められたグラフを作成することができる。</p>
+<h4 id="s244">確認</h4>
+<p>作成したグラフからわかることは、打数nに応じて打率がどの程度まで下がると「今シーズンの実力が落ちている」といえるかが判断できる。</p>
+<p>打数nが小さい場合、打率の変動が大きいため、打率が小さいからといって、実力が落ちたと判断しにくい、ということが考えられる。</p>
+<p>打数が大きくなると打率の変動が安定するので、選手本来の実力が反映されやすいといえる。</p>
+<h2 id="s248">タスク3</h2>
+<h3 id="s249">概要</h3>
+<p>第2, 3回授業で使用したプロ野球データを用いて分割表を作成し、検定を行う。</p>
+<h3 id="s251">タスク3-1</h3>
+<p>タスク3では、投手か外野手かによって、左右どちらで投げるかの割合に違いがあるかどうかを検定する。検定するための分割表を</p>
+<h3 id="s253">タスク3-2</h3>
+<h4 id="s254">アプローチ</h4>
+<p>1.データを読み込む。</p>
+<p>2.データを指定し、table関数で集計する。</p>
+<p>3.特定の列を指定し、外野手と投手の分割表を作成する。</p>
+<h4 id="s258">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 8 行</small></summary><pre tabindex="0"><code>library(dplyr)
+cl &lt;- read.csv(&quot;CL.csv&quot;)
+PB_data &lt;- cl %&gt;% 
+  select(c(6,8))
+t_PB_data &lt;- table(PB_data)
+t_PB_data
+t_PB_data &lt;- t_PB_data[,c(2,3)]
+t_PB_data</code></pre></details>
+<h4 id="s261">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図48を拡大"><img alt="第5回 図48" width="584" height="562" loading="lazy" src="/figures/6de2899d79bad94f.webp"></button></p>
+<h4 id="s264">解釈</h4>
+<p>解釈として以下のことが考えられる。</p>
+<p>・dplyrパッケージを読み込んでデータ操作を行う。</p>
+<p>・プロ野球のデータを読み込んで、select関数でポジション列と投列のみをtable関数を使用し、集計する。</p>
+<p>・集計したデータでは、内野手と捕手の列が不要であるためt_PB_data[,c(2,3)]で特定の列を選択し、データを更新させる。</p>
+<h4 id="s269">確認</h4>
+<p>実行結果からポジション毎の投げる手の集計表に基づいた分割表が作成できたことが確認できる。外野手と投手ともに右で投げる選手が多いことがわかる。</p>
+<h3 id="s271">タスク3-3</h3>
+<h4 id="s272">アプローチ</h4>
+<p>1.グラフの書式を日本語に設定する。</p>
+<p>2.masaicplot関数を用いてモザイク図を作成する。</p>
+<h4 id="s275">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>par(family= &quot;HiraKakuProN-W3&quot;)
+mosaicplot(t_PB_data, color = TRUE, main = “NE23-1144A”)</code></pre>
+<h4 id="s278">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図49を拡大"><img alt="第5回 図49" width="938" height="714" loading="lazy" src="/figures/363a5c2aa71db610.webp"></button></p>
+<h4 id="s281">解釈</h4>
+<p>・ここでは、mosaicplot関数を用いてモザイク図を作成する。</p>
+<p>・モザイク図とはモザイク図は、クロス集計表の各層を縦棒の積み上げ棒グラフとして表したグラフのことである。モザイク図の横幅はカテゴリーの各層の度数の合計に比例している。</p>
+<p>・実行したコードでは、まずグラフの書式を日本語に設定している。</p>
+<p>・次にmosaicplot関数でモザイク図を作成する。引数をタスク3-2で作成した分割表とし、color = TRUEで色分けを行う。</p>
+<h4 id="s286">確認</h4>
+<p>作成したグラフの縦幅は外野手と投手の比率を表していることが判断できる。右投げだったら、外野手が54人で投手が135人で、左投げだったら、外野手が14人で投手が68人であるため、目視で縦幅の比率がポジションの比率になることが確認できる。横幅も同様に右投げが189人、左投げが82人となり比率が横幅に対応していることが確認できる。右投げの投手の面積が一番大きので右投げの投手が一番多いことがわかる。</p>
+<h3 id="s288">タスク3-4</h3>
+<h4 id="s289">アプローチ</h4>
+<p>1.chisq.test関数でカイ二乗検定を行う。</p>
+<h4 id="s291">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>chisq.test(t_PB_data,correct = FALSE)</code></pre>
+<h4 id="s294">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図50を拡大"><img alt="第5回 図50" width="646" height="230" loading="lazy" src="/figures/157dae9c54a1e5c7.webp"></button></p>
+<h4 id="s297">解釈</h4>
+<p>・ここで、カイ二乗検定を行う際の帰無仮説は「投げる手とポジションが独立している」である。</p>
+<p>・χ2検定を行うためにchisq.test関数を用いる。引数をタスク3-2で作成した分割表とし、correct = FALSEとすることでカイ二乗検定で「連続性の補正」を使用しないことを指定する。補正を行わないことで純粋なカイ二乗値を計算できる。</p>
+<h4 id="s300">確認</h4>
+<p>実行結果のX-squaredはカイ二乗値であり、4.0226となった。この値は観測されたデータと帰無仮説の下で期待されるデータがどの程度離れているかを数値化したものである。期待されるデータ(期待度数)は以下のように求められる。</p>
+<p>期待度数=<span class="frac"><span>(行の合計)×(列の合計)</span><span>全体の合計</span></span></p>
+<p>右投の外野手の期待度数</p>
+<p><span class="frac"><span>189×68</span><span>271</span></span>=47.42</p>
+<p>右投の投手の期待度数</p>
+<p><span class="frac"><span>189×203</span><span>271</span></span>=141.58</p>
+<p>左投の外野手の期待度数</p>
+<p><span class="frac"><span>82×68</span><span>271</span></span>=20.58</p>
+<p>左投の投手の期待度数</p>
+<p><span class="frac"><span>82×203</span><span>271</span></span>=61.42</p>
+<p>観測されたデータと期待度数の値を比較したものは以下である。</p>
+<div class="scroll" tabindex="0"><table><tr><td>観測データ</td><td>54</td><td>135</td><td>14</td><td>68</td></tr><tr><td>期待度数</td><td>47.42</td><td>141.58</td><td>20.58</td><td>61.42</td></tr></table></div>
+<p>右投の外野手の観測値が期待度数より高いことがわかる。</p>
+<p>右投の投手の観測値は期待度数よりも少ないことがわかる。</p>
+<p>左投の外野手の観測値が期待度数よりも少ないことがわかる。</p>
+<p>左投の投手の観測値が期待度数よりも高いことがわかる。</p>
+<p>カイ二乗値が正しいかを確かめるためにおおまかな計算を行う。</p>
+<p>カイ二乗統計量は、各カテゴリの観測度数と期待度数の差を二乗したものを期待度数で割り、それらの値の合計から算出される。</p>
+<p><span class="frac"><span>(54-47.42)<sup>2</sup></span><span>47.42</span></span>+<span class="frac"><span>(135-141.58)<sup>2</sup></span><span>141.58</span></span>+<span class="frac"><span>(14-20.58)<sup>2</sup></span><span>20.58</span></span>+<span class="frac"><span>(68-61.42)<sup>2</sup></span><span>61.42</span></span></p>
+<p>=0.91304091+0.3058080873+2.10380952+0.70492348</p>
+<p>=4.0275819973となった。</p>
+<p>実際のカイ二乗値は4.0226で、近い値となっているため、カイ二乗値は正しく計算できていると考えられる。この差は計算過程での丸め誤差によるものだと考えられる。</p>
+<p>また、p値が0.0499であることから、5%の有意水準で帰無仮説(投げる手とポジションが独立であるという仮説)が棄却されることがわかる。これは、投げる手とポジションの間に、統計的な有意な違いが見られることを意味していると考えられる。</p>
+<p>このことから、右投と左投でポジションの分布に統計的な違いが見られることがわかる。特に左投の外野手が、観測値が期待度数よりもかなり少ないため、この結果に大きく影響したことがわかる。</p>
+<h3 id="s325">追加で確認・考察する内容</h3>
+<p>授業内タスク３と同様のことを、以下の記述に対して行いなさい</p>
+<p><b>1. </b>投手か内野手かによって、左右どちらで打つかの割合に違いがあるか</p>
+<p><b>2. </b>投手か外野手かによって、左右どちらで打つかの割合に違いがあるか</p>
+<p><b>3. </b>球団によってポジションの割合に違いがあるか</p>
+<h4 id="s330">導入</h4>
+<p>カイ二乗検定では、各セルの期待値が5以下だとWarningmessageが出て、検定が行えないため、このあとに行う検定でセルの期待値が5以下なものは除いて検定を行うことにする。</p>
+<p>これは、カイ二乗検定において期待値が5以下の場合、カイ二乗検定の結果が信頼できない可能性が高まるためである。</p>
+<p>具体的には、左右で打つ選手は極端に少なく、期待値が5以下なため、ここでは除いて検定を行う。</p>
+<h4 id="s334">投手か内野手かによって、左右どちらで打つかの割合に違いがあるか</h4>
+<h5 id="s335">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 15 行</small></summary><pre tabindex="0"><code>library(dplyr)
+cl &lt;- read.csv(&quot;CL.csv&quot;)
+PB_data &lt;- cl %&gt;% 
+  select(c(7,8))
+t_PB_data &lt;- table(PB_data)
+t_PB_data
+t_PB_data &lt;- t_PB_data[,c(1,3)]
+t_PB_data
+
+par(family= &quot;HiraKakuProN-W3&quot;)
+mosaicplot(t_PB_data, color = TRUE,main = &quot;NE23-1144A&quot;)
+
+t_PB_data &lt;- t_PB_data[-3,]
+t_PB_data
+chisq.test(t_PB_data,correct = FALSE)</code></pre></details>
+<h5 id="s338">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p>分割表</p>
+<p><button class="zoom" aria-label="図51を拡大"><img alt="第5回 図51" width="262" height="172" loading="lazy" src="/figures/daf1bd477f7ffc9a.webp"></button></p>
+<p>モザイク図</p>
+<p><button class="zoom" aria-label="図52を拡大"><img alt="第5回 図52" width="888" height="696" loading="lazy" src="/figures/fac7c76626bbba68.webp"></button></p>
+<p>左右打ちを除いた分割表</p>
+<p><button class="zoom" aria-label="図53を拡大"><img alt="第5回 図53" width="270" height="178" loading="lazy" src="/figures/ff7428c40aed7aa6.webp"></button></p>
+<p>カイ二乗検定</p>
+<p><button class="zoom" aria-label="図54を拡大"><img alt="第5回 図54" width="674" height="224" loading="lazy" src="/figures/28af21b7c9d4fc4f.webp"></button></p>
+<h5 id="s348">確認</h5>
+<p>分割表の実行結果からポジション毎の打つ側の集計表に基づいた分割表が作成できたことが確認できる。内野手と投手ともに右で打つ選手が多いことがわかる。</p>
+<p>モザイク図の縦幅は内野手と投手の比率を表していることが判断できる。横幅も同様に右打ちと左打ちの比率が横幅に対応していることが確認でき、左右打ちが極端に幅が狭いことからも確認できる。</p>
+<p>左右打ちの要素を除いたカイ二乗検定の実行結果からカイ二乗値が0.1703となった。タスク3-4のカイ二乗値(4.0226)と比べて、小さい値となったため、観測値が期待度数に非常に近い値であることが確認できる。</p>
+<p>また、p値が0.6798であることから、5%の有意水準で帰無仮説(打つ側とポジションが独立であるという仮説)が棄却されないことがわかる。</p>
+<p>これは、打つ側とポジションの間に、統計的な有意な違いが見られないことを意味していると考えられる。</p>
+<p>このことから、投手か内野手かによって、左右どちらで打つかの割合に違いが統計的にないことがわかる。</p>
+<h4 id="s355">投手か外野手かによって、左右どちらで打つかの割合に違いがあるか</h4>
+<h5 id="s356">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 15 行</small></summary><pre tabindex="0"><code>library(dplyr)
+cl &lt;- read.csv(&quot;CL.csv&quot;)
+PB_data &lt;- cl %&gt;% 
+  select(c(7,8))
+t_PB_data &lt;- table(PB_data)
+t_PB_data
+t_PB_data &lt;- t_PB_data[,c(2,3)]
+t_PB_data
+
+par(family= &quot;HiraKakuProN-W3&quot;)
+mosaicplot(t_PB_data, color = TRUE,main = &quot;NE23-1144A&quot;)
+
+t_PB_data &lt;- t_PB_data[-3,]
+t_PB_data
+chisq.test(t_PB_data,correct = FALSE)</code></pre></details>
+<h5 id="s359">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p>分割表</p>
+<p><button class="zoom" aria-label="図55を拡大"><img alt="第5回 図55" width="296" height="210" loading="lazy" src="/figures/3c77a41608289119.webp"></button></p>
+<p>モザイク図</p>
+<p><button class="zoom" aria-label="図56を拡大"><img alt="第5回 図56" width="850" height="692" loading="lazy" src="/figures/02dcd5794ab656b8.webp"></button></p>
+<p>左右打ちを除いた分割表</p>
+<p><button class="zoom" aria-label="図57を拡大"><img alt="第5回 図57" width="274" height="176" loading="lazy" src="/figures/ea797749943b6a34.webp"></button></p>
+<p>カイ二乗検定</p>
+<p><button class="zoom" aria-label="図58を拡大"><img alt="第5回 図58" width="680" height="220" loading="lazy" src="/figures/157e5946f73f5027.webp"></button></p>
+<h5 id="s369">確認</h5>
+<p>分割表の実行結果からポジション毎の打つ側の集計表に基づいた分割表が作成できたことが確認できる。外野手は左で打つ選手が多く、投手は右で打つ選手が多いことがわかる。</p>
+<p>モザイク図の縦幅は内野手と投手の比率を表していることが判断できる。横幅も同様に右打ちと左打ちの比率が横幅に対応していることが確認でき、左右打ちが極端に幅が狭いことからも確認できる。</p>
+<p>左右打ちの要素を除いたカイ二乗検定の実行結果からカイ二乗値が4.6443となった。タスク3-4のカイ二乗値(4.0226)と比べて、大きい値となったため、観測値が期待度数から離れた値であることが確認できる。</p>
+<p>また、p値が0.03116であることから、5%の有意水準で帰無仮説(打つ側とポジションが独立であるという仮説)が棄却されたことがわかる。</p>
+<p>これは、打つ側とポジションの間に、統計的な有意な違いが見られることを意味していると考えられる。</p>
+<p>このことから、投手か外野手かによって、左右どちらで打つかの割合に違いが統計的にあることがわかる。</p>
+<h4 id="s376">球団によってポジションの割合に違いがあるか</h4>
+<h5 id="s377">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 11 行</small></summary><pre tabindex="0"><code>library(dplyr)
+cl &lt;- read.csv(&quot;CL.csv&quot;)
+PB_data &lt;- cl %&gt;% 
+  select(c(8,9))
+t_PB_data &lt;- table(PB_data)
+t_PB_data
+
+par(family= &quot;HiraKakuProN-W3&quot;)
+mosaicplot(t_PB_data, color = TRUE,main = &quot;NE23-1144A&quot;)
+
+chisq.test(t_PB_data,correct = FALSE)</code></pre></details>
+<h5 id="s380">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p>分割表</p>
+<p><button class="zoom" aria-label="図59を拡大"><img alt="第5回 図59" width="1090" height="218" loading="lazy" src="/figures/6b8caa3824e6547c.webp"></button></p>
+<p>モザイク図</p>
+<p><button class="zoom" aria-label="図60を拡大"><img alt="第5回 図60" width="866" height="712" loading="lazy" src="/figures/68eb4b1f21505a45.webp"></button></p>
+<p>カイ二乗検定</p>
+<p><button class="zoom" aria-label="図61を拡大"><img alt="第5回 図61" width="650" height="216" loading="lazy" src="/figures/948b266f9744277c.webp"></button></p>
+<h5 id="s388">確認</h5>
+<p>分割表の実行結果からポジション毎の打列の集計表に基づいた分割表が作成できたことが確認できる。球団によってポジションの割合が大きく変わらないことがわかる。</p>
+<p>モザイク図の縦幅は球団の比率を表していることが判断できる。横幅も同様にポジションごとの比率が横幅に対応していることが確認できる。</p>
+<p>カイ二乗検定の実行結果からカイ二乗値が1.7864となった。</p>
+<p>p値が1であることから、5%の有意水準で帰無仮説(球団とポジションが独立である)が棄却されなかったことがわかる。</p>
+<p>これは、球団とポジションの間に、統計的な有意な違いが見られないことを意味していると考えられる。</p>
+<p>このことから、球団によって、ポジションの割合に統計的に有意な違いが見られないことがわかる。</p>
+<p>球団間でポジションの構成比は同じであることがいえる。</p>
+<h2 id="s396">タスク4</h2>
+<h3 id="s397">概要</h3>
+<p>プロ野球選手のデータを使用して、異なる球団間の平均体重に差があるかどうかをt検定とWilcoxon検定を用いて検定する。</p>
+<h3 id="s399">導入</h3>
+<p>タスク4ではt検定とWilcixin検定を行う。</p>
+<p>t検定は2つの独立した群（ここでは2つの球団）の平均値に有意な差があるかどうかを検定するために使用される。</p>
+<p>ここでのt検定は対応のないt検定である。</p>
+<p>Wilcoxon検定は2つの独立した群の中央値が異なるかどうかを評価する。体重データの各サンプルをランク付けし、それぞれの群の順位和を比較することで、中央値の差異を検定する。</p>
+<p>大まかに解釈すればt検定は平均値の差異を検定し、Wilcoxon検定は中央値の差異を検定するという解釈ができる。</p>
+<h3 id="s405">タスク4-1</h3>
+<h4 id="s406">アプローチ</h4>
+<p>1.すべての球団の平均体重を調べる。</p>
+<p>2.平均体重の差が最も大きい二つの球団に平均体重に差があるかどうか検定を行う。</p>
+<p>3.t検定を行う。</p>
+<p>4.Wilcoxon検定を行う。</p>
+<h4 id="s411">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 15 行</small></summary><pre tabindex="0"><code>team_weight &lt;- cl %&gt;% 
+  select(-c(1,2,3,4,6,7,8))
+team_weight_mean &lt;- cl %&gt;% group_by(チーム) %&gt;% summarise(height_mean = mean(体重))
+team_weight_mean
+#カープと阪神が平均体重の差が最も大きい
+
+#ベクトル作成
+carp_weight &lt;- cl[cl$チーム == &quot;カープ&quot;, &quot;体重&quot;]
+hansin_weight &lt;- cl[cl$チーム == &quot;阪神&quot;, &quot;体重&quot;]
+
+#t検定
+t.test(carp_weight, hansin_weight)
+
+#Wilcoxon検定
+wilcox.test(carp_weight, hansin_weight)</code></pre></details>
+<h4 id="s414">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>各球団の平均体重</p>
+<p><button class="zoom" aria-label="図62を拡大"><img alt="第5回 図62" width="544" height="348" loading="lazy" src="/figures/1a83454301baca62.webp"></button></p>
+<p>t検定</p>
+<p><button class="zoom" aria-label="図63を拡大"><img alt="第5回 図63" width="1286" height="462" loading="lazy" src="/figures/29c54573c22ae245.webp"></button></p>
+<p>Wilcoxon検定</p>
+<p><button class="zoom" aria-label="図64を拡大"><img alt="第5回 図64" width="1034" height="290" loading="lazy" src="/figures/636f7928e0f615bc.webp"></button></p>
+<h4 id="s422">解釈</h4>
+<p>・まず、全ての球団の平均体重を求める。</p>
+<p>・平均体重の差が最も大きい二つの球団(カープと阪神)の体重の要素をベクトルに保存する。</p>
+<p>・保存したベクトルを引数としてt検定とWilcoxon検定を行う。</p>
+<p>確認はこのあとのタスク4-2で行う。</p>
+<h3 id="s427">タスク4-2</h3>
+<h4 id="s428">確認</h4>
+<p>検定の出力結果は、何を意味しているのかを確認する。</p>
+<p>t検定</p>
+<p><button class="zoom" aria-label="図65を拡大"><img alt="第5回 図65" width="1286" height="462" loading="lazy" src="/figures/29c54573c22ae245.webp"></button></p>
+<p>Welch Two Sample t-test</p>
+<p>これはWelchのt検定であることがわかる。Welchのt検定は、二つの独立した標本間の平均値の差を検定する際に使用される。</p>
+<p>t = 2.6063</p>
+<p>これは、検定統計量である。平均値が標準誤差とどの程度離れているのかをしめしている。</p>
+<p>df = 130.81</p>
+<p>これは、自由度である。自由度は、標本のサイズと標本間の分散の違いに基づいている。</p>
+<p>p-value = 0.01021</p>
+<p>これは、帰無仮説(ここでは平均値に差がない)の下で極端なデータが得られる確率である。</p>
+<p>p値が0.01021であることから、5%の有意水準で帰無仮説が棄却されたことがわかる。平均値には統計的に有意な差があると考えられる。</p>
+<p>alternative hypothesis: true difference in means is not equal to 0</p>
+<p>これは対立仮説(平均値の差が0ではない)である。</p>
+<p>95 percent confidence interval:</p>
+<p> 1.049852 7.663270</p>
+<p>これは、95%信頼区間を示していて、二つの標本平均の差の真の値がこの範囲内にあると95%信頼できることを意味している。</p>
+<p>sample estimates:</p>
+<p>mean of x mean of y </p>
+<p> 88.94118  84.58462 </p>
+<p>これは、検定された二つのグループの平均値を示している。カープの平均は88.94118で阪神の平均は84.58462である。</p>
+<p>以上を踏まえt検定の実行結果からp値が0.01021となり、5%の有意水準で帰無仮説が棄却されたので、2球団の平均体重に統計的に有意な差があることが確認できる。</p>
+<p>Wilcoxon検定</p>
+<p><button class="zoom" aria-label="図66を拡大"><img alt="第5回 図66" width="1034" height="290" loading="lazy" src="/figures/636f7928e0f615bc.webp"></button></p>
+<p>Wilcoxon rank sum test with continuity correction</p>
+<p>これは、Wilcoxonランク和検定の実行結果であることを示している。</p>
+<p>W = 2839.5</p>
+<p>これは、検定統計量である。計算されたランク和がW値となります。この値に基づいて、検定統計量としてのW値の分布を使用してp値が計算される。</p>
+<p>p-value = 0.004601</p>
+<p>これは、帰無仮説(二つの標本が同じ分布に基づく)の下で極端なデータが得られる確率である。</p>
+<p>p値が0.004601であることから、5%の有意水準で帰無仮説が棄却されたことがわかる。二つの群の分布には、統計的に有意な差があると考えられる。</p>
+<p>alternative hypothesis: true location shift is not equal to 0</p>
+<p>これは対立仮設で、一方の中央値がもう一方の中央値と異なることを示している。</p>
+<p>以上を踏まえWilcoxon検定の実行結果からp値が0.004601となり、5%の有意水準で帰無仮説が棄却されたので、2球団の平均体重に統計的に有意な差があることが確認できる。</p>
+<p>以上を踏まえてt検定とWilcoxon検定から2球団の平均体重に差があることが判断できる。</p>
+<h3 id="s464">タスク4-3</h3>
+<h4 id="s465">アプローチ</h4>
+<p>1.</p>
+<h4 id="s467">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>carp_weight_sample &lt;- data.frame(carp_weight) %&gt;% dplyr::sample_n(size = 10)
+hansin_weight_sample &lt;- data.frame(hansin_weight) %&gt;% dplyr::sample_n(size = 10)</code></pre>
+<p>#t検定</p>
+<p>t.test(carp_weight_sample, hansin_weight_sample)</p>
+<p>#Wilcoxon検定</p>
+<p>wilcox.test(carp_weight_sample$carp_weight, hansin_weight_sample$hansin_weight,exact = FALSE)</p>
+<h4 id="s474">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>t検定</p>
+<p><button class="zoom" aria-label="図67を拡大"><img alt="第5回 図67" width="984" height="428" loading="lazy" src="/figures/dcddbc526e7471fa.webp"></button></p>
+<p>Wilcoxon検定</p>
+<p><button class="zoom" aria-label="図68を拡大"><img alt="第5回 図68" width="1120" height="302" loading="lazy" src="/figures/350680d1eb37506b.webp"></button></p>
+<h4 id="s480">解釈</h4>
+<p>・まず、dplyr::sample_n()関数を用いてそれぞれの球団の平均体重から10個のデータをサンプリングする。</p>
+<p>・dplyr::sample_n()関数はdplyrパッケージのsample_n()関数を呼び出すための関数であるためdplyr::sample_n()関数を実行する。</p>
+<p>・サンプリングしたものを引数としてt検定を行う。</p>
+<p>・サンプリングしたものを引数としてWilcoxon検定を行う。exact = FALSEと指定することで、タイ（同じ値が複数存在する場合）でも計算を行えるようにした。</p>
+<h4 id="s485">確認</h4>
+<p>グループでの実行結果は以下のようになった。</p>
+<p>t検定</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図69を拡大"><img alt="第5回 図69" width="984" height="428" loading="lazy" src="/figures/dcddbc526e7471fa.webp"></button></td><td><button class="zoom" aria-label="図70を拡大"><img alt="第5回 図70" width="986" height="428" loading="lazy" src="/figures/b748e83ca5044ccf.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図71を拡大"><img alt="第5回 図71" width="980" height="428" loading="lazy" src="/figures/17af85ada159e210.webp"></button></td><td><button class="zoom" aria-label="図72を拡大"><img alt="第5回 図72" width="992" height="410" loading="lazy" src="/figures/3ac9d79281e1308f.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図73を拡大"><img alt="第5回 図73" width="988" height="420" loading="lazy" src="/figures/bc2d718173f0bc00.webp"></button></td><td><button class="zoom" aria-label="図74を拡大"><img alt="第5回 図74" width="1000" height="418" loading="lazy" src="/figures/ee7de9c668b053f7.webp"></button></td></tr></table></div>
+<p>Wilcoxon検定</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図75を拡大"><img alt="第5回 図75" width="1120" height="302" loading="lazy" src="/figures/350680d1eb37506b.webp"></button></td><td><button class="zoom" aria-label="図76を拡大"><img alt="第5回 図76" width="1112" height="292" loading="lazy" src="/figures/2376c150512a043a.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図77を拡大"><img alt="第5回 図77" width="1118" height="298" loading="lazy" src="/figures/057b191e76214ac2.webp"></button></td><td><button class="zoom" aria-label="図78を拡大"><img alt="第5回 図78" width="1120" height="298" loading="lazy" src="/figures/98f1ecafb9aea95f.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図79を拡大"><img alt="第5回 図79" width="1114" height="302" loading="lazy" src="/figures/63dd20a911efc3d4.webp"></button></td><td><button class="zoom" aria-label="図80を拡大"><img alt="第5回 図80" width="1146" height="304" loading="lazy" src="/figures/1c33265040cba54b.webp"></button></td></tr></table></div>
+<p>グループメンバーの実行結果を比較して、t検定とWilcoxon検定の実行結果が全て異なっていた。これは、サンプリングが毎回ランダムに行われるため実行するたびに異なるデータセットが生成されるためである。</p>
+<p>今回は、サンプルサイズが10と非常に小さいため、実行結果のばらつきが大きくなってしまったと考えられる。サンプルサイズが増加すると、中心極限定理により、分布が安定して母平均に近づき、ばらつきがおさまることが考えられる。</p>
+<h3 id="s493">追加で確認・考察する内容</h3>
+<p><b>1. </b>sample_n関数を用いて、size引数の値を変えることで、どのようにt検定とWilcoxon検定の結果がどのように変わるのか確認し、その結果について考察しなさい。</p>
+<p><b>2. </b>sample_n関数を用いる前に、乱数の種を変えると、同じsize引数の値でも結果が変わるかどうか確認し、その結果について考察しなさい。</p>
+<h4 id="s496">サンプルサイズを変えて実施</h4>
+<p>母集団の全体の大きさは65であるためsizeの大きさの最大値は65となる。</p>
+<p>sizeを(10,30,60)と変えて複数回実行する。</p>
+<p>実行結果は以下の通りである。</p>
+<p>t検定</p>
+<p>n=10</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図81を拡大"><img alt="第5回 図81" width="988" height="420" loading="lazy" src="/figures/bc2d718173f0bc00.webp"></button></td><td><button class="zoom" aria-label="図82を拡大"><img alt="第5回 図82" width="992" height="410" loading="lazy" src="/figures/3ac9d79281e1308f.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図83を拡大"><img alt="第5回 図83" width="984" height="428" loading="lazy" src="/figures/dcddbc526e7471fa.webp"></button></td><td><button class="zoom" aria-label="図84を拡大"><img alt="第5回 図84" width="1000" height="418" loading="lazy" src="/figures/ee7de9c668b053f7.webp"></button></td></tr></table></div>
+<p>n=30</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図85を拡大"><img alt="第5回 図85" width="972" height="422" loading="lazy" src="/figures/a0b9dcb6aab24bca.webp"></button></td><td><button class="zoom" aria-label="図86を拡大"><img alt="第5回 図86" width="984" height="420" loading="lazy" src="/figures/5fb9e6950816d0e9.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図87を拡大"><img alt="第5回 図87" width="992" height="418" loading="lazy" src="/figures/b75e7d851013d570.webp"></button></td><td><button class="zoom" aria-label="図88を拡大"><img alt="第5回 図88" width="976" height="416" loading="lazy" src="/figures/027d2da95a53dcbe.webp"></button></td></tr></table></div>
+<p>n=60</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図89を拡大"><img alt="第5回 図89" width="984" height="432" loading="lazy" src="/figures/7e91b1c3cda53605.webp"></button></td><td><button class="zoom" aria-label="図90を拡大"><img alt="第5回 図90" width="966" height="420" loading="lazy" src="/figures/c23ba05e92d59e35.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図91を拡大"><img alt="第5回 図91" width="996" height="416" loading="lazy" src="/figures/71b5a95d2c69e0a6.webp"></button></td><td><button class="zoom" aria-label="図92を拡大"><img alt="第5回 図92" width="976" height="422" loading="lazy" src="/figures/b64701c303ea3974.webp"></button></td></tr></table></div>
+<p>Wilcoxon検定</p>
+<p>n=10</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図93を拡大"><img alt="第5回 図93" width="1106" height="288" loading="lazy" src="/figures/80eb8a67b8e5f191.webp"></button></td><td><button class="zoom" aria-label="図94を拡大"><img alt="第5回 図94" width="1124" height="294" loading="lazy" src="/figures/f58000ccfc956e74.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図95を拡大"><img alt="第5回 図95" width="1132" height="282" loading="lazy" src="/figures/233fc62264108bc3.webp"></button></td><td><button class="zoom" aria-label="図96を拡大"><img alt="第5回 図96" width="1106" height="286" loading="lazy" src="/figures/e5f8b2b1ed31916b.webp"></button></td></tr></table></div>
+<p>n=30</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図97を拡大"><img alt="第5回 図97" width="1122" height="302" loading="lazy" src="/figures/47a577e987f7d301.webp"></button></td><td><button class="zoom" aria-label="図98を拡大"><img alt="第5回 図98" width="1124" height="288" loading="lazy" src="/figures/4ffa5932fb47ba4e.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図99を拡大"><img alt="第5回 図99" width="1126" height="294" loading="lazy" src="/figures/72e2d33f220770ea.webp"></button></td><td><button class="zoom" aria-label="図100を拡大"><img alt="第5回 図100" width="1110" height="296" loading="lazy" src="/figures/92544267b4392926.webp"></button></td></tr></table></div>
+<p>n=60</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図101を拡大"><img alt="第5回 図101" width="1134" height="302" loading="lazy" src="/figures/104bb11aa6fa957f.webp"></button></td><td><button class="zoom" aria-label="図102を拡大"><img alt="第5回 図102" width="1116" height="290" loading="lazy" src="/figures/98dd475603602fbd.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図103を拡大"><img alt="第5回 図103" width="1134" height="294" loading="lazy" src="/figures/769a0280720a2927.webp"></button><br></td><td><button class="zoom" aria-label="図104を拡大"><img alt="第5回 図104" width="1116" height="292" loading="lazy" src="/figures/cc94056c6e32a655.webp"></button></td></tr></table></div>
+<p>sizeを変えた実行結果から以下のことが分かる。</p>
+<p>サンプルサイズが小さい場合、結果に大きな変動が生じやすく、p値も不安定になる。サンプリング誤差が大きく、偶然による結果が反映されやすいため、統計的な推定が不確実になることが考えられる。</p>
+<p>サンプルサイズが大きい場合、実行結果がより安定し、母集団の統計量を正確に反映する傾向にあることが考えられる。p値が安定し、より一貫した結果が得られることが期待できる。</p>
+<h4 id="s517">乱数の種を変えて実施</h4>
+<p>sizeを10にしてシード値を(1,2,3)で実行する。</p>
+<p>コードは以下の通りである。</p>
+<p>実行結果は以下の通りである。</p>
+<p>t検定</p>
+<div class="scroll" tabindex="0"><table><tr><td>seed=1</td></tr><tr><td><button class="zoom" aria-label="図105を拡大"><img alt="第5回 図105" width="978" height="426" loading="lazy" src="/figures/112e73be8c72741f.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>seed=2</td></tr><tr><td><button class="zoom" aria-label="図106を拡大"><img alt="第5回 図106" width="988" height="428" loading="lazy" src="/figures/ec45fed32b6607ac.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>seed=3</td></tr><tr><td><button class="zoom" aria-label="図107を拡大"><img alt="第5回 図107" width="984" height="430" loading="lazy" src="/figures/2a42aedb31c20e8d.webp"></button></td></tr></table></div>
+<p>Wilcoxon検定</p>
+<div class="scroll" tabindex="0"><table><tr><td>seed=1</td></tr><tr><td><button class="zoom" aria-label="図108を拡大"><img alt="第5回 図108" width="1112" height="302" loading="lazy" src="/figures/27eac4e54d3253e1.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>seed=2</td></tr><tr><td><button class="zoom" aria-label="図109を拡大"><img alt="第5回 図109" width="1122" height="294" loading="lazy" src="/figures/1d607f6b49d617e2.webp"></button></td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>seed=3</td></tr><tr><td><button class="zoom" aria-label="図110を拡大"><img alt="第5回 図110" width="1116" height="294" loading="lazy" src="/figures/550acde387fef861.webp"></button></td></tr></table></div>
+<p>実行結果から違うsample_n関数を用いる前に、乱数のシード値を変えると、同じsize引数の値10でも結果が異なることがわかった。これは、シード値を設定しないでランダムにサンプリングすることと同じである。</p>
+<p>シード値によって抽出される標本がかわることが考えられる。</p>
+<p>シード値を使うことで、同じサンプルが生成され、同じ結果を再現することができる。</p>
+<p>シード値を設定すればグループメンバー全員がサンプリングの結果と検定結果が同じになることが考えられる。</p><div class="pager"><a href="/week-04/">← 第4回</a><a href="/week-06/">→ 第6回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

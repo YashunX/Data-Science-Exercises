@@ -14,3 +14,8 @@ Rplots.pdf
 !week-02/阪神選手データ.csv
 *.txt
 !report.txt
+
+!site/**/index.html
+!site/index.html
+!site/data-*/players.csv
+.vercel/

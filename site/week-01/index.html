@@ -1,0 +1,306 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分布を図で読み比べる | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>分布を図で読み比べる</h1><div>基礎演習S　第1回週次課題レポート</div><div class="meta">2024-04-11　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s5">週次課題の要点</a><a href="#s7">タスク1</a><a href="#s33">タスク2</a><a href="#s111">タスク3</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-01">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p>テキスト第４部第６章「データの可視化」を学習し、その結果を踏まえて授業内タスク1～3の内容について以下のような作業を行う</p>
+<p><b>1. </b>グラフをggplot2パッケージを用いて作成する</p>
+<p><b>2. </b>タスク３については、箱ひげ図とバイオリンプロットを作成し、比較して論じる</p>
+<p><b>3. </b>GGallyパッケージによる散布図行列を作成する</p>
+<h2 id="s5">週次課題の要点</h2>
+<p>今週の週次課題で重要なことは、ggplotを用いたグラフの作成である。授業内で作成したグラフをもとに、ggplotでより綺麗なグラフを作成することが重要であると考える。</p>
+<h3 id="s7">タスク1</h3>
+<h4 id="s8">概要</h4>
+<p>irisデータの構造を調べ、わかったことを記す。</p>
+<h4 id="s10">アプローチ</h4>
+<p>1.irisデータのデータ構造を確認する。</p>
+<p>2.各列のデータの型を確認する。</p>
+<p>3.データの行数、列数を確認する。</p>
+<p>※一般的なデータセットであれば始めにデータを読み込む必要があるが、irisデータは、もとから組み込まれているデータセットなので読み込む必要はない。</p>
+<h4 id="s15">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>class(iris)#irisのデータ構造を調べる
+sapply(iris,class)#各列ごとのデータの型を調べる
+nrow(iris)#行数を調べる
+ncol(iris)#列数を調べる</code></pre>
+<h4 id="s18">解釈と実行結果</h4>
+<p>1.クラス関数でirisデータのデータ構造を確認する。</p>
+<p>class(iris)の実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第1回 図1" width="510" height="74" loading="lazy" src="/figures/d307fdbdc71f3e77.webp"></button></p>
+<p>class(iris)を実行することでirisがデータフレーム型のデータ構造であることがわかる。</p>
+<p>2.次にsapply関数を用いて、データの中の各列のデータの型を確認。</p>
+<p>sapply(iris,class)の実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図2を拡大"><img alt="第1回 図2" width="956" height="102" loading="lazy" src="/figures/a518de1c5ca0185c.webp"></button></p>
+<p>sapply(iris,class)を実行することでデータの各列ごとのデータの型を調べることができる。実行結果からSpeal.Length列,Speal.Width列,Petal.Length列,Petal.Width列のデータは整数型で、Species列のデータは因子型であることがわかる。</p>
+<p>3.最後にnrow関数とncol関数を用いて、データの行数と列数を確認する。</p>
+<p>nrow(iris)とncol(iris)の実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図3を拡大"><img alt="第1回 図3" width="378" height="138" loading="lazy" src="/figures/af6723a4c959abb0.webp"></button></p>
+<p>nrow(iris)を実行することで、irisデータは150行のデータであることがわかる。ncol(iris)を実行することで、irisデータは5列のデータであることがわかる。</p>
+<h4 id="s31">総括</h4>
+<p>irisデータの構造を調べてわかったことは、irisデータはデータフレーム型で中身は整数型と因子型の列を含んでおり、150行５列のデータ構造であることである。</p>
+<h3 id="s33">タスク2</h3>
+<h4 id="s34">概要</h4>
+<p>要約統計量を求め、ヒストグラムを作成し比較を行う。</p>
+<h4 id="s36">タスク2-1</h4>
+<h5 id="s37">アプローチ</h5>
+<p>1.summary関数で、要約統計量を求める。</p>
+<p>2.最頻値を求める。</p>
+<p>3.標準偏差（分散）を求める。</p>
+<h5 id="s41">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>​​summary(iris[, -5])#要約統計量
+sapply(iris[, -5], table)#最頻値
+sapply(iris[, -5], sd)#標準偏差
+sapply(iris[, -5], var)#分散</code></pre>
+<p>※要約統計量を求める際にspecies列は不必要なのでiris[, -5]で5列目を除いて分析する。</p>
+<h5 id="s45">解釈と実行結果</h5>
+<p>1.summary関数で要約統計量を求める。</p>
+<p>summary(iris[, -5])の実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第1回 図4" width="922" height="276" loading="lazy" src="/figures/1b78441cbf0b4e60.webp"></button></p>
+<p>実行結果から以下のことがわかる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>Sepal.Length</td><td>Sepal.Width</td><td>Petal.Length</td><td>Petal.width</td></tr><tr><td>最小値</td><td>4.300</td><td>2.000</td><td>1.000</td><td>0.100</td></tr><tr><td>第一四分位数</td><td>5.100</td><td>2.800</td><td>1.600</td><td>0.300</td></tr><tr><td>中央値</td><td>5.800</td><td>3.000</td><td>4.350</td><td>1.300</td></tr><tr><td>平均値</td><td>5.843</td><td>3.057</td><td>3.758</td><td>1.199</td></tr><tr><td>第三四分位数</td><td>6.400</td><td>3.300</td><td>5.100</td><td>1.800</td></tr><tr><td>最大値</td><td>7.900</td><td>4.400</td><td>6.900</td><td>2.500</td></tr></table></div>
+<p>summary(iris[, -5])から最小値、第一四分位数、中央値、平均値、第三四分位数、最大値をもとめることができたが、要約統計量には、最頻値と標準偏差（分散）を求める必要がある。</p>
+<p>2.table関数を用いて最頻値を求める。</p>
+<p>sapply(iris[, -5], table)の実行結果は以下の通りである。<button class="zoom" aria-label="図5を拡大"><img alt="第1回 図5" width="1058" height="1060" loading="lazy" src="/figures/687947170f8ee9bc.webp"></button></p>
+<p>実行結果から以下のことがわかる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>Sepal.Length</td><td>eSeal.Width</td><td>Petal.Length</td><td>Petal.width</td></tr><tr><td>最頻値</td><td>5.0</td><td>3.0</td><td>1.45</td><td>0.2</td></tr></table></div>
+<p>sapply(iris[, -5], table)から最頻値を求めることができた。</p>
+<p>3.sd関数とvar関数を用いて標準偏差と分散を求める。</p>
+<p>sapply(iris[, -5], sd)とsapply(iris[, -5], var)の実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図6を拡大"><img alt="第1回 図6" width="762" height="208" loading="lazy" src="/figures/3bb73e8c5f10d8af.webp"></button></p>
+<p>実行結果から以下のことがわかる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>Sepal.Length</td><td>Sepal.Width</td><td>Petal.Length</td><td>Petal.width</td></tr><tr><td>標準偏差</td><td>0.8280661</td><td>0.4358663</td><td>1.7652982</td><td>0.7622377</td></tr><tr><td>分散</td><td>0.6856935</td><td>0.1899794</td><td>3.1162779</td><td>0.5810063</td></tr></table></div>
+<p>sapply(iris[, -5], sd)とsapply(iris[, -5], var)から標準偏差と分散を求めることができた。</p>
+<h5 id="s63">総括</h5>
+<p>要約統計量をまとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>Sepal.Length</td><td>Sepal.Width</td><td>Petal.Length</td><td>Petal.width</td></tr><tr><td>最小値</td><td>4.300</td><td>2.000</td><td>1.000</td><td>0.100</td></tr><tr><td>第一四分位数</td><td>5.100</td><td>2.800</td><td>1.600</td><td>0.300</td></tr><tr><td>中央値</td><td>5.800</td><td>3.000</td><td>4.350</td><td>1.300</td></tr><tr><td>平均値</td><td>5.843</td><td>3.057</td><td>3.758</td><td>1.199</td></tr><tr><td>第三四分位数</td><td>6.400</td><td>3.300</td><td>5.100</td><td>1.800</td></tr><tr><td>最大値</td><td>7.900</td><td>4.400</td><td>6.900</td><td>2.500</td></tr><tr><td>最頻値</td><td>5.0</td><td>3.0</td><td>1.45</td><td>0.2</td></tr><tr><td>標準偏差</td><td>0.8280661</td><td>0.4358663</td><td>1.7652982</td><td>0.7622377</td></tr><tr><td>分散</td><td>0.6856935</td><td>0.1899794</td><td>3.1162779</td><td>0.5810063</td></tr></table></div>
+<h4 id="s66">タスク2-2</h4>
+<h5 id="s67">アプローチ</h5>
+<p>1.パッケージのロード</p>
+<p>2.データの指定</p>
+<pre tabindex="0"><code>3.geom_histogram関数でヒストグラムを書く</code></pre>
+<h5 id="s71">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 34 行</small></summary><pre tabindex="0"><code>library(readr)
+library(dplyr)
+library(ggplot2)
+ggplot(data = iris) + 
+  geom_histogram(mapping = aes(x = Sepal.Length),
+                 bins = 8, alpha = 0.7, colour = &quot;black&quot;) +
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;Speal.Length Histgram&quot;) +
+  xlab(&quot;Speal.Length&quot;) +
+  ylab(&quot;count&quot;)
+#
+ggplot(data = iris) + 
+  geom_histogram(mapping = aes(x = Sepal.Width),
+                 bins = 8, alpha = 0.7, colour = &quot;black&quot;) +
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;Speal.Width Histgram&quot;) +
+  xlab(&quot;Speal.Width&quot;) +
+  ylab(&quot;count&quot;)
+#
+ggplot(data = iris) + 
+  geom_histogram(mapping = aes(x = Petal.Length),
+                 bins = 8, alpha = 0.7, colour = &quot;black&quot;) +
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;Petal.Length Histgram&quot;) +
+  xlab(&quot;Petal.Length&quot;) +
+  ylab(&quot;count&quot;)
+#
+ggplot(data = iris) + 
+  geom_histogram(mapping = aes(x = Petal.Width),
+                 bins = 8, alpha = 0.7, colour = &quot;black&quot;) +
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;Petal.Width Histgram&quot;) +
+  xlab(&quot;Petal.Width&quot;) +
+  ylab(&quot;count&quot;)</code></pre></details>
+<h5 id="s74">解釈と実行結果</h5>
+<p>実行結果は以下のようになった。</p>
+<pre tabindex="0"><code>library(readr)
+library(dplyr)
+library(ggplot2)</code></pre>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第1回 図7" width="300" height="102" loading="lazy" src="/figures/47c289107e114c0f.webp"></button></p>
+<p>以下はヒストグラム作成の実行結果である。</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図8を拡大"><img alt="第1回 図8" width="1216" height="832" loading="lazy" src="/figures/2279803d826defe2.webp"></button></td><td><button class="zoom" aria-label="図9を拡大"><img alt="第1回 図9" width="1210" height="830" loading="lazy" src="/figures/892fceff0b5bed8e.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図10を拡大"><img alt="第1回 図10" width="1218" height="840" loading="lazy" src="/figures/830177292f76797b.webp"></button></td><td><button class="zoom" aria-label="図11を拡大"><img alt="第1回 図11" width="1222" height="832" loading="lazy" src="/figures/4116e88bfb18c087.webp"></button></td></tr></table></div>
+<p>・この問題の解釈としてまず、ggplot2パッケージを読み込む必要がある。これにより、ggplot2の関数を使うことができる。</p>
+<p>・次にggplot関数のdata引数にirisデータを指定する。これによりirisデータを用いたグラフを書くことができる。</p>
+<p>・次にgeom_histgram関数を用いてヒストグラムを作成する。mapping引数にそれぞれの列をマッピングし、bins引数には階級の数を指定している。</p>
+<p>・階級の数はスタージェスの公式（=LOG(n,2)+1）で求めることができ、irisの場合n=150なのでbinの数は8である。</p>
+<p>・alphaで透明度を指定し、colourでヒストグラムの境界線の色を指定することができる。</p>
+<p>・最後にタイトルとラベルを指定することでヒストグラムを作成することができる。</p>
+<h4 id="s86">タスク2-3</h4>
+<h5 id="s87">アプローチ</h5>
+<p>1.タスク2-1で求めた要約統計量とタスク2-2で作成したヒストグラムを見る。</p>
+<p>2.わかったことを記す。</p>
+<h5 id="s90">比較</h5>
+<p>要約統計量</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>Sepal.Length</td><td>Sepal.Width</td><td>Petal.Length</td><td>Petal.width</td></tr><tr><td>最小値</td><td>4.300</td><td>2.000</td><td>1.000</td><td>0.100</td></tr><tr><td>第一四分位数</td><td>5.100</td><td>2.800</td><td>1.600</td><td>0.300</td></tr><tr><td>中央値</td><td>5.800</td><td>3.000</td><td>4.350</td><td>1.300</td></tr><tr><td>平均値</td><td>5.843</td><td>3.057</td><td>3.758</td><td>1.199</td></tr><tr><td>第三四分位数</td><td>6.400</td><td>3.300</td><td>5.100</td><td>1.800</td></tr><tr><td>最大値</td><td>7.900</td><td>4.400</td><td>6.900</td><td>2.500</td></tr><tr><td>最頻値</td><td>5.0</td><td>3.0</td><td>1.45</td><td>0.2</td></tr><tr><td>標準偏差</td><td>0.8280661</td><td>0.4358663</td><td>1.7652982</td><td>0.7622377</td></tr><tr><td>分散</td><td>0.6856935</td><td>0.1899794</td><td>3.1162779</td><td>0.5810063</td></tr></table></div>
+<p>ヒストグラム</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図12を拡大"><img alt="第1回 図12" width="1216" height="832" loading="lazy" src="/figures/2279803d826defe2.webp"></button></td><td><button class="zoom" aria-label="図13を拡大"><img alt="第1回 図13" width="1210" height="830" loading="lazy" src="/figures/892fceff0b5bed8e.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図14を拡大"><img alt="第1回 図14" width="1218" height="840" loading="lazy" src="/figures/830177292f76797b.webp"></button></td><td><button class="zoom" aria-label="図15を拡大"><img alt="第1回 図15" width="1222" height="832" loading="lazy" src="/figures/4116e88bfb18c087.webp"></button></td></tr></table></div>
+<h5 id="s95">分かった事</h5>
+<p>・平均値を見るとPetalよりもSepalの長さと幅が大きいことがわかる。</p>
+<p>・Petalの長さと幅にはほとんどその大きさが見られない区間がある。</p>
+<p>・分散を見るとPetal.Lengthがばらつきが一番大きい。</p>
+<p>・分散を見るとSepal.Widthがばらつきが一番小さい。</p>
+<h4 id="s100">タスク2-4</h4>
+<h5 id="s101">アプローチ</h5>
+<p>1.タスク2-1で求めた要約統計量とタスク2-2で作成したヒストグラムを比較する。</p>
+<p>2.それぞれの利点と欠点をあげる。</p>
+<h5 id="s104">比較</h5>
+<p>要約統計量</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>Speal.Length</td><td>Speal.Width</td><td>Petal.Length</td><td>Petal.width</td></tr><tr><td>最小値</td><td>4.300</td><td>2.000</td><td>1.000</td><td>0.100</td></tr><tr><td>第一四分位数</td><td>5.100</td><td>2.800</td><td>1.600</td><td>0.300</td></tr><tr><td>中央値</td><td>5.800</td><td>3.000</td><td>4.350</td><td>1.300</td></tr><tr><td>平均値</td><td>5.843</td><td>3.057</td><td>3.758</td><td>1.199</td></tr><tr><td>第三四分位数</td><td>6.400</td><td>3.300</td><td>5.100</td><td>1.800</td></tr><tr><td>最大値</td><td>7.900</td><td>4.400</td><td>6.900</td><td>2.500</td></tr><tr><td>最頻値</td><td>5.0</td><td>3.0</td><td>1.45</td><td>0.2</td></tr><tr><td>標準偏差</td><td>0.8280661</td><td>0.4358663</td><td>1.7652982</td><td>0.7622377</td></tr><tr><td>分散</td><td>0.6856935</td><td>0.1899794</td><td>3.1162779</td><td>0.5810063</td></tr></table></div>
+<p>ヒストグラム</p>
+<div class="scroll" tabindex="0"><table><tr><td><button class="zoom" aria-label="図16を拡大"><img alt="第1回 図16" width="1216" height="832" loading="lazy" src="/figures/2279803d826defe2.webp"></button></td><td><button class="zoom" aria-label="図17を拡大"><img alt="第1回 図17" width="1210" height="830" loading="lazy" src="/figures/892fceff0b5bed8e.webp"></button></td></tr><tr><td><button class="zoom" aria-label="図18を拡大"><img alt="第1回 図18" width="1218" height="840" loading="lazy" src="/figures/830177292f76797b.webp"></button></td><td><button class="zoom" aria-label="図19を拡大"><img alt="第1回 図19" width="1222" height="832" loading="lazy" src="/figures/4116e88bfb18c087.webp"></button></td></tr></table></div>
+<h5 id="s109">利点と欠点</h5>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>利点</td><td>欠点</td></tr><tr><td>要約統計量</td><td>・正確な数値からデータの特徴を判断できる。<br>・データの要約が簡単にできる。</td><td>・外れ値を判断しにくい。<br>・データの分布がわからない。</td></tr><tr><td>ヒストグラム</td><td>・データの分布を視覚的に把握することができる。<br>・外れ値を判断することができる。</td><td>・データの見え方がbinの数によって異なる。<br>・おおよその数値から判断するので、正確な値がわからない。</td></tr></table></div>
+<h3 id="s111">タスク3</h3>
+<h4 id="s112">概要</h4>
+<p>Petal.width列のデータに対して種ごとの要約統計量と箱ひげ図を作成し、比較する。</p>
+<h4 id="s114">タスク3-1</h4>
+<h5 id="s115">アプローチ</h5>
+<p>1.それぞれの種ごとにsubset関数による条件を用いたデータの抽出を行う。</p>
+<p>2.summary関数で、要約統計量を求める。</p>
+<p>3.最頻値を求める。</p>
+<p>4.標準偏差（分散）を求める</p>
+<h5 id="s120">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 18 行</small></summary><pre tabindex="0"><code>#setosa
+setosa_data &lt;- subset(iris, Species == &quot;setosa&quot;)
+summary(setosa_data$Petal.Width)
+table(setosa_data$Petal.Width)#最頻値
+sd(setosa_data$Petal.Width)#標準偏差
+var(setosa_data$Petal.Width)#分散
+#versicolor
+versicolor_data &lt;- subset(iris, Species == &quot;versicolor&quot;)
+summary(versicolor_data$Petal.Width)
+table(versicolor_data$Petal.Width)#最頻値
+sd(versicolor_data$Petal.Width)#標準偏差
+var(versicolor_data$Petal.Width)#分散
+#virginica
+virginica_data &lt;- subset(iris, Species == &quot;virginica&quot;)
+summary(virginica_data$Petal.Width)
+table(virginica_data$Petal.Width)#最頻値
+sd(virginica_data$Petal.Width)#標準偏差
+var(virginica_data$Petal.Width)#分散</code></pre></details>
+<h5 id="s123">解釈と実行結果</h5>
+<pre tabindex="0"><code>#setosaの実行結果は以下の通りである。</code></pre>
+<p><button class="zoom" aria-label="図20を拡大"><img alt="第1回 図20" width="770" height="450" loading="lazy" src="/figures/0080e63d2ca04e39.webp"></button></p>
+<pre tabindex="0"><code>#versicolorの実行結果は以下の通りである。</code></pre>
+<p><button class="zoom" aria-label="図21を拡大"><img alt="第1回 図21" width="864" height="442" loading="lazy" src="/figures/17d35edac7eced2a.webp"></button></p>
+<pre tabindex="0"><code>#virginicaの実行結果は以下の通りである。</code></pre>
+<p><button class="zoom" aria-label="図22を拡大"><img alt="第1回 図22" width="842" height="450" loading="lazy" src="/figures/9abdafd31e646c4e.webp"></button></p>
+<p>まとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>setosa</td><td>versicolor</td><td>virginica</td></tr><tr><td>最小値</td><td>0.100 </td><td>1.000</td><td>1.400</td></tr><tr><td>第一四分位数</td><td>0.200</td><td>1.200</td><td>1.800</td></tr><tr><td>中央値</td><td>0.200</td><td>1.300</td><td>2.000</td></tr><tr><td>平均値</td><td>0.246</td><td>1.326</td><td>2.026</td></tr><tr><td>第三四分位数</td><td>0.300</td><td>1.500</td><td>2.300</td></tr><tr><td>最大値</td><td>0.600</td><td>1.800</td><td>2.500</td></tr><tr><td>最頻値</td><td>0.2</td><td>1.3</td><td>1.8</td></tr><tr><td>標準偏差</td><td>0.1053856</td><td>0.1977527</td><td>0.2746501</td></tr><tr><td>分散</td><td>0.01110612</td><td>0.03910612</td><td>0.07543265</td></tr></table></div>
+<p>・この問題の解釈として、まず、種別にデータを抽出して要約統計量を求める必要がある。</p>
+<p>・subset関数を用いることで条件を決めてデータを抽出することができるのでSpeciesがそれぞれの種に対応する名前の場合データを抽出するようにした。</p>
+<p>・次に、summary関数から最小値、第一四分位数、中央値、平均値、第三四分位数、最大値をもとめることができたが、要約統計量には、最頻値と標準偏差（分散）を求める必要がある。</p>
+<p>・次に最頻値はtable関数から求めることができる。</p>
+<p>・最後に標準偏差と分散はsd関数とvar関数で求めることができる。</p>
+<h4 id="s137">タスク3-2</h4>
+<h5 id="s138">アプローチ</h5>
+<p>1.パッケージのロード</p>
+<p>2.データの指定</p>
+<p>3.geom_boxplot関数で箱ひげ図を作成する。</p>
+<h5 id="s142">プログラム</h5>
+<details class="code"><summary><span></span><small>R · 11 行</small></summary><pre tabindex="0"><code>library(readr)
+library(dplyr)
+library(ggplot2)
+#箱ひげ図
+ggplot(data = iris) +
+  geom_boxplot(aes(x = Species,fill = Species, y = Petal.Width)) +
+  ylim(0, 2.5)+
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;Petal.Width Boxplot&quot;) +
+  xlab(&quot;Species&quot;) +
+  ylab(&quot;Petal.Width&quot;)</code></pre></details>
+<h5 id="s144">解釈と実行結果</h5>
+<p>実行結果は以下のようになった。</p>
+<p>パッケージのロード</p>
+<pre tabindex="0"><code>library(readr)
+library(dplyr)
+library(ggplot2)</code></pre>
+<p><button class="zoom" aria-label="図23を拡大"><img alt="第1回 図23" width="282" height="96" loading="lazy" src="/figures/28de54bf63f1ecd7.webp"></button></p>
+<p>箱ひげ図の作成の実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図24を拡大"><img alt="第1回 図24" width="1198" height="836" loading="lazy" src="/figures/2e69d83267005761.webp"></button></p>
+<p>・この問題の解釈としてまず、ggplot2パッケージを読み込む必要がある。これにより、ggplot2の関数を使うことができる。</p>
+<p>・次にggplot関数のdata引数にirisデータを指定する。これによりirisデータを用いたグラフを書くことができる。</p>
+<p>・次にgeom_boxplot関数を用いて箱ひげ図を作成する。x軸にはSpecies,y軸にはPetal.Widthを指定し、Speciesに基づいて色分けするように箱ひげ図を作成する。</p>
+<p>・y軸の表示範囲は、ggplotを使用しないで作成した箱ひげ図の表示上限が2.5であったため、ylim(0, 2.5)と指定する。</p>
+<p>・最後にタイトルとラベルを指定することで箱ひげ図を作成することができる。</p>
+<h4 id="s156">タスク3-3</h4>
+<h5 id="s157">アプローチ</h5>
+<p>1.タスク3-1で作成した、要約統計量とタスク3-2で作成した箱ひげ図を見る。</p>
+<p>2.わかったことを記す。</p>
+<h5 id="s160">比較</h5>
+<p>要約統計量</p>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>setosa</td><td>versicolor</td><td>virginica</td></tr><tr><td>最小値</td><td>0.100 </td><td>1.000</td><td>1.400</td></tr><tr><td>第一四分位数</td><td>0.200</td><td>1.200</td><td>1.800</td></tr><tr><td>中央値</td><td>0.200</td><td>1.300</td><td>2.000</td></tr><tr><td>平均値</td><td>0.246</td><td>1.326</td><td>2.026</td></tr><tr><td>第三四分位数</td><td>0.300</td><td>1.500</td><td>2.300</td></tr><tr><td>最大値</td><td>0.600</td><td>1.800</td><td>2.500</td></tr><tr><td>最頻値</td><td>0.2</td><td>1.3</td><td>1.8</td></tr><tr><td>標準偏差</td><td>0.1053856</td><td>0.1977527</td><td>0.2746501</td></tr><tr><td>分散</td><td>0.01110612</td><td>0.03910612</td><td>0.07543265</td></tr></table></div>
+<p>箱ひげ図</p>
+<p><button class="zoom" aria-label="図25を拡大"><img alt="第1回 図25" width="1198" height="836" loading="lazy" src="/figures/2e69d83267005761.webp"></button></p>
+<h5 id="s165">分かった事</h5>
+<p>・種類ごとに範囲がわかるのが箱ひげ図</p>
+<p>・setosaには外れ値がある。</p>
+<p>・平均的に数値が大きくなるにつれて、箱ひげ図の範囲が広くなる</p>
+<p>・分散を見るとvirginicaがばらつきが一番大きい。箱ひげ図の箱の大きさからも読み取れる。</p>
+<p>・分散を見るとsetosaがばらつきが一番小さい。箱ひげ図の箱の大きさからも読み取れる。</p>
+<h4 id="s171">タスク3-4</h4>
+<h5 id="s172">アプローチ</h5>
+<p>1.タスク3-1で求めた要約統計量とタスク3-2で作成した箱ひげ図を比較する。</p>
+<p>2.それぞれの利点と欠点をあげる。</p>
+<h5 id="s175">比較</h5>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>setosa</td><td>versicolor</td><td>virginica</td></tr><tr><td>最小値</td><td>0.100 </td><td>1.000</td><td>1.400</td></tr><tr><td>第一四分位数</td><td>0.200</td><td>1.200</td><td>1.800</td></tr><tr><td>中央値</td><td>0.200</td><td>1.300</td><td>2.000</td></tr><tr><td>平均値</td><td>0.246</td><td>1.326</td><td>2.026</td></tr><tr><td>第三四分位数</td><td>0.300</td><td>1.500</td><td>2.300</td></tr><tr><td>最大値</td><td>0.600</td><td>1.800</td><td>2.500</td></tr><tr><td>最頻値</td><td>0.2</td><td>1.3</td><td>1.8</td></tr><tr><td>標準偏差</td><td>0.1053856</td><td>0.1977527</td><td>0.2746501</td></tr><tr><td>分散</td><td>0.01110612</td><td>0.03910612</td><td>0.07543265</td></tr></table></div>
+<p><button class="zoom" aria-label="図26を拡大"><img alt="第1回 図26" width="1198" height="836" loading="lazy" src="/figures/2e69d83267005761.webp"></button></p>
+<h5 id="s178">利点と欠点</h5>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>利点</td><td>欠点</td></tr><tr><td>要約統計量</td><td>・数値化された情報を読み取ることができる。<br>・データの要約が簡単にできる。</td><td>・外れ値を判断しにくい。<br>・データの分布がわからない。</td></tr><tr><td>箱ひげ図</td><td>・データの四分位数、外れ値、分布の形がすぐにわかるのでデータの全体的な傾向を把握することが容易である。</td><td>・詳細なデータの分布を読み取る事ができない。<br>・具体的な統計量がわからない。</td></tr></table></div>
+<h4 id="s180">タスク3(バイオリンプロット）</h4>
+<h5 id="s181">概要</h5>
+<p>箱ひげ図の他にバイオリンプロットを作成し、箱ひげ図と比較をする。利点と欠点を記す。</p>
+<h5 id="s183">アプローチ</h5>
+<p>1.パッケージのロード</p>
+<p>2.データの指定</p>
+<p>3.geom_violin関数で箱ひげ図を作成する。</p>
+<h5 id="s187">プログラム</h5>
+<details class="code"><summary><span></span><small>R · 11 行</small></summary><pre tabindex="0"><code>library(readr)
+library(dplyr)
+library(ggplot2)
+ggplot(data = iris) +
+  geom_violin(aes(x = Species,fill = Species, y = Petal.Width)) +
+  ylim(0, 2.5)+
+  scale_fill_grey()+
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;Petal.Width Violinplot&quot;) +
+  xlab(&quot;Species&quot;) +
+  ylab(&quot;Petal.Width&quot;)</code></pre></details>
+<h5 id="s189">解釈と実行結果</h5>
+<p>実行結果は以下のようになった。</p>
+<p>パッケージのロード</p>
+<pre tabindex="0"><code>library(readr)
+library(dplyr)
+library(ggplot2)</code></pre>
+<p><button class="zoom" aria-label="図27を拡大"><img alt="第1回 図27" width="282" height="96" loading="lazy" src="/figures/28de54bf63f1ecd7.webp"></button></p>
+<p>バイオリンプロットの作成の実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図28を拡大"><img alt="第1回 図28" width="1208" height="840" loading="lazy" src="/figures/a8230f20bed7e365.webp"></button></p>
+<p>・この問題の解釈としてまず、ggplot2パッケージを読み込む必要がある。これにより、ggplot2の関数を使うことができる。</p>
+<p>・次にggplot関数のdata引数にirisデータを指定する。これによりirisデータを用いたグラフを書くことができる。</p>
+<p>・次にgeom_violin関数を用いてバイオリンプロットを作成する。x軸にはSpecies,y軸にはPetal.Widthを指定し、Speciesに基づいて色分けするようにバイオリンプロットを作成する。</p>
+<p>・y軸の表示範囲は、箱ひげ図と同じで2.5であるため、ylim(0, 2.5)と指定する。</p>
+<p>・scale_fill_grey()で色を灰色にする。</p>
+<p>・最後にタイトルとラベルを指定することでバイオリンプロットを作成することができる。</p>
+<h5 id="s202">比較</h5>
+<div class="scroll" tabindex="0"><table><tr><td>箱ひげ図</td><td>バイオリンプロット</td></tr><tr><td><button class="zoom" aria-label="図29を拡大"><img alt="第1回 図29" width="1198" height="836" loading="lazy" src="/figures/2e69d83267005761.webp"></button></td><td><button class="zoom" aria-label="図30を拡大"><img alt="第1回 図30" width="1208" height="840" loading="lazy" src="/figures/a8230f20bed7e365.webp"></button></td></tr></table></div>
+<h5 id="s204">利点と欠点</h5>
+<div class="scroll" tabindex="0"><table><tr><td></td><td>利点</td><td>欠点</td></tr><tr><td>箱ひげ図</td><td>・外れ値を読み取るのが容易である。<br>・四分位数や中央値を容易に読み取ることができる。</td><td>・詳細なデータの分布を読み取る事ができない。<br>・具体的な統計量がわからない。</td></tr><tr><td>バイオリンプロット</td><td>・データの分布が大きい場所を見つける事ができる。<br>・データの分布の比較が容易である。</td><td>・外れ値を読み取るのが難しい。<br>・中央値を読み取ることが難しい。</td></tr></table></div>
+<h4 id="s206">散布図行列</h4>
+<h5 id="s207">アプローチ</h5>
+<p>1.散布図行列を実行する。</p>
+<p>2.その結果は何を示しているのかを説明する。</p>
+<h5 id="s210">プログラム</h5>
+<pre tabindex="0"><code>library(GGally)
+ggpairs(data = iris, mapping = aes(colour = Species))</code></pre>
+<h5 id="s212">実行結果</h5>
+<p><button class="zoom" aria-label="図31を拡大"><img alt="第1回 図31" width="2048" height="1280" loading="lazy" src="/figures/805c00c7c426c13e.webp"></button></p>
+<h5 id="s214">説明</h5>
+<p>散布図行列を実行して複数のグラフが行列のように並んでいることを散布図行列ということを理解した。これから説明する際に左上から(1,1),(1,2),(1,3),,,とし、右下を(5,5)として説明していく。</p>
+<p>・散布図行列は二つの変数の組み合わせでグラフを作成し、行列にまとめたグラフである。</p>
+<p>・(1,1),(2,2),(3,3),(4,4),(5,5)は同じ変数同士の組み合わせから作成されたグラフで(1,1),(2,2),(3,3),(4,4)はカーネル密度推定を示している。(5,5)はそれぞれのSpeciesの大きさを示しているが、全て、50なので大きさは全て等しい。</p>
+<p>・(2,1),(3,1),(3,2),(4,1),(4,2),(4,3)は二つの変数の散布図である。Speciesによって色分けされている。</p>
+<p>・(1,2),(1,3),(1,4),(2,3),(2,4),(3,4)は、上の箇条書きで説明した散布図に関連した相関係数である。散布図の組み合わせと同じ組み合わせの行列の座標に散布図の相関係数が記されている。黒い文字で書かれた相関係数は全種類合わせた散布図の相関係数で、色分けされた相関係数は種類ごとに分けられている。</p>
+<p>・(4,1),(4,2),(4,3),(4,4)はSepal.Length,Sepal.Width.Petal.Length,Petal.Widthの各種類ごとのヒストグラムを示している。</p>
+<p>・(1,5),(2,5),(3,5),(4,5)はSepal.Length,Sepal.Width.Petal.Length,Petal.Widthの各種類ごとの箱ひげ図を示している。</p><div class="pager"><a href="/week-02/">→ 第2回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>

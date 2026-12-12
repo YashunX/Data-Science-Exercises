@@ -1,0 +1,315 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>野球データの可視化と確率分布 | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>野球データの可視化と確率分布</h1><div>基礎演習S　第3回週次課題レポート</div><div class="meta">2024-04-25　 /　 NE23-1144A　菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#s0">課題の概要</a><a href="#s2">週次課題の要点</a><a href="#s4">タスク1</a><a href="#s31">タスク2</a><a href="#s62">タスク3</a><a href="#s104">タスク4</a><a href="#s123">タスク5</a><a href="#s213">タスク6</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-03">GitHub で見る ↗</a></details></aside><article><h2 id="s0">課題の概要</h2>
+<p>データを適切に取り扱い、確率分布を取り扱うためのスキルをみにつけ、推測統計に関するシミュレーションを実施する。</p>
+<h2 id="s2">週次課題の要点</h2>
+<p>今週の週次課題で重要なことは、Tidyverseを活用してデータを取り扱うことと、二項分布と正規分布の表現を適切に行うことである。</p>
+<h3 id="s4">タスク1</h3>
+<h4 id="s5">概要</h4>
+<p>csvファイルから、tibbleへの読み込みを行う。</p>
+<h4 id="s7">アプローチ</h4>
+<p>セリーグの支配下選手のcsvファイルをtibbleデータとして読み込む。</p>
+<h4 id="s9">改変する前のプログラムと実行結果</h4>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>library(magrittr)
+library(tibble)#またはlibrary(tidyverse)
+library(readr)
+tcl &lt;- (read_csv(&quot;~/KisoenshuS/CL.csv&quot;))
+tcl</code></pre>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図1を拡大"><img alt="第3回 図1" width="1116" height="558" loading="lazy" src="/figures/33872f0b0c303d4a.webp"></button></p>
+<h4 id="s14">読み込まれたデータの考察</h4>
+<p>読み込まれたデータは身長と体重以外全てcharactor型である。これらは、factor型のほうが識別しやすく、分析する上で、便利であるためcharacter型factor型に変換する必要があると考える。また、生年月日は日付データであるため、Date型に変換する必要があると考える。これらを踏まえて、作成したプログラムを改変する。</p>
+<h4 id="s16">改変した後のプログラムと実行結果</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 7 行</small></summary><pre tabindex="0"><code>library(magrittr)
+library(tibble)#またはlibrary(tidyverse)
+library(readr)
+tcl &lt;- (read_csv(&quot;~/KisoenshuS/CL.csv&quot;))
+tcl$生年月日 &lt;- tcl$生年月日  %&gt;%  as.Date(format = &quot;%Y.%m.%d&quot;)#日付データをDate型に変換
+tcl[c(1,2,6,7,8,9)]　&lt;- tcl[c(1,2,6,7,8,9)] %&gt;%  lapply( factor)
+tcl</code></pre></details>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図2を拡大"><img alt="第3回 図2" width="1062" height="550" loading="lazy" src="/figures/137035d2547ca74c.webp"></button></p>
+<h4 id="s21">解釈</h4>
+<p>・まず、library関数を用いてmaggrittrパッケージとtibbleパッケージとreadrパッケージを読み込む。maggrittrは、パイプ演算子を用いるために読み込む。tibbleは、csvファイルをtibbleに変換するために読み込む。readrは、ファイルを読み込むために用いる。また、tibbleはtidyverseに内蔵されているパッケージである。</p>
+<p>・次に、csvファイルから、tibbleへの読み込みを行う。変数tclにread_csv関数を用いてファイルの読み込みを行い代入する。readrパッケージのread_csv関数を用いることでread.csv関数よりもデータの読み込みを早くすることができる。</p>
+<p>・次に、生年月日を日付データに変換する。読み込んだtibbleデータの生年月日列を日付データとして扱うために、as.Date関数を用いる。具体的にformat = &quot;%Y.%m.%d&quot;で日付を</p>
+<p>&quot;年-月-日&quot;の形式で保存する。また、パイプ演算子を用いてtcl$生年月日をas.Date関数の引数として渡している。</p>
+<p>・次に、生年月日、身長、体重以外の列をfactor型に変換する。lapply関数を用いてそれぞれの列にfactor関数を適用させる。tcl[c(1,2,6,7,8,9)]でtcl データ内の対象の列を指定することでcharacter型からfactor型に変換できる。また、パイプ演算子を用いてtcl[c(1,2,6,7,8,9)]をlapply関数の引数として渡している。</p>
+<h4 id="s27">確認</h4>
+<p>・実行結果からNo.列、選手名列、投列、打列、ポジション列、チーム列は、factor型であることがわかった。factorであることでデータをカテゴリー化して分析を行うことができるようになった。</p>
+<p>・生年月日列はDate型であることがわかった。Date型を使用することで、日付データの形式が標準化される。これにより、異なるデータソースからの日付データを統合する際に、データ形式の整合性を確保しやすくなる。</p>
+<p>・身長列、体重列はdouble型であることがわかった。double型であることによって、数値データとして扱う他に、異なるデータソースからの数値データを統合する際に、データ形式の整合性を確保しやすくなる。</p>
+<h3 id="s31">タスク2</h3>
+<h4 id="s32">概要</h4>
+<p>tibble型データの列を取り除いて分析を行う。</p>
+<h4 id="s34">アプローチ</h4>
+<p>1.タスク1で作成したtibbleデータから、背番号と生年月日と選手名の列を除く。</p>
+<p>2.散布図行列を作成する。</p>
+<h5 id="s37">アプローチ1</h5>
+<h6 id="s38">プログラム</h6>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>library(dplyr)
+tcl &lt;- tcl %&gt;%  select(-No.,-生年月日,-選手名)
+tcl</code></pre>
+<h6 id="s41">実行結果</h6>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図3を拡大"><img alt="第3回 図3" width="646" height="570" loading="lazy" src="/figures/fb589e8a388b58d0.webp"></button></p>
+<h6 id="s44">解釈</h6>
+<p>・まず、library関数を用いてdplyrパッケージを読み込む。これによりselect関数が使えるようになるので特定の列の削除ができるようになる。dplyrパッケージでも、パイプ演算子を用いることができる。</p>
+<p>・次にパイプ演算子を用いてtclをselect関数の引数として渡して、select関数でNo.列、生年月日列、選手名列を取り除く。</p>
+<h5 id="s47">アプローチ2</h5>
+<h6 id="s48">プログラム</h6>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 6 行</small></summary><pre tabindex="0"><code>library(GGally)
+ggpairs(data = tcl,
+        mapping = aes(color = チーム))+
+  labs(title = &quot;NE23-1144A&quot;,
+       subtitle = &quot;セリーグ散布図行列&quot;) +
+  theme(text = element_text(family = &quot;meiryo&quot;))</code></pre></details>
+<h6 id="s51">実行結果</h6>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図4を拡大"><img alt="第3回 図4" width="2048" height="1152" loading="lazy" src="/figures/1218ad0c1b2b4796.webp"></button></p>
+<h6 id="s54">解釈</h6>
+<p>・まず、library関数を用いてGGallyパッケージを読み込む。これにより、ggpairs関数を用いて散布図行列を作成できるようになった。</p>
+<p>・次にggpairs関数を用いて散布図行列を作成する。dataをtclに指定してtclのggpairsの散布図行列を作成する。mappingでチームごとに色分けするようにする。labs関数を用いてグラフのタイトルを指定する。最後にtheme関数を用いてtext 要素のフォントファミリーを &quot;meiryo&quot; に設定する。</p>
+<h4 id="s57">確認</h4>
+<p>アプローチ１</p>
+<p>・アプローチ1の実行結果は、表示されている列は、体重、身長、投、打、ポジション、チームだけである。No.、生年月日、選手名列が取り除かれているため適切であるといえる。</p>
+<p>アプローチ2</p>
+<p>・アプローチ2の実行結果は、複数のグラフが並んでいるので散布図行列であると考えた。実行結果から左上はカーネル密度推定図と散布図と相関係数、右上は箱ひげ図、左下は各種ごとのヒストグラム、右下は投,打,ポジション,チームの各組み合わせごとの割合を示したグラフであることがわかった。</p>
+<h3 id="s62">タスク3</h3>
+<h4 id="s63">概要</h4>
+<p>tibble型データの行の抽出における条件指定を行う。</p>
+<h4 id="s65">アプローチ</h4>
+<p>1.抽出したい条件を挙げる。</p>
+<p>2.filter関数の引数として記述して、実際にデータを抽出する。</p>
+<h4 id="s68">抽出したい条件</h4>
+<p>抽出したい条件は以下の通りである。</p>
+<p><button class="zoom" aria-label="図5を拡大"><img alt="第3回 図5" width="1580" height="888" loading="lazy" src="/figures/3c608f9e29685d6e.webp"></button></p>
+<p>グループで挙げた条件には、OR演算子を用いた抽出がなかったので以下を挙げる。</p>
+<p>・阪神かつカープの選手</p>
+<h4 id="s73">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 7 行</small></summary><pre tabindex="0"><code>print(tcl %&gt;% filter(身長 &gt;= 180 &amp; 体重 &gt;= 90))
+print(tcl %&gt;% filter(投 == &quot;左&quot; &amp; 体重 &lt;= 85))
+print(tcl %&gt;% filter(身長 &lt; 180 &amp; 打 == &quot;左&quot; &amp; チーム == &quot;横浜DeNAベイスターズ&quot;))
+print(tcl %&gt;% filter(投 == &quot;右&quot; &amp; 打 == &quot;右&quot; &amp; チーム == &quot;阪神&quot;))
+print(tcl %&gt;% filter(身長 &lt;= 175 &amp; ポジション == &quot;外野手&quot;))
+print(tcl %&gt;% filter(打 == &quot;右&quot; &amp; 身長 &gt;= 180))
+print(n=300,tcl %&gt;% filter(チーム == &quot;阪神&quot; | チーム == &quot;カープ&quot;))</code></pre></details>
+<h4 id="s76">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p>print(tcl %&gt;% filter(身長 &gt;= 180 &amp; 体重 &gt;= 90))</p>
+<p><button class="zoom" aria-label="図6を拡大"><img alt="第3回 図6" width="1114" height="556" loading="lazy" src="/figures/df77b4fd55e90d0d.webp"></button></p>
+<p>print(tcl %&gt;% filter(投 == &quot;左&quot; &amp; 体重 &lt;= 85))</p>
+<p><button class="zoom" aria-label="図7を拡大"><img alt="第3回 図7" width="1130" height="548" loading="lazy" src="/figures/d911ae213655a7a9.webp"></button></p>
+<p>print(tcl %&gt;% filter(身長 &lt; 180 &amp; 打 == &quot;左&quot; &amp; チーム == &quot;横浜DeNAベイスターズ&quot;))</p>
+<p><button class="zoom" aria-label="図8を拡大"><img alt="第3回 図8" width="1124" height="630" loading="lazy" src="/figures/d3428c589bbce1c2.webp"></button></p>
+<p>print(tcl %&gt;% filter(投 == &quot;右&quot; &amp; 打 == &quot;右&quot; &amp; チーム == &quot;阪神&quot;))</p>
+<p><button class="zoom" aria-label="図9を拡大"><img alt="第3回 図9" width="1126" height="560" loading="lazy" src="/figures/775d73aa3ee8303c.webp"></button></p>
+<p>print(tcl %&gt;% filter(身長 &lt;= 175 &amp; ポジション == &quot;外野手&quot;))</p>
+<p><button class="zoom" aria-label="図10を拡大"><img alt="第3回 図10" width="1124" height="694" loading="lazy" src="/figures/94fac16a23a2f9f2.webp"></button></p>
+<p>print(tcl %&gt;% filter(打 == &quot;右&quot; &amp; 身長 &gt;= 180))</p>
+<p><button class="zoom" aria-label="図11を拡大"><img alt="第3回 図11" width="1126" height="558" loading="lazy" src="/figures/d2770fe06f935783.webp"></button></p>
+<p>print(n=300,tcl %&gt;% filter(チーム == &quot;阪神&quot; | チーム == &quot;カープ&quot;))</p>
+<p><button class="zoom" aria-label="図12を拡大"><img alt="第3回 図12" width="1132" height="554" loading="lazy" src="/figures/eb28785fc3c7940b.webp"></button></p>
+<h4 id="s92">解釈</h4>
+<p>・解釈として、全ての抽出でパイプ演算子を用いてtclをfilter関数の引数として渡して抽出して出力している。</p>
+<p>・print(tcl %&gt;% filter(身長 &gt;= 180 &amp; 体重 &gt;= 90))で身長180以上体重90以上を抽出している。</p>
+<p>・print(tcl %&gt;% filter(投 == &quot;左&quot; &amp; 体重 &lt;= 85))で左で投げる人で体重85以下を抽出している。</p>
+<p>・print(tcl %&gt;% filter(身長 &lt; 180 &amp; 打 == &quot;左&quot; &amp; チーム == &quot;横浜DeNAベイスターズ&quot;))で身長180未満の左打ちで横浜ベイスターズに所属する選手を抽出している。</p>
+<p>・print(tcl %&gt;% filter(投 == &quot;右&quot; &amp; 打 == &quot;右&quot; &amp; チーム == &quot;阪神&quot;))で右投げ、右打ちで阪神タイガースの内野手を抽出している。</p>
+<p>・print(tcl %&gt;% filter(身長 &lt;= 175 &amp; ポジション == &quot;外野手&quot;))で身長175cm以下の外野手を抽出している。</p>
+<p>・print(tcl %&gt;% filter(打 == &quot;右&quot; &amp; 身長 &gt;= 180))で右打ちで、身長180以上の選手を抽出している。</p>
+<p>・print(n=300,tcl %&gt;% filter(チーム == &quot;阪神&quot; | チーム == &quot;カープ&quot;))で阪神かつカープの選手を抽出している。</p>
+<h4 id="s101">確認</h4>
+<p>グループで確認した際に実行結果は正しく抽出できたことを確認した。</p>
+<p>他に、阪神かつカープの選手を確認する。抽出したデータの行数は133で、抽出する前の阪神とカープは続いていて、カープの最後の行を見れば抽出したデータの行数を確認することができる。実際のカープの最後の行は133であるため正しく抽出できたといえる。</p>
+<h3 id="s104">タスク4</h3>
+<h4 id="s105">概要</h4>
+<p>tibble型データの集計を行う。</p>
+<h4 id="s107">アプローチ</h4>
+<p>1.group_by関数でポジション列をグループ化する。</p>
+<p>2.summarise関数でポジション別に人数、身長の平均・標準偏差・最大・最小、体重の平均・標準偏差・最大・最小を計算して集計する。</p>
+<h4 id="s110">プログラム</h4>
+<p>コードは以下の通りである。</p>
+<details class="code"><summary><span></span><small>R · 11 行</small></summary><pre tabindex="0"><code>tcl%&gt;% 
+  group_by(ポジション) %&gt;% 
+  summarise(height_mean = mean(身長),
+            height_max = max(身長),
+            height_sd = sd(身長),
+            height_min = min(身長),
+            weight_mean = mean(体重),
+            weight_max = max(体重),
+            weight_sd = sd(体重),
+            weight_min = min(体重),
+            選手数 = length(体重))</code></pre></details>
+<h4 id="s113">実行結果</h4>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図13を拡大"><img alt="第3回 図13" width="1588" height="664" loading="lazy" src="/figures/c2f204a0867aa234.webp"></button></p>
+<h4 id="s116">解釈</h4>
+<p>・この問題の解釈としてtibble型データの集計を行うには、パイプ演算子を組み合わせて集計する必要があると考える。</p>
+<p>・まず、パイプ演算子を用いてtclデータをgroup_by関数の引数として渡し、ポジションごとにグループ化する。</p>
+<p>・さらに、グループ化したものをパイプ演算子を用いて、summaries関数の引数として渡し、身長(体重)の平均・標準偏差・最大・最小・人数を計算し、一つのtibbleデータとして集計する。</p>
+<h4 id="s120">確認</h4>
+<p>実行結果からポジションごとにグループ化されたデータの身長(体重)の平均・標準偏差・最大・最小・人数が計算された統計情報を集計できたことがわかる。</p>
+<p>これにより、各ポジションの選手の身体的特徴を把握することができる。</p>
+<h3 id="s123">タスク5</h3>
+<h4 id="s124">概要</h4>
+<p>二項分布によるコイントスのシミュレーションを行う。</p>
+<h4 id="s126">タスク5-1</h4>
+<h5 id="s127">アプローチ</h5>
+<p>1.dbinom関数を用いて二項分布を計算する。</p>
+<p>2.5〜0回の確率を求める。</p>
+<h5 id="s130">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>dbinom(x = 5:0, size = 5, prob = 0.5)#5回表が出る回数、5回試行して、成功率は0.5</code></pre>
+<h5 id="s133">実行結果</h5>
+<p><button class="zoom" aria-label="図14を拡大"><img alt="第3回 図14" width="1116" height="102" loading="lazy" src="/figures/1204c12e0413cad7.webp"></button></p>
+<div class="scroll" tabindex="0"><table><tr><td>5回表</td><td>4回表</td><td>3回表</td><td>2回表</td><td>1回表</td><td>0回表</td></tr><tr><td>0.03125</td><td>0.15625</td><td>0.31250</td><td>0.31250</td><td>0.15625</td><td>0.03125</td></tr></table></div>
+<h5 id="s136">解釈</h5>
+<p>・二項分布を求めるにはdbinom関数を用いる。xは成功回数なので5、sizeは試行回数なので5、probは成功確率なので0.5を引数として計算する。</p>
+<p>・xが5〜0の二項分布を求めるためにx=5:0と指定することで1回の実行で全て出力できるようになる。</p>
+<p>・実行結果は左から順に5,4,3,2,1,0となる。</p>
+<h5 id="s140">確認</h5>
+<p>二項分布とは、お互いに独立したベルヌーイ試行(何かを行ったときに起こる結果が2つしかない試行)をn回行ったときに、ある事象が何回起こるかの確率分布である。次のタスクで手計算をして正しく計算できているかを確認する。</p>
+<h4 id="s142">タスク5-2</h4>
+<h5 id="s143">確認</h5>
+<p>手計算の結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図15を拡大"><img alt="第3回 図15" width="2048" height="1536" loading="lazy" src="/figures/242dd356a48d39cd.webp"></button></p>
+<p>手計算の結果からタスク5-1の結果と比較して同じ結果になった。</p>
+<p>タスク5-1の結果</p>
+<div class="scroll" tabindex="0"><table><tr><td>5回表</td><td>4回表</td><td>3回表</td><td>2回表</td><td>1回表</td><td>0回表</td></tr><tr><td>0.03125</td><td>0.15625</td><td>0.31250</td><td>0.31250</td><td>0.15625</td><td>0.03125</td></tr></table></div>
+<h4 id="s149">タスク5-3</h4>
+<h5 id="s150">アプローチ</h5>
+<p>plot関数を用いて二項分布の確率グラフを作成する。</p>
+<h5 id="s152">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>x = 0:5
+binom_probs &lt;- dbinom(x = x, size = 5, prob = 0.5)
+plot(x = x, y = binom_probs, type = &quot;l&quot;, main = &quot;NE23-1144A&quot;, xlab = &quot;count&quot;, ylab = &quot;probability&quot;)</code></pre>
+<h5 id="s155">実行結果</h5>
+<p><button class="zoom" aria-label="図16を拡大"><img alt="第3回 図16" width="1156" height="800" loading="lazy" src="/figures/80e26dbdfff506b5.webp"></button></p>
+<h5 id="s157">解釈</h5>
+<p>・まず、二項分布のグラフを作成するには、dbinom関数で二項分布を求めて、plot関数の引数にする必要があると考える。</p>
+<p>・次に、x=0:5を指定する。これは、二項分布dbinom関数の引数でもあり、グラフの作成の際にもx軸の引数として指定する。</p>
+<p>・次に二項分布を作成する。タスク5-1と同様に二項分布を計算する。変数binom_probsにdbinom関数を代入する。dbinom関数の引数xは上で指定したxを指定し、sizeは試行回数なので5を指定し、probは成功確率なので0.5を指定する。</p>
+<p>・次に、plot関数でグラフを作成する。x軸は試行回数を指定したいので上で指定したxを引数とし、y軸は上で計算した二項分布を指定した変数であるbinom_probsを引数とし、type=lとすることでグラフを線グラフとして表示する。</p>
+<h5 id="s162">確認</h5>
+<p>タスク5-1とタスク5-3の実行結果を比較すると以下のようになる。</p>
+<p>タスク5-1</p>
+<div class="scroll" tabindex="0"><table><tr><td>x</td><td>5回表</td><td>4回表</td><td>3回表</td><td>2回表</td><td>1回表</td><td>0回表</td></tr><tr><td>確率</td><td>0.03125</td><td>0.15625</td><td>0.31250</td><td>0.31250</td><td>0.15625</td><td>0.03125</td></tr></table></div>
+<p>タスク5-3</p>
+<p><button class="zoom" aria-label="図17を拡大"><img alt="第3回 図17" width="1156" height="800" loading="lazy" src="/figures/80e26dbdfff506b5.webp"></button></p>
+<p>比較して、グラフでは正確な数値を読み取ることができないが、タスク5-1の回数(x軸)と確率(y軸)がタスク5-3の線グラフのx軸とy軸と対応してるように読み取ることができる。</p>
+<h4 id="s169">タスク5-4</h4>
+<h5 id="s170">アプローチ</h5>
+<p>pbinom関数を用いて累積分布関数の値を求める。</p>
+<h5 id="s172">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<p>pbinom(q = 0:5, size = 5, prob = 0.5)</p>
+<h5 id="s175">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図18を拡大"><img alt="第3回 図18" width="760" height="78" loading="lazy" src="/figures/da9a6c4a0dca3e52.webp"></button></p>
+<p>見やすくまとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td>表が0枚</td><td>表が0~1枚</td><td>表が0~2枚</td><td>表が0~3枚</td><td>表が0~4枚</td><td>表が0~5枚</td></tr><tr><td>0.03125</td><td>0.18750</td><td>0.50000</td><td>0.81250</td><td>0.96875</td><td>1.00000</td></tr></table></div>
+<h5 id="s180">解釈</h5>
+<p>・解釈として累積分布関数の値を求めるにはpbinom関数を用いる必要があると考える。</p>
+<p>・pbinom関数の引数としてxに確率変数の値をベクトルとして0:5として指定する。sizeに試行回数5を指定する。probに成功確率0.5を指定することで累積分布関数を求めることができる。</p>
+<h5 id="s183">確認</h5>
+<p>タスク5-1とタスク5-4を比較すると以下のようになる。</p>
+<p>タスク5-1の結果</p>
+<div class="scroll" tabindex="0"><table><tr><td>x</td><td>5回表</td><td>4回表</td><td>3回表</td><td>2回表</td><td>1回表</td><td>0回表</td></tr><tr><td>確率</td><td>0.03125</td><td>0.15625</td><td>0.31250</td><td>0.31250</td><td>0.15625</td><td>0.03125</td></tr></table></div>
+<p>タスク5-4の結果</p>
+<div class="scroll" tabindex="0"><table><tr><td>q</td><td>1(表が0枚)</td><td>2(表が0~1枚)</td><td>3(表が0~2枚)</td><td>4(表が0~3枚)</td><td>5(表が0~4枚)</td><td>6(表が0~5枚)</td></tr><tr><td>確率</td><td>0.03125</td><td>0.18750</td><td>0.50000</td><td>0.81250</td><td>0.96875</td><td>1.00000</td></tr></table></div>
+<p>比較してわかることは、qが増加するにつれてxの確率が累積していくことである。例えば、qが0の場合はxが0の確率と同じであり、qが1の場合はxが0または1の確率を合計したものとなる。qの値に応じて、それ以下の値に対するxの確率が順次累積していく様子が見られるため、これが累積分布関数であることが確認できる。</p>
+<h4 id="s190">タスク5-5</h4>
+<h5 id="s191">アプローチ</h5>
+<p>1.seq関数を用いて0.0から1.0までの0.1区切りで分けた等差数列を作成する。</p>
+<p>2.qbinom関数を用いてパーセント点を実装する。</p>
+<h5 id="s194">プログラム</h5>
+<p>コードは以下の通りである。</p>
+<pre tabindex="0"><code>p_values &lt;- seq(from = 0, to = 1, by = 0.1)
+qbinom(p = p_values, size = 5, prob = 0.5)</code></pre>
+<h5 id="s197">実行結果</h5>
+<p>実行結果は以下の通りである。</p>
+<p><button class="zoom" aria-label="図19を拡大"><img alt="第3回 図19" width="860" height="108" loading="lazy" src="/figures/90670057cd43ded7.webp"></button></p>
+<div class="scroll" tabindex="0"><table><tr><td>0.0</td><td>0.1</td><td>0.2</td><td>0.3</td><td>0.4</td><td>0.5</td><td>0.6</td><td>0.7</td><td>0.8</td><td>0.9</td><td>1.0</td></tr><tr><td>0</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>4</td><td>5</td></tr></table></div>
+<h5 id="s201">解釈</h5>
+<p>・まず、qbinom関数で0.0から1.0まで0.1ずつ変えながら実行するためにseq関数を用いて0.0から1.0までの0.1区切りで分けた等差数列を作成する。</p>
+<p>・次にqbinom関数でパーセント点を求める。引数といてpに上で作成した等差数列ベクトルを指定し、sizeは試行回数なので5を指定し、probは成功確率なので0.5を指定することでパーセント点を求めることができる。</p>
+<h5 id="s204">確認</h5>
+<p>qbinom関数でパーセント点を求めることで指定した確率(0.5)に対する二項分布のパーセント点を返すことが考えられる。</p>
+<p>タスク5-4とタスク5-5を比較すると以下のようになる。</p>
+<p>タスク5-4</p>
+<div class="scroll" tabindex="0"><table><tr><td>q</td><td>表が0枚</td><td>表が0~1枚</td><td>表が0~2枚</td><td>表が0~3枚</td><td>表が0~4枚</td><td>表が0~5枚</td></tr><tr><td>確率</td><td>0.03125</td><td>0.18750</td><td>0.50000</td><td>0.81250</td><td>0.96875</td><td>1.00000</td></tr></table></div>
+<p>タスク5-5</p>
+<p>上がpで下がパーセント点</p>
+<div class="scroll" tabindex="0"><table><tr><td>0.0</td><td>0.1</td><td>0.2</td><td>0.3</td><td>0.4</td><td>0.5</td><td>0.6</td><td>0.7</td><td>0.8</td><td>0.9</td><td>1.0</td></tr><tr><td>0</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td>4</td><td>5</td></tr></table></div>
+<p>比較してわかることは、pがqの確率それぞれに対応していて対応したqの枚数がパーセント点として表示されていることである。例えば、p = 0.5の場合、表が0~5枚である確率がちょうど0.5になるので、対応するパーセント点は3である。qbinom関数は累積分布関数の逆関数であるので、確率を与えるとその確率になるまでの枚数（パーセント点）を返すため正しく返っているといえる。</p>
+<h3 id="s213">タスク6</h3>
+<h4 id="s214">概要</h4>
+<p>正規分布に関する分析を行う。</p>
+<h4 id="s216">タスク6-1</h4>
+<h5 id="s217">アプローチ</h5>
+<p>1.seq関数を用いて25から75の0.5区切りの等差数列を作成する。</p>
+<p>2.dnorm関数を用いて確率密度を作成する。</p>
+<p>3.1と2で作成したものを引数として確率密度の折れ線グラフを作成する。</p>
+<h5 id="s221">プログラム</h5>
+<pre tabindex="0"><code>x_values &lt;- seq(from = 25, to = 75, by = 0.5)
+y_values &lt;- dnorm(x = x_values, mean = 50, sd = 10)
+plot(x = x_values, y = y_values, type = &quot;l&quot;,main = &quot;NE23-1144A&quot;)</code></pre>
+<h5 id="s223">実行結果</h5>
+<p><button class="zoom" aria-label="図20を拡大"><img alt="第3回 図20" width="1154" height="764" loading="lazy" src="/figures/48af4ef2673103c4.webp"></button></p>
+<h5 id="s225">解釈</h5>
+<p>・まず、25から75の範囲を0.5区切りで用いるためにseq関数を用いて25から75までの0.5区切りで分けた等差数列を作成する。作成したものをx軸とする。</p>
+<p>・次に、グラフのy軸にあたる確率密度を求める。dnorm関数を用いて確率密度を求める。引数をxは上で作成した等差数列ベクトルを指定し、meanは平均なので50を指定し、sdは標準偏差なので10を指定する。</p>
+<p>・次に確率密度の折れ線グラフを作成する。plot関数の引数としてx軸は、上で作成した25から75までの0.5区切りで分けた等差数列とし、y軸は、上で求めた確率密度を指定し、type=lとすることでグラフを線グラフとして表示する。</p>
+<h5 id="s229">確認</h5>
+<p>正規分布の特徴は以下の通りである。</p>
+<p>・平均値と最頻値と中央値が一致する。</p>
+<p>・平均値を中心にして左右対称である。（ 直線x=μに関して対称）</p>
+<p>・x軸が漸近線である。</p>
+<p>・分散（標準偏差）が大きくなると、曲線の山は低くなり、左右に広がって平らになる。分散（標準偏差）が小さくなると、山は高くなり、より尖った形になる。</p>
+<p>作成した折れ線グラフは、左右対称の山型のグラフとなっている。また、平均値である50がグラフの中心となっているため、この特徴は正規分布のグラフに似通っているといえる。</p>
+<p>正規分布では、平均値と最頻値と中央値が一致するがここでは確認できないので無視する。</p>
+<p>標準偏差を小さくすると山は高くなるため、試してみる。</p>
+<p>標準偏差を5にした場合以下のようになった。</p>
+<p><button class="zoom" aria-label="図21を拡大"><img alt="第3回 図21" width="1168" height="794" loading="lazy" src="/figures/1051ffe4bfde7092.webp"></button></p>
+<p>標準偏差を小さくすると山が高くなったのでこれも、正規分布の特徴に当てはまっているといえる。</p>
+<p>以上のことから作成せいたグラフは、限りなく正規分布に近い(もしくは正規分布である)グラフであると考えられる。</p>
+<h4 id="s242">タスク6-2</h4>
+<h5 id="s243">アプローチ</h5>
+<p>1.seq関数を用いて75から25の-5区切りの等差数列を作成する。</p>
+<p>2.pnorm関数を用いてq以上の偏差値の割合を求める。</p>
+<h5 id="s246">プログラム</h5>
+<pre tabindex="0"><code>q_values &lt;- seq(from = 75, to = 25, by = -5)
+1 - pnorm(q = q_values, mean = 50, sd = 10)</code></pre>
+<h5 id="s248">実行結果</h5>
+<p><button class="zoom" aria-label="図22を拡大"><img alt="第3回 図22" width="956" height="178" loading="lazy" src="/figures/2c8cd6fbc7d72f6f.webp"></button></p>
+<div class="scroll" tabindex="0"><table><tr><td>q</td><td>75以上</td><td>70以上</td><td>65以上</td><td>60以上</td><td>55以上</td><td>50以上</td><td>45以上</td><td>40以上</td><td>35以上</td><td>30以上</td><td>25以上</td></tr><tr><td>割合</td><td>0.006209665</td><td>0.022750132</td><td>0.066807201</td><td>0.158655254</td><td>0.308537539</td><td>0.500000000</td><td>0.691462461</td><td>0.841344746</td><td>0.933192799</td><td>0.977249868</td><td>0.993790335</td></tr></table></div>
+<h5 id="s251">解釈</h5>
+<p>・まず、75から25の範囲を-5区切りで用いるためにseq関数を用いて25から75までの-5区切りで分けた等差数列を作成する。作成したものをqの値のベクトルとして今後指定する。</p>
+<p>・次に、偏差値q以上の割合を求める。ここで求めるのは、75以上から-5区切りに25以上まで求める。</p>
+<p>・pnormでは引数qを下回る偏差値の割合をもとめることができるので、1-pnorm()というようにしてq以上の偏差値の割合を求めるようにする。</p>
+<p>・pnorm関数の引数としてqは上で作成したqの値をまとめたベクトルを指定し、meanは平均なので50を指定し、sdは標準偏差なので10を指定する。</p>
+<h5 id="s256">確認</h5>
+<p>偏差値の割合はqの値が小さくなるほど、割合が大きくなることが読み取れ、適切であるといえる。これは、p以上の範囲が広がっているので割合が大きくなっていることが考えられる。</p>
+<h4 id="s258">タスク6-3</h4>
+<h5 id="s259">アプローチ</h5>
+<p>1.seq関数を用いて0.95から0.05までの-0.05区切りの等差数列を作成する。</p>
+<p>2.gnorm関数を用いてpパーセント以上の偏差値を求める。</p>
+<h5 id="s262">プログラム</h5>
+<pre tabindex="0"><code>p_values &lt;- seq(from = 0.95, to = 0.05, by = -0.05)
+qnorm(p =  p_values, mean = 50, sd = 10)</code></pre>
+<h5 id="s264">実行結果</h5>
+<p><button class="zoom" aria-label="図23を拡大"><img alt="第3回 図23" width="1000" height="184" loading="lazy" src="/figures/3fe77862a233f4c3.webp"></button></p>
+<p>まとめると以下のようになる。</p>
+<div class="scroll" tabindex="0"><table><tr><td>p(%)</td><td>0.95</td><td>0.90</td><td>0.85</td><td>0.80</td><td>0.75</td><td>0.70</td><td>0.65</td><td>0.60</td><td>0.55</td><td>0.50</td></tr><tr><td>偏差値</td><td>66.44854</td><td>62.81552</td><td>60.36433</td><td>58.41621</td><td>56.74490</td><td>55.24401</td><td>53.85320</td><td>52.53347</td><td>51.25661</td><td>50.00000</td></tr></table></div>
+<div class="scroll" tabindex="0"><table><tr><td>p(%)</td><td>0.45</td><td>0.40</td><td>0.35</td><td>0.30</td><td>0.25</td><td>0.20</td><td>0.15</td><td>0.10</td><td>0.05</td></tr><tr><td>偏差値</td><td>48.74339</td><td>47.46653</td><td>46.14680</td><td>44.75599</td><td>43.25510</td><td>41.58379</td><td>39.63567</td><td>37.18448</td><td>33.55146</td></tr></table></div>
+<h5 id="s269">解釈</h5>
+<p>・上位95%の偏差値から5%区切りで上位5%までの偏差値を求めるにはpの値としてseq関数を用いて0.95から0.05までの-0.05区切りで分けた等差数列を作成する。作成したものをpの値のベクトルとして今後指定する。</p>
+<p>・次に、gnorm関数を用いて上位X%の偏差値を求める。gnorm関数の引数として、pは上で作成したpの値をまとめたベクトルを指定し、meanは平均なので50を指定し、sdは標準偏差なので10を指定する。pはパーセントを表している。</p>
+<h5 id="s272">確認</h5>
+<p>実行結果から上位p%の偏差値においてp=0.5は平均値にあたるので、偏差値は、50.00000になり適切であるといえる。また、pの値が上がるにつれて偏差値も大きくなるので、適切であるといえる。</p><div class="pager"><a href="/week-02/">← 第2回</a><a href="/week-04/">→ 第4回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>
