@@ -1,5 +1,6 @@
-<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自転車の利用数を予測する | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>自転車の利用数を予測する</h1><div>第14回　Rコード</div><div class="meta">2024-07-18　 /　 菊池 駿也</div></div>
- <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-14">GitHub で見る ↗</a></details></aside><article><details class="code"><summary><span></span><small>R · 209 行</small></summary><pre tabindex="0"><code>#1####
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自転車の利用数を予測する | 基礎演習S</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><nav><a class="brand" href="/"><svg width="30" height="29" viewBox="0 0 30 29" aria-hidden="true"><path d="M1 26V16h5v10zm8 0V8h5v18zm8 0V2h5v24z" fill="currentColor"/><circle cx="27" cy="23" r="3" fill="#eb593a"/></svg>基礎演習S</a><a class="home" href="/">レポート一覧</a><a class="gh" href="https://github.com/YashunX/Data-Science-Exercises">GitHub ↗</a></nav></header><main class="reading"><div class="lead"><a href="/">← 一覧に戻る</a><h1>自転車の利用数を予測する</h1><div>第14回　授業内の個人課題</div><div class="meta">2024-07-18　 /　 菊池 駿也</div></div>
+ <div class="layout"><aside><details class="toc" open><summary>ページ内目次</summary><a href="#step1">データの確認と整形</a><a href="#step2">利用数の分布と外れ値</a><a href="#step3">相関と交差検証</a><a href="#step4">データ分割と前処理</a><a href="#step5">回帰モデルと予測評価</a><button id="toggle">コードをすべて開く</button><a href="https://github.com/YashunX/Data-Science-Exercises/tree/main/week-14">GitHub で見る ↗</a></details></aside><article><p>レンタサイクルの日別利用数を、季節や天候、休日などから予測する課題です。当日のRコードを処理ごとに分けて掲載しています。</p><h2 id="step1">データの確認と整形</h2>
+<details class="code"><summary><span></span><small>R · 28 行</small></summary><pre tabindex="0"><code>#1####
 # データの読み込み
 bike_df &lt;- read.csv(&quot;day.csv&quot;)
 bike_df
@@ -26,9 +27,9 @@ bike_df$weather_condition&lt;- as.factor(bike_df$weather_condition)
 #Missing values in dataset
 missing_val&lt;-data.frame(apply(bike_df,2,function(x){sum(is.na(x))}))
 names(missing_val)[1]=&#x27;missing_val&#x27;
-missing_val
-
-#2
+missing_val</code></pre></details>
+<h2 id="step2">利用数の分布と外れ値</h2>
+<details class="code"><summary><span></span><small>R · 48 行</small></summary><pre tabindex="0"><code>#2
 #季節ごとのカウントの月次分布の縦棒プロット
 ggplot(bike_df,aes(x=month,y=total_count,fill=season))+theme_bw()+geom_col()+
   labs(x=&#x27;Month&#x27;,y=&#x27;Total_Count&#x27;,title=&#x27;Season wise monthly distribution of counts&#x27;)
@@ -75,9 +76,9 @@ wind_hum$humidity[is.na(wind_hum$humidity)]&lt;-mean(wind_hum$humidity,na.rm=T)
 new_df&lt;-subset(bike_df,select=-c(windspeed,humidity))
 #new_df と Wind_hum データ フレームを組み合わせたもの
 bike_df&lt;-cbind(new_df,wind_hum)
-head(bike_df,5)
-
-#3
+head(bike_df,5)</code></pre></details>
+<h2 id="step3">相関と交差検証</h2>
+<details class="code"><summary><span></span><small>R · 84 行</small></summary><pre tabindex="0"><code>#3
 #クイントル-クイントル正規プロット
 qqnorm(bike_df$total_count)
 #クイントル-クイントルライン
@@ -160,9 +161,9 @@ train.control&lt;-trainControl(method=&#x27;CV&#x27;,number=3)
 #Cross validation prediction
 CV_predict&lt;-train(total_count~.,data=train_encoded_attributes,method=&#x27;lm&#x27;,trControl=train.control)
 #Summary of cross validation prediction
-summary(CV_predict)
-
-#5####
+summary(CV_predict)</code></pre></details>
+<h2 id="step4">データ分割と前処理</h2>
+<details class="code"><summary><span></span><small>R · 14 行</small></summary><pre tabindex="0"><code>#5####
 library(tidymodels)
 new_bike_df &lt;- bike_df %&gt;%
   select(season, year, month, holiday, weekday, workingday, weather_condition, temp, humidity, windspeed, total_count)
@@ -175,9 +176,9 @@ test_data &lt;- testing(data_split)
 #6
 # レシピの作成
 recipe &lt;- recipe(total_count ~ season + holiday + workingday + weather_condition + year, data = new_bike_df) %&gt;%
-  step_dummy(all_nominal())
-
-#7
+  step_dummy(all_nominal())</code></pre></details>
+<h2 id="step5">回帰モデルと予測評価</h2>
+<details class="code"><summary><span></span><small>R · 31 行</small></summary><pre tabindex="0"><code>#7
 # 線形回帰モデルの設定
 linear_reg_model &lt;- linear_reg() %&gt;%
   set_engine(&quot;lm&quot;) %&gt;%
@@ -207,4 +208,5 @@ comparison_df &lt;- bind_cols(test_data, predictions) %&gt;%
 ggplot(comparison_df, aes(x = total_count, y = predicted_count)) +
   geom_point(alpha = 0.5) +
   geom_smooth(method = &quot;lm&quot;, color = &quot;blue&quot;, se = FALSE) +
-  theme_minimal()</code></pre></details><div class="pager"><a href="/week-13/">← 第13回</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>
+  theme_minimal()</code></pre></details>
+<div class="pager"><a href="/week-13/">← 第13回</a><a href="/week-15/">第15回 →</a></div></article></div></main><footer>専修大学　ネットワーク情報学部<span>2024年度 前期</span></footer><dialog aria-label="図を拡大"><button autofocus>閉じる ×</button><img alt=""></dialog><a class="up" href="#" aria-label="先頭に戻る">↑</a></body></html>
