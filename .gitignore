@@ -1,0 +1,16 @@
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
+Rplots.pdf
+*.html
+*.docx
+*.zip
+*.pdf
+*.arff
+*.csv
+!week-02/CL.csv
+!week-02/阪神選手データ.csv
+*.txt
+!report.txt

@@ -1,0 +1,333 @@
+基礎演習S　第12回週次課題レポート
+2024-07-24
+NE23-1144A
+菊池 駿也
+課題の概要
+回帰問題に対して、より良い回帰モデルを作成するために試行錯誤する方法について学び、体脂肪率のデータやプロ野球選手のデータに対して実践する。
+週次課題の要点
+今回の課題で重要なことは、線形回帰、ラッソ回帰、リッジ回帰の三つのモデルを各分析において適切なモデルを評価し、選択することだと考える。
+
+タスク3
+導入
+タスク1,2で用いた第11回課題のタスク５のコードは以下のコードである。このコードを用いてこのタスクを進める。
+
+# データの読み込み (区切り文字はタブ)####
+bodyfat <- read.delim("bodyfat.txt", sep = "\t", header = TRUE)
+# データの概要を表示
+str(bodyfat)
+summary(bodyfat)
+
+# 5-2
+cor_matrix <- cor(bodyfat)
+print(cor_matrix["Pct.BF", ])
+
+# Density列とAbdomen列を除外
+bodyfat_reduced <- subset(bodyfat, select = -c(Density,Abdomen))
+cor_matrix <- cor(bodyfat_reduced)
+print(cor_matrix["Pct.BF", ])
+
+#5-add
+library(tidymodels)
+library(tidyverse)
+
+# 訓練データとテストデータの分割
+set.seed(1) # 再現性のための乱数シード
+bodyfat_split <- initial_split(bodyfat_reduced, prop = 0.75)
+train_data <- training(bodyfat_split)
+test_data <- testing(bodyfat_split)
+
+# レシピの作成
+rec <- recipe(Pct.BF ~ ., data = train_data)
+
+#全説明変数を使用した重回帰モデル############
+lm_model <- linear_reg() %>%
+  set_engine("lm")
+
+lm_wf <- workflow() %>%
+  add_recipe(rec) %>%
+  add_model(lm_model)
+
+lm_fit <- lm_wf %>%
+  fit(data = train_data)
+
+lm_pred <- predict(lm_fit, new_data = test_data) %>%
+  bind_cols(test_data)
+
+#残差評価
+rsq_trad(lm_pred, truth = Pct.BF, estimate = .pred)
+metrics(lm_pred, truth = Pct.BF, estimate = .pred)
+
+#残差プロット　重回帰モデル
+lm_pred <- lm_pred %>%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(lm_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf("重回帰（全部を説明変数にする）seed=%d",seed), x = "理論値", y = "残差") +
+  theme_gray(base_family = "HiraKakuPro-W3")
+
+#ラッソ回帰モデル###########################
+lasso_model <- linear_reg(penalty = tune(), mixture = 1) %>%
+  set_engine("glmnet")
+
+grid <- grid_regular(penalty(), levels = 50)
+cv_folds <- vfold_cv(train_data, v = 10)
+
+lasso_wf <- workflow() %>%
+  add_recipe(rec) %>%
+  add_model(lasso_model)
+
+tuned_lasso <- tune_grid(
+  lasso_wf,
+  resamples = cv_folds,
+  grid = grid,
+  control = control_grid(save_pred = TRUE)
+)
+
+best_lambda_lasso <- select_best(tuned_lasso, metric = "rmse")
+
+final_lasso <- finalize_workflow(lasso_wf, best_lambda_lasso) %>%
+  fit(data = train_data)
+
+lasso_pred <- predict(final_lasso, new_data = test_data) %>%
+  bind_cols(test_data)
+
+#残差評価
+rsq_trad(lasso_pred, truth = Pct.BF, estimate = .pred)
+metrics(lasso_pred, truth = Pct.BF, estimate = .pred)
+
+#残差プロット　ラッソ回帰モデル
+lasso_pred <- lasso_pred %>%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(lasso_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf("ラッソ回帰seed=%d",seed), x = "理論値", y = "残差") +
+  theme_gray(base_family = "HiraKakuPro-W3")
+
+#リッジ回帰モデル#####################
+ridge_model <- linear_reg(penalty = tune(), mixture = 0) %>%
+  set_engine("glmnet")
+
+ridge_wf <- workflow() %>%
+  add_recipe(rec) %>%
+  add_model(ridge_model)
+
+tuned_ridge <- tune_grid(
+  ridge_wf,
+  resamples = cv_folds,
+  grid = grid,
+  control = control_grid(save_pred = TRUE)
+)
+
+best_lambda_ridge <- select_best(tuned_ridge, metric = "rmse")
+
+final_ridge <- finalize_workflow(ridge_wf, best_lambda_ridge) %>%
+  fit(data = train_data)
+
+ridge_pred <- predict(final_ridge, new_data = test_data) %>%
+  bind_cols(test_data)
+
+#残差評価
+rsq_trad(ridge_pred, truth = Pct.BF, estimate = .pred)
+metrics(ridge_pred, truth = Pct.BF, estimate = .pred)
+
+#残差プロット リッジ回帰モデル
+ridge_pred <- ridge_pred %>%
+  mutate(residuals = Pct.BF - .pred)
+
+ggplot(ridge_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf("リッジ回帰seed=%d",seed), x = "理論値", y = "残差") +
+  theme_gray(base_family = "HiraKakuPro-W3")
+
+アプローチ
+1.コードの冒頭にBMI列を作成し、Weight列とHeight列を除く。
+2.変数を正規化し、重回帰回帰、ラッソ回帰、リッジ回帰を実施する。
+
+プログラム
+変更したコードは冒頭の以下のコードである。
+BMI列の追加コードは以下の通りである。
+library(dplyr)
+#BMI列の追加#1ポンドは約0.454kg、1インチは2.54cm、BMIは体重/身長の二乗 cmをmにして計算する
+new_bodyfat <- bodyfat_reduced %>%
+  mutate(BMI = Weight * 0.454 / (Height * 2.54 / 100)^2) %>%
+  select(-Weight, -Height)
+
+正規化のコードは以下の通りである。
+rec <- recipe(Pct.BF ~ . , data = train_data) %>%
+  # 正規化の対象として、すべての数値説明変数を指定
+  step_normalize(all_numeric_predictors())
+
+実行結果
+実行結果は以下の通りである。
+
+正規化重回帰モデル | 正規化ラッソ回帰モデル | 正規化リッジ回帰モデル
+［図版省略］ | ［図版省略］ | ［図版省略］
+［図版省略］ | ［図版省略］ | ［図版省略］
+ | ［図版省略］ | ［図版省略］
+
+解釈
+・まず、BMI列を作成する。元のデータの身長と体重列はインチとポンドの単位であるため、mとkgに直してからBMIを計算する。1ポンドは約0.454kg、1インチは0.0254mであるので、それぞれの値にかければmとkgに変換できる。
+・BMIの計算方法は体重/身長の二乗であり、およそ18〜25の値を取れば正常な数値となる。
+・変数を正規化するために、レシピを作成した後にstep_normalize関数を用いて全ての説明変数を正規化する。
+
+確認
+以下は、正規化する前の重回帰モデル、ラッソ回帰モデル、リッジ回帰モデルは以下の通りである。
+
+重回帰モデル | ラッソ回帰モデル | リッジ回帰モデル
+［図版省略］ | ［図版省略］ | ［図版省略］
+［図版省略］ | ［図版省略］ | ［図版省略］
+ | ［図版省略］ | ［図版省略］
+
+正規化したモデルとする前のモデルの結果を比較すると、正規化することによって重回帰モデルでは、予測性能が少し向上し、ラッソ回帰では、予測性能が少し、減少し、リッジ回帰では、予測性能が少し向上したことが確認できる。正規化することによる変化は、ごくわずかであるため、正規化することによってよりよい結果が出せる可能性は低いことが考えられる。正規化と正則化を組み合わせることで、より性能の高いモデルを構築することができるとは必ずしも言えないことがわかった。
+
+タスク4
+概要
+プロ野球選手データのモデルを作成する。
+
+アプローチ
+1.プロ野球選手データを読み込み、生年月日列をDate型に変換する。
+2.ダミー関数を用いて、質的変数、ポジション、チーム、投、打を説明変数数とする。
+3.重回帰回帰、ラッソ回帰、リッジ回帰を実施する。
+
+プログラム
+コードは、以下の通りである。
+library(tidymodels)
+library(tidyverse)
+library(rsample)
+
+# データの読み込みと前処理
+baseball <- read_csv("CL.csv") %>%
+  mutate(生年月日 = parse_date(生年月日, format = "%Y.%m.%d"))  # 生年月日をDate型に変換
+
+# データ分割 (訓練データ 75%, テストデータ 25%)
+seed <- 1
+set.seed(seed)
+data_split <- initial_split(baseball, prop = 0.75)
+train_data <- training(data_split)
+test_data <- testing(data_split)
+grid <- grid_regular(penalty(), levels = 50)
+# クロスバリデーションのデータセット分割 (k=10)
+cv_splits <- vfold_cv(train_data, v = 10)
+
+# レシピ定義 (質的変数をダミー変数に変換, No. と name 列を除外, 生年月日から年を抽出)
+recipe <- recipe(体重 ~ ., data = train_data) %>%
+  step_dummy(チーム, ポジション, 投, 打, one_hot = FALSE) %>%
+  step_rm(No., 選手名) %>%
+  step_date(生年月日, features = c("year"), keep_original_cols = FALSE)  # birthから年を抽出
+# モデル定義
+lm_mod <- linear_reg() %>%
+  set_mode("regression") %>%
+  set_engine("lm")
+
+lasso_mod <- linear_reg(penalty = tune(), mixture = 1) %>%
+  set_mode("regression") %>%
+  set_engine("glmnet")
+
+ridge_mod <- linear_reg(penalty = tune(), mixture = 0) %>%
+  set_mode("regression") %>%
+  set_engine("glmnet")
+
+# ワークフロー定義
+lm_wf <- workflow() %>%
+  add_model(lm_mod) %>%
+  add_recipe(recipe)
+
+lasso_wf <- workflow() %>%
+  add_model(lasso_mod) %>%
+  add_recipe(recipe)
+
+ridge_wf <- workflow() %>%
+  add_model(ridge_mod) %>%
+  add_recipe(recipe)
+
+# ラッソ回帰とリッジ回帰のパラメータチューニング
+tune_lasso <- tune_grid(lasso_wf, resamples = cv_splits, grid = grid)
+tune_ridge <- tune_grid(ridge_wf, resamples = cv_splits, grid = grid)
+
+# 最適パラメータの選択 (RMSE最小)
+best_lasso <- select_best(tune_lasso, metric = "rmse")
+best_ridge <- select_best(tune_ridge, metric = "rmse")
+
+# 最終モデルの定義
+lasso_final <- finalize_workflow(lasso_wf, best_lasso)
+ridge_final <- finalize_workflow(ridge_wf, best_ridge)
+
+# モデルの学習 (訓練データのみ)
+lm_fit <- lm_wf %>% fit(data = train_data)
+lasso_fit <- lasso_final %>% fit(data = train_data)
+ridge_fit <- ridge_final %>% fit(data = train_data)
+
+# テストデータでの予測
+lm_pred <- predict(lm_fit, new_data = test_data) %>% bind_cols(test_data)
+lasso_pred <- predict(lasso_fit, new_data = test_data) %>% bind_cols(test_data)
+ridge_pred <- predict(ridge_fit, new_data = test_data) %>% bind_cols(test_data)
+
+# モデルの評価
+rsq_trad(lm_pred, truth = 体重, estimate = .pred)
+metrics(lm_pred, truth = 体重, estimate = .pred)
+
+rsq_trad(lasso_pred, truth = 体重, estimate = .pred)
+metrics(lasso_pred, truth = 体重, estimate = .pred)
+
+rsq_trad(ridge_pred, truth = 体重, estimate = .pred)
+metrics(ridge_pred, truth = 体重, estimate = .pred)
+
+#残差プロット
+#重回帰モデル
+lm_pred <- lm_pred %>%
+  mutate(residuals = 体重 - .pred)
+
+ggplot(lm_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf("重回帰（全部を説明変数にする）seed=%d",seed), x = "理論値", y = "残差") +
+  theme_gray(base_family = "HiraKakuPro-W3")
+
+#ラッソ回帰モデル
+lasso_pred <- lasso_pred %>%
+  mutate(residuals = 体重 - .pred)
+
+ggplot(lasso_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf("ラッソ回帰seed=%d",seed), x = "理論値", y = "残差") +
+  theme_gray(base_family = "HiraKakuPro-W3")
+
+#リッジ回帰モデル
+ridge_pred <- ridge_pred %>%
+  mutate(residuals = 体重 - .pred)
+
+ggplot(ridge_pred, aes(x = .pred, y = residuals)) +
+  geom_line(aes(y = 0.0), lty = 2) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(title = sprintf("リッジ回帰seed=%d",seed), x = "理論値", y = "残差") +
+  theme_gray(base_family = "HiraKakuPro-W3")
+
+実行結果
+実行結果は以下の通りである。
+
+重回帰モデル | ラッソ回帰モデル | リッジ回帰モデル
+［図版省略］ | ［図版省略］ | ［図版省略］
+［図版省略］ | ［図版省略］ | ［図版省略］
+
+解釈
+・データの前処理として生年月日列をDAte型に変換する。これにより年のみを抽出することができる。
+・シード値1に基づいてデータを訓練データ（75%）とテストデータ（25%）に分割する。
+・レシピを作成する際に、質的変数をダミー変数に変換し、不要な列を除去し、生年月日から年を抽出して説明変数にする。
+・レシピを元に重回帰、ラッソ回帰、リッジ回帰の3つのモデルを作成する。
+
+確認
+実行結果から、決定係数が高く誤差も低いリッジ結果が最も良いモデルであることが確認できた。
+重回帰モデルとラッソ回帰モデルの結果は非常に近い結果であった。ラッソ回帰は重要ではない係数を０として扱うため、今回の分析では、重要ではない係数がほとんどないということが考えられる。
+決定係数は、全てのモデルにおいて約0.4程度であり、モデルの説明度はそこまで高くないということがわかる。
